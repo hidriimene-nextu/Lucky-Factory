@@ -29,6 +29,21 @@ export class PreviewError extends Error {
 /** Modèle de sac minimal requis pour construire l'aperçu. */
 export type PreviewBagModel = Pick<BagModel, "slug" | "name">;
 
+/** Couleurs d'accent proposées pour l'aperçu. */
+export const PREVIEW_COLORS = ["denim", "powder-blue", "ivory", "lilac", "silver"] as const;
+
+/** Couleur d'accent de l'aperçu. */
+export type PreviewColor = (typeof PREVIEW_COLORS)[number];
+
+/** Libellés anglais lisibles des couleurs d'accent. */
+const PREVIEW_COLOR_NAMES: Record<PreviewColor, string> = {
+  denim: "denim",
+  "powder-blue": "powder blue",
+  ivory: "ivory",
+  lilac: "lilac",
+  silver: "silver",
+};
+
 /** Personnalisation choisie par le client pour l'aperçu. */
 export interface PreviewCustomization {
   /** Type d'anse (ex. « chain strap »). */
@@ -37,6 +52,8 @@ export interface PreviewCustomization {
   details: string[];
   /** Libellé facultatif décrivant le tissu (ex. « denim jacket »). */
   fabricLabel?: string;
+  /** Couleur d'accent facultative. */
+  color?: PreviewColor;
 }
 
 /** Options de `generatePreview`. */
@@ -76,6 +93,10 @@ export function buildPreviewPrompt(
   parts.push(`Handle: ${options.anses}.`);
   const details = options.details.map((d) => d.trim()).filter(Boolean);
   if (details.length > 0) parts.push(`Details: ${details.join(", ")}.`);
+  if (options.color) {
+    const colorName = PREVIEW_COLOR_NAMES[options.color] ?? options.color.replace(/-/g, " ");
+    parts.push(`Main colour accent: ${colorName}.`);
+  }
   parts.push(
     "Soft lilac studio background with chrome Y2K accents, realistic stitching and construction, sharp focus, high-end e-commerce look, 4:5 aspect ratio.",
   );
