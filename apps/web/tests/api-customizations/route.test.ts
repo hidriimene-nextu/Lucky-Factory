@@ -17,7 +17,7 @@ const analysis: FabricAnalysis = {
   defauts: [],
   surface_cm2: 5000,
   modeles_compatibles: ["lucky-denim"],
-  raison: "Toile de jean épaisse et en bon état.",
+  raison: "Thick denim in good condition.",
   confiance: 0.9,
 };
 
@@ -46,7 +46,7 @@ async function expectedPrice(): Promise<{ price: number; name: string }> {
   if (!model) throw new Error("seed model missing");
   return {
     price: computeCustomPrice(model, "rare", { anses: "longue", details: ["clous"] }),
-    name: `Sac personnalisé – ${model.name}`,
+    name: `Custom bag – ${model.name}`,
   };
 }
 
@@ -56,6 +56,15 @@ async function countRequests(): Promise<number> {
     "SELECT count(*)::int AS n FROM customization_requests",
   );
   return Number(rows[0]?.n);
+}
+
+const FRENCH_ACCENTS = /[éèàêç]/i;
+const FRENCH_WORDS = /format non|vêtement|tissu|requête|erreur|introuvable|désolé|manquante|invalide\b/i;
+
+function expectEnglish(message: unknown): void {
+  expect(typeof message).toBe("string");
+  expect(message as string).not.toMatch(FRENCH_ACCENTS);
+  expect(message as string).not.toMatch(FRENCH_WORDS);
 }
 
 beforeEach(() => {
@@ -109,6 +118,7 @@ describe("POST /api/customizations", () => {
     const json = await res.json();
     expect(typeof json.error).toBe("string");
     expect(json.error.length).toBeGreaterThan(0);
+    expectEnglish(json.error);
     expect(await countRequests()).toBe(before);
   });
 
@@ -117,6 +127,7 @@ describe("POST /api/customizations", () => {
     expect(res.status).toBe(404);
     const json = await res.json();
     expect(typeof json.error).toBe("string");
+    expectEnglish(json.error);
   });
 
   it("returns 400 for an invalid body", async () => {
@@ -124,6 +135,14 @@ describe("POST /api/customizations", () => {
     expect(res.status).toBe(400);
     const json = await res.json();
     expect(typeof json.error).toBe("string");
+    expectEnglish(json.error);
+  });
+
+  it("returns 400 with an English error for a non-JSON body", async () => {
+    const res = await POST(req("{not json"));
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expectEnglish(json.error);
   });
 
   it("returns 400 for a handle not offered by the model", async () => {
@@ -131,5 +150,6 @@ describe("POST /api/customizations", () => {
     expect(res.status).toBe(400);
     const json = await res.json();
     expect(typeof json.error).toBe("string");
+    expectEnglish(json.error);
   });
 });

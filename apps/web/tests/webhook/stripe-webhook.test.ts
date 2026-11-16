@@ -72,19 +72,28 @@ async function historyCount(orderId: string, to: string): Promise<number> {
   return Number(rows[0].n);
 }
 
+const FRENCH_ACCENTS = /[éèàêç]/i;
+const FRENCH_WORDS = /format non|vêtement|tissu|requête|erreur|introuvable|désolé|manquante|invalide\b/i;
+
+function expectEnglish(message: unknown): void {
+  expect(typeof message).toBe("string");
+  expect(message as string).not.toMatch(FRENCH_ACCENTS);
+  expect(message as string).not.toMatch(FRENCH_WORDS);
+}
+
 describe("POST /api/stripe-webhook", () => {
   it("returns 503 with an error when STRIPE_WEBHOOK_SECRET is unset", async () => {
     delete process.env.STRIPE_WEBHOOK_SECRET;
     const res = await POST(signedRequest(event("checkout.session.completed", { metadata: {} })));
     expect(res.status).toBe(503);
-    expect(typeof (await res.json()).error).toBe("string");
+    expectEnglish((await res.json()).error);
   });
 
   it("returns 400 with an error on an invalid signature", async () => {
     const id = await pendingOrderId();
     const res = await POST(signedRequest(completed(id), "whsec_wrong"));
     expect(res.status).toBe(400);
-    expect(typeof (await res.json()).error).toBe("string");
+    expectEnglish((await res.json()).error);
     expect((await getOrder(id))?.status).toBe("pending_payment");
   });
 
@@ -98,7 +107,7 @@ describe("POST /api/stripe-webhook", () => {
       }),
     );
     expect(res.status).toBe(400);
-    expect(typeof (await res.json()).error).toBe("string");
+    expectEnglish((await res.json()).error);
     expect((await getOrder(id))?.status).toBe("pending_payment");
   });
 

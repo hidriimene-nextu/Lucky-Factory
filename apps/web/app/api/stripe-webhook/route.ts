@@ -22,21 +22,21 @@ export async function POST(req: Request): Promise<Response> {
   const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
   const stripe = getStripe();
   if (!secret || !stripe) {
-    return json({ error: "Webhook Stripe non configuré." }, 503);
+    return json({ error: "Stripe webhook is not configured." }, 503);
   }
 
   // Corps brut indispensable : toute transformation invaliderait la signature.
   const payload = await req.text();
   const signature = req.headers.get("stripe-signature");
   if (!signature) {
-    return json({ error: "Signature Stripe manquante." }, 400);
+    return json({ error: "Missing Stripe signature." }, 400);
   }
 
   let event: Stripe.Event;
   try {
     event = stripe.webhooks.constructEvent(payload, signature, secret);
   } catch {
-    return json({ error: "Signature Stripe invalide." }, 400);
+    return json({ error: "Invalid Stripe signature." }, 400);
   }
 
   if (event.type !== "checkout.session.completed") {

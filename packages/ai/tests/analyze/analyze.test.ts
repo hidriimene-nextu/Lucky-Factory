@@ -13,15 +13,17 @@ const IMG = "https://example.com/fabric.jpg";
 const VALID = {
   adapte: true,
   matiere: "jean",
-  couleurs: ["bleu"],
+  couleurs: ["blue"],
   etat: "bon",
   defauts: [],
   surface_cm2: 1200,
   modeles_compatibles: ["tote"],
-  raison: "Tissu solide et propre",
+  raison: "Sturdy and clean fabric",
   confiance: 0.9,
 };
 const VALID_JSON = JSON.stringify(VALID);
+
+const FRENCH_ACCENTS = /[éèàêçâîôûù]/i;
 
 function fakeRun(...outputs: unknown[]) {
   let i = 0;
@@ -54,6 +56,25 @@ describe("analyzeFabric — mock mode", () => {
     for (const r of results) expect(FabricAnalysisSchema.safeParse(r).success).toBe(true);
     const distinct = new Set(results.map((r) => JSON.stringify(r)));
     expect(distinct.size).toBeGreaterThan(1);
+  });
+});
+
+describe("analyzeFabric — mock mode texts are English", () => {
+  it("produces raison, couleurs and defauts without French accents", async () => {
+    const results = await Promise.all(
+      Array.from({ length: 40 }, (_, i) =>
+        analyzeFabric(`https://example.com/english-${i}.jpg`, { env: {} }),
+      ),
+    );
+    for (const r of results) {
+      for (const text of [r.raison, ...r.couleurs, ...r.defauts]) {
+        expect(text).not.toMatch(FRENCH_ACCENTS);
+      }
+      expect(r.raison).not.toMatch(/\b(tissu|sac|surface de tissu|trop)\b/i);
+      for (const c of r.couleurs) {
+        expect(["bleu", "noir", "blanc", "marron", "rouge", "vert", "gris"]).not.toContain(c);
+      }
+    }
   });
 });
 
@@ -176,5 +197,13 @@ describe("ANALYSIS_PROMPT", () => {
       expect(ANALYSIS_PROMPT).toContain(f);
     }
     expect(ANALYSIS_PROMPT).toMatch(/JSON/);
+  });
+
+  it("is written in English and asks for English text fields", () => {
+    expect(ANALYSIS_PROMPT).toContain("JSON");
+    expect(ANALYSIS_PROMPT).toContain("English");
+    expect(ANALYSIS_PROMPT).not.toContain("é");
+    expect(ANALYSIS_PROMPT).not.toMatch(FRENCH_ACCENTS);
+    expect(ANALYSIS_PROMPT).not.toMatch(/en français|vêtement|tissu|Réponds/i);
   });
 });

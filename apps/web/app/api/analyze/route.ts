@@ -33,22 +33,22 @@ export async function POST(req: Request): Promise<Response> {
     try {
       formData = await req.formData();
     } catch {
-      return jsonError("Requête invalide : un formulaire multipart est attendu.", 400);
+      return jsonError("Invalid request: a multipart form is expected.", 400);
     }
 
     const file = formData.get("image");
     if (!file || typeof file === "string") {
-      return jsonError("Aucune image reçue : le champ « image » est requis.", 400);
+      return jsonError("No image received: the \"image\" field is required.", 400);
     }
 
     // Vérification du format.
     if (!ACCEPTED_TYPES.has(file.type)) {
-      return jsonError("Format non pris en charge : seules les images JPEG, PNG et WebP sont acceptées.", 400);
+      return jsonError("Unsupported format: please upload a JPEG, PNG or WebP image.", 400);
     }
 
     // Vérification de la taille.
     if (file.size > MAX_BYTES) {
-      return jsonError("Image trop volumineuse : la taille maximale est de 8 Mo.", 400);
+      return jsonError("Image too large: the maximum size is 8 MB.", 400);
     }
 
     // Normalisation : orientation EXIF, redimensionnement, conversion WebP.
@@ -61,7 +61,7 @@ export async function POST(req: Request): Promise<Response> {
         .webp({ quality: WEBP_QUALITY })
         .toBuffer();
     } catch {
-      return jsonError("Image illisible : le fichier est corrompu ou n'est pas une image valide.", 400);
+      return jsonError("Unreadable image: the file is corrupted or is not a valid image.", 400);
     }
 
     const imageUrl = `data:image/webp;base64,${webp.toString("base64")}`;
@@ -71,10 +71,10 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ analysis, imageUrl }, { status: 200 });
   } catch (err) {
     if (err instanceof AnalysisError) {
-      return jsonError(`L'analyse de l'image a échoué : ${err.message}`, 422);
+      return jsonError("Image analysis failed. Please try again with another photo.", 422);
     }
     // Erreur inattendue : on journalise côté serveur sans exposer de détails.
     console.error("[api/analyze] erreur inattendue", err);
-    return jsonError("Une erreur interne est survenue. Veuillez réessayer.", 500);
+    return jsonError("An internal error occurred. Please try again.", 500);
   }
 }
