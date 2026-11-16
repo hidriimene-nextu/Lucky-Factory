@@ -31,6 +31,8 @@ const workspaceRoot = resolveWorkspaceRoot();
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: workspaceRoot,
+  // Native / WASM server deps: keep them out of the server bundle.
+  serverExternalPackages: ["@electric-sql/pglite", "pg", "sharp"],
   turbopack: {
     root: workspaceRoot,
   },
