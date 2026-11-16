@@ -44,16 +44,16 @@ describe("Input", () => {
   });
 
   it("with error sets aria-invalid=true", () => {
-    const { container } = render(<In label="E" error="Requis" />);
+    const { container } = render(<In label="E" error="Required" />);
     expect(container.querySelector("input")!.getAttribute("aria-invalid")).toBe("true");
   });
 
   it("with error, aria-describedby points to element containing message", () => {
-    const { container } = render(<In label="E" error="Email invalide" />);
+    const { container } = render(<In label="E" error="Invalid email" />);
     const input = container.querySelector("input")!;
     const ids = (input.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
     expect(ids.length).toBeGreaterThan(0);
     const texts = ids.map((id) => container.ownerDocument.getElementById(id)?.textContent ?? "");
-    expect(texts.some((t) => t.includes("Email invalide"))).toBe(true);
+    expect(texts.some((t) => t.includes("Invalid email"))).toBe(true);
   });
 });

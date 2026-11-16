@@ -4,7 +4,7 @@ import { Steps } from "@lf/ui/components/Steps";
 
 afterEach(cleanup);
 const S = Steps as any;
-const STEPS = ["Panier", "Livraison", "Paiement", "Confirmation"];
+const STEPS = ["Cart", "Shipping", "Payment", "Confirmation"];
 
 describe("Steps", () => {
   it("renders an <ol> with one li per step", () => {

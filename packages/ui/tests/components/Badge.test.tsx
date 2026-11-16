@@ -7,9 +7,9 @@ const B = Badge as any;
 
 describe("Badge", () => {
   it.each([
-    ["nouveaute", "NOUVEAUTÉ"],
-    ["upcycle", "UPCYCLÉ"],
-    ["edition-limitee", "ÉDITION LIMITÉE"],
+    ["nouveaute", "NEW"],
+    ["upcycle", "UPCYCLED"],
+    ["edition-limitee", "LIMITED EDITION"],
   ])("kind %s renders %s", (kind, text) => {
     const { container } = render(<B kind={kind} />);
     expect(container.textContent).toBe(text);
