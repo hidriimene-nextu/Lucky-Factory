@@ -154,6 +154,22 @@ export const OrderItemSchema = z
   });
 export type OrderItem = z.infer<typeof OrderItemSchema>;
 
+/** Adresse de livraison saisie par le client (pays : code ISO 3166-1 alpha-2 en majuscules). */
+export const ShippingAddressSchema = z.object({
+  fullName: z.string().min(1),
+  line1: z.string().min(1),
+  line2: z.string().optional(),
+  city: z.string().min(1),
+  postalCode: z.string().min(1),
+  country: z.string().regex(/^[A-Z]{2}$/),
+});
+export type ShippingAddress = z.infer<typeof ShippingAddressSchema>;
+
+/** Modes de livraison proposés. */
+export const SHIPPING_METHODS = ["standard", "express"] as const;
+export const ShippingMethodSchema = z.enum(SHIPPING_METHODS);
+export type ShippingMethod = z.infer<typeof ShippingMethodSchema>;
+
 /** Commande client. Montants en centimes ; total = sous-total + livraison. */
 export const OrderSchema = z
   .object({
@@ -167,6 +183,8 @@ export const OrderSchema = z
     total: nonNegativeCents,
     status: OrderStatusSchema,
     stripeSessionId: z.string().nullable(),
+    shippingAddress: ShippingAddressSchema.nullable().default(null),
+    shippingMethod: ShippingMethodSchema.default("standard"),
     createdAt: z.coerce.date(),
   })
   .refine((o) => o.total === o.subtotal + o.shipping, {

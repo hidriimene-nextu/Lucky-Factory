@@ -13,7 +13,15 @@
  */
 import { randomUUID } from "node:crypto";
 import { getDb, type Db } from "@lf/db/connection";
-import { OrderSchema, type Order, type OrderStatus } from "@lf/core/schemas";
+import {
+  OrderSchema,
+  ShippingAddressSchema,
+  ShippingMethodSchema,
+  type Order,
+  type OrderStatus,
+  type ShippingAddress,
+  type ShippingMethod,
+} from "@lf/core/schemas";
 import { canTransition, isCustomFlow } from "@lf/core/orders";
 import { shippingCost } from "@lf/core/pricing";
 
@@ -54,6 +62,10 @@ export interface CreateOrderInput {
   country: string;
   /** Identifiant du compte client, absent pour une commande invité. */
   userId?: string;
+  /** Adresse de livraison (facultative ; `null` en base si absente). */
+  shippingAddress?: ShippingAddress | null;
+  /** Mode de livraison (par défaut `standard`). */
+  shippingMethod?: ShippingMethod;
 }
 
 /** Filtres de {@link listOrders}. */
@@ -83,6 +95,8 @@ interface OrderRow {
   total: number;
   status: string;
   stripe_session_id: string | null;
+  shipping_address: unknown;
+  shipping_method: string;
   created_at: Date | string;
 }
 
@@ -107,7 +121,8 @@ function isUuid(value: unknown): value is string {
 
 /** Colonnes lues pour une commande. */
 const ORDER_COLUMNS =
-  "id::text AS id, email, customer_name, country, subtotal, shipping, total, status, stripe_session_id, created_at";
+  "id::text AS id, email, customer_name, country, subtotal, shipping, total, status, stripe_session_id, " +
+  "shipping_address, shipping_method, created_at";
 
 /** Colonnes lues pour une ligne de commande. */
 const ITEM_COLUMNS =
@@ -135,6 +150,9 @@ function toOrder(row: OrderRow, items: OrderItemRow[]): Order {
     total: Number(row.total),
     status: row.status,
     stripeSessionId: row.stripe_session_id,
+    shippingAddress:
+      typeof row.shipping_address === "string" ? JSON.parse(row.shipping_address) : (row.shipping_address ?? null),
+    shippingMethod: row.shipping_method,
     createdAt: row.created_at,
   });
 }
@@ -211,6 +229,16 @@ export async function createOrder(input: CreateOrderInput, db?: Db): Promise<Ord
     throw new OrderError("invalid", `Identifiant de compte invalide : ${String(input.userId)}`);
   }
 
+  const method = ShippingMethodSchema.safeParse(input.shippingMethod ?? "standard");
+  if (!method.success) throw new OrderError("invalid", `Mode de livraison invalide : ${String(input.shippingMethod)}`);
+  const shippingMethod = method.data;
+  let shippingAddress: ShippingAddress | null = null;
+  if (input.shippingAddress !== undefined && input.shippingAddress !== null) {
+    const address = ShippingAddressSchema.safeParse(input.shippingAddress);
+    if (!address.success) throw new OrderError("invalid", "Adresse de livraison invalide");
+    shippingAddress = address.data;
+  }
+
   // Lecture des produits et personnalisations référencés.
   const productIds = [...new Set(items.filter((i) => i.kind === "product").map((i) => i.productId!.toLowerCase()))];
   const customIds = [
@@ -275,7 +303,7 @@ export async function createOrder(input: CreateOrderInput, db?: Db): Promise<Ord
         kind: "customization",
         productId: null,
         customizationId: id,
-        name: c.modelName ? `Sac personnalisé – ${c.modelName}` : "Sac personnalisé",
+        name: c.modelName ? `Custom bag – ${c.modelName}` : "Custom bag",
         unitPrice: c.price,
         quantity: 1,
       });
@@ -293,7 +321,7 @@ export async function createOrder(input: CreateOrderInput, db?: Db): Promise<Ord
   const subtotal = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
   let shipping: number;
   try {
-    shipping = shippingCost(country, subtotal);
+    shipping = shippingCost(country, subtotal, shippingMethod);
   } catch (err) {
     throw new OrderError("invalid", err instanceof Error ? err.message : `Pays non livré : ${country}`);
   }
@@ -311,6 +339,8 @@ export async function createOrder(input: CreateOrderInput, db?: Db): Promise<Ord
     total: subtotal + shipping,
     status: "pending_payment",
     stripeSessionId: null,
+    shippingAddress,
+    shippingMethod,
     createdAt: new Date(),
   });
   if (!draft.success) throw new OrderError("invalid", `Commande invalide : ${draft.error.message}`);
@@ -318,8 +348,9 @@ export async function createOrder(input: CreateOrderInput, db?: Db): Promise<Ord
   // Commande + lignes + historique en une seule instruction (atomique).
   await conn.query(
     `WITH o AS (
-       INSERT INTO orders (id, user_id, email, customer_name, country, subtotal, shipping, total, status)
-       VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, 'pending_payment')
+       INSERT INTO orders (id, user_id, email, customer_name, country, subtotal, shipping, total, status,
+                           shipping_address, shipping_method)
+       VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, 'pending_payment', $16::jsonb, $17)
        RETURNING id
      ),
      i AS (
@@ -351,6 +382,8 @@ export async function createOrder(input: CreateOrderInput, db?: Db): Promise<Ord
       lines.map((l) => l.name),
       lines.map((l) => l.unitPrice),
       lines.map((l) => l.quantity),
+      shippingAddress === null ? null : JSON.stringify(shippingAddress),
+      shippingMethod,
     ],
   );
 

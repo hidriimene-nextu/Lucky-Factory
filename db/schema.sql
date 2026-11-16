@@ -106,6 +106,9 @@ CREATE TABLE orders (
                        'pending_payment', 'paid', 'awaiting_garment', 'garment_received',
                        'in_production', 'shipped', 'delivered', 'cancelled')),
   stripe_session_id  text,                                  -- session Stripe Checkout
+  shipping_address   jsonb,                                 -- adresse de livraison (NULL si non fournie)
+  shipping_method    text NOT NULL DEFAULT 'standard'
+                     CHECK (shipping_method IN ('standard', 'express')), -- mode de livraison
   created_at         timestamptz NOT NULL DEFAULT now(),
   updated_at         timestamptz NOT NULL DEFAULT now()
 );

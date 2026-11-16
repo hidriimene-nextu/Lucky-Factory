@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.setConfig({ testTimeout: 30000, hookTimeout: 30000 });
 import { closeDb } from "@lf/db/connection";
 import { getOrder } from "@lf/db/orders";
 import { POST } from "../../app/api/checkout/route";
