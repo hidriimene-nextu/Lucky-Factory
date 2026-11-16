@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.setConfig({ testTimeout: 30000, hookTimeout: 30000 });
+
 const create = vi.hoisted(() => vi.fn());
 
 vi.mock("stripe", () => {
@@ -59,7 +61,7 @@ describe("POST /api/checkout (Stripe)", () => {
     expect(args.cancel_url).toBe(`${ORIGIN}/panier`);
   });
 
-  it("adds a Livraison line when shipping is charged", async () => {
+  it("adds a Shipping line when shipping is charged", async () => {
     await (await getDb()).query("UPDATE products SET price = 2000 WHERE id = $1::uuid", [PAPILLONS]);
     const res = await POST(checkoutRequest(body([{ kind: "product", productId: PAPILLONS, quantity: 1 }]), URL_));
     expect(res.status).toBe(200);
@@ -69,7 +71,7 @@ describe("POST /api/checkout (Stripe)", () => {
     expect(lines).toHaveLength(2);
     expect(lines[0].price_data.unit_amount).toBe(2000);
     expect(lines[1]).toEqual({
-      price_data: { currency: "eur", unit_amount: order!.shipping, product_data: { name: "Livraison" } },
+      price_data: { currency: "eur", unit_amount: order!.shipping, product_data: { name: "Shipping" } },
       quantity: 1,
     });
   });

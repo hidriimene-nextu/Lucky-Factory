@@ -93,7 +93,7 @@ describe("createOrder", () => {
     expect(order.subtotal).toBe(16900);
   });
 
-  it("takes customization price from the database with a 'Sac personnalisé' name", async () => {
+  it("takes customization price from the database with a 'Custom bag' name", async () => {
     const order = await createOrder(
       {
         items: [{ kind: "customization", customizationId: C_APPROVED, quantity: 1, price: 5 } as never],
@@ -105,7 +105,7 @@ describe("createOrder", () => {
     expect(order.items[0]!.kind).toBe("customization");
     expect(order.items[0]!.customizationId).toBe(C_APPROVED);
     expect(order.items[0]!.unitPrice).toBe(17900);
-    expect(order.items[0]!.name).toMatch(/^Sac personnalisé/);
+    expect(order.items[0]!.name).toMatch(/^Custom bag/);
     expect(order.subtotal).toBe(17900);
   });
 

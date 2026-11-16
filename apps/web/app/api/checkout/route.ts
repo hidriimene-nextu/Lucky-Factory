@@ -6,6 +6,7 @@
  * - avec Stripe, une session Checkout est créée et son identifiant enregistré.
  */
 import { z } from "zod";
+import { ShippingAddressSchema, ShippingMethodSchema } from "@lf/core/schemas";
 import { createOrder, OrderError, setStripeSession, updateOrderStatus } from "@lf/db/orders";
 import { getStripe } from "../../../lib/stripe";
 
@@ -28,13 +29,15 @@ const CheckoutBodySchema = z.object({
     name: z.string().trim().min(1),
   }),
   country: z.string().regex(/^[A-Z]{2}$/),
+  shippingAddress: ShippingAddressSchema,
+  shippingMethod: ShippingMethodSchema.optional(),
 });
 
-/** Statut HTTP et message français associés aux erreurs métier de création. */
+/** Statut HTTP et message (en anglais) associés aux erreurs métier de création. */
 const ORDER_ERRORS: Record<string, { status: number; error: string }> = {
-  not_found: { status: 404, error: "Article introuvable." },
-  invalid: { status: 400, error: "Commande invalide." },
-  out_of_stock: { status: 409, error: "Article en rupture de stock." },
+  not_found: { status: 404, error: "Item not found." },
+  invalid: { status: 400, error: "Invalid order." },
+  out_of_stock: { status: 409, error: "Item out of stock." },
 };
 
 export async function POST(request: Request): Promise<Response> {
@@ -43,11 +46,11 @@ export async function POST(request: Request): Promise<Response> {
   try {
     raw = await request.json();
   } catch {
-    return Response.json({ error: "Corps de requête JSON invalide." }, { status: 400 });
+    return Response.json({ error: "Invalid JSON request body." }, { status: 400 });
   }
   const parsed = CheckoutBodySchema.safeParse(raw);
   if (!parsed.success) {
-    return Response.json({ error: "Données de commande invalides." }, { status: 400 });
+    return Response.json({ error: "Invalid checkout data." }, { status: 400 });
   }
 
   try {
@@ -79,7 +82,7 @@ export async function POST(request: Request): Promise<Response> {
     }));
     if (order.shipping > 0) {
       lineItems.push({
-        price_data: { currency: "eur", unit_amount: order.shipping, product_data: { name: "Livraison" } },
+        price_data: { currency: "eur", unit_amount: order.shipping, product_data: { name: "Shipping" } },
         quantity: 1,
       });
     }
@@ -96,6 +99,6 @@ export async function POST(request: Request): Promise<Response> {
   } catch (err) {
     // Erreur inattendue
     console.error("[checkout]", err);
-    return Response.json({ error: "Erreur interne lors du paiement." }, { status: 500 });
+    return Response.json({ error: "Internal error during checkout." }, { status: 500 });
   }
 }

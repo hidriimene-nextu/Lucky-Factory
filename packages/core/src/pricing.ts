@@ -1,4 +1,4 @@
-import type { BagModel, FabricTier } from "@lf/core/schemas";
+import type { BagModel, FabricTier, ShippingMethod } from "@lf/core/schemas";
 
 /** Prix minimum d'un sac personnalisé (en centimes). */
 export const MIN_CUSTOM_PRICE = 12000;
@@ -67,6 +67,9 @@ export const FREE_SHIPPING_THRESHOLD = 10000;
 /** Tarifs de livraison (en centimes) : France et reste de l'UE. */
 export const SHIPPING_RATES = { FR: 690, EU: 1190 } as const;
 
+/** Tarifs de livraison express (en centimes) : France et reste de l'UE. Jamais offerte. */
+export const EXPRESS_RATES = { FR: 1290, EU: 1890 } as const;
+
 /** Codes ISO 3166-1 alpha-2 des 27 États membres de l'Union européenne. */
 export const EU_COUNTRIES: ReadonlySet<string> = new Set([
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
@@ -76,16 +79,18 @@ export const EU_COUNTRIES: ReadonlySet<string> = new Set([
 /**
  * Calcule les frais de livraison, en centimes entiers.
  *
- * Le code pays est insensible à la casse. Livraison offerte dès que le
- * sous-total atteint FREE_SHIPPING_THRESHOLD ; sinon tarif France ou tarif UE.
+ * Le code pays est insensible à la casse. En mode standard, livraison offerte
+ * dès que le sous-total atteint FREE_SHIPPING_THRESHOLD ; sinon tarif France
+ * ou tarif UE. En mode express, le tarif EXPRESS_RATES s'applique toujours.
  *
  * @throws {Error} si le pays ne fait pas partie de l'Union européenne.
  */
-export function shippingCost(country: string, subtotal: number): number {
+export function shippingCost(country: string, subtotal: number, method: ShippingMethod = "standard"): number {
   const code = country.trim().toUpperCase();
   if (!EU_COUNTRIES.has(code)) {
     throw new Error(`Livraison non disponible pour ce pays : « ${country} »`);
   }
+  if (method === "express") return code === "FR" ? EXPRESS_RATES.FR : EXPRESS_RATES.EU;
   if (subtotal >= FREE_SHIPPING_THRESHOLD) return 0;
   return code === "FR" ? SHIPPING_RATES.FR : SHIPPING_RATES.EU;
 }
