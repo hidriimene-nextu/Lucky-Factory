@@ -1,147 +1,147 @@
 {
   "hero": {
-    "src": "/generated/hero.svg",
-    "alt": "Jeune femme portant un sac Lucky Factory en denim upcyclé sous un ciel lilas, avec un ballon étoile chromé",
+    "src": "/photos/silver-cargo-portrait.webp",
+    "alt": "Crouching woman in cargo trousers with a lilac metallic hobo bag against silver foil",
     "generated": false
   },
   "lifestyle-1": {
-    "src": "/generated/lifestyle-1.svg",
-    "alt": "Jeune femme assise sur les quais de Bordeaux avec un sac en denim upcyclé",
+    "src": "/photos/lavender-hobo-portrait.webp",
+    "alt": "Seated woman with a glossy lavender ruched hobo bag in front of a silver foil backdrop",
     "generated": false
   },
   "lifestyle-2": {
-    "src": "/generated/lifestyle-2.svg",
-    "alt": "Deux amies en terrasse aux Chartrons avec un sac hobo lilas",
+    "src": "/photos/denim-studded-portrait.webp",
+    "alt": "Blonde woman carrying a studded denim hobo bag in front of a silver backdrop",
     "generated": false
   },
   "lifestyle-3": {
-    "src": "/generated/lifestyle-3.svg",
-    "alt": "Gros plan sur une anse chaîne argentée d'un sac baguette en denim",
+    "src": "/photos/velvet-pink-worn.webp",
+    "alt": "Woman holding a studded pink velvet hobo bag on a light grey studio background",
     "generated": false
   },
   "lifestyle-4": {
-    "src": "/generated/lifestyle-4.svg",
-    "alt": "Jeune homme portant un cabas patchwork en denim devant le Miroir d'eau",
+    "src": "/photos/denim-star-model.webp",
+    "alt": "Seated woman wearing a denim hobo bag with chrome star charms in a grey studio",
     "generated": false
   },
   "lifestyle-5": {
-    "src": "/generated/lifestyle-5.svg",
-    "alt": "Femme en tenue bleu poudré avec un cabas lilas devant une fresque urbaine",
+    "src": "/photos/silver-ruched-portrait.webp",
+    "alt": "Woman in ivory cargo trousers with a silver metallic studded hobo bag",
     "generated": false
   },
   "lifestyle-6": {
-    "src": "/generated/lifestyle-6.svg",
-    "alt": "Mise à plat d'un sac upcyclé et d'accessoires Y2K",
+    "src": "/photos/denim-studded-back.webp",
+    "alt": "Back view of a woman wearing a studded denim hobo bag on her shoulder",
     "generated": false
   },
   "step-1": {
     "src": "/generated/step-1.svg",
-    "alt": "Étape 1 : photographier le vêtement à transformer",
+    "alt": "Step 1: photograph the garment you want to transform",
     "generated": false
   },
   "step-2": {
     "src": "/generated/step-2.svg",
-    "alt": "Étape 2 : analyse du tissu par intelligence artificielle",
+    "alt": "Step 2: AI analysis of the fabric",
     "generated": false
   },
   "step-3": {
     "src": "/generated/step-3.svg",
-    "alt": "Étape 3 : choisir son modèle de sac",
+    "alt": "Step 3: choose your bag model",
     "generated": false
   },
   "step-4": {
     "src": "/generated/step-4.svg",
-    "alt": "Étape 4 : découvrir l'aperçu de son futur sac",
+    "alt": "Step 4: discover a preview of your future bag",
     "generated": false
   },
   "step-5": {
     "src": "/generated/step-5.svg",
-    "alt": "Étape 5 : recevoir son sac unique terminé",
+    "alt": "Step 5: receive your finished one-of-a-kind bag",
     "generated": false
   },
   "placeholder": {
     "src": "/generated/placeholder.svg",
-    "alt": "Visuel Lucky Factory à venir",
+    "alt": "Lucky Factory visual coming soon",
     "generated": false
   },
   "model-lucky-denim": {
     "src": "/generated/model-lucky-denim.svg",
-    "alt": "Modèle Lucky Denim : sac porté épaule structuré en jean recyclé",
+    "alt": "Lucky Denim model: structured shoulder bag in reclaimed denim",
     "generated": false
   },
   "model-lucky-hobo": {
     "src": "/generated/model-lucky-hobo.svg",
-    "alt": "Modèle Lucky Hobo : sac demi-lune souple esprit Y2K",
+    "alt": "Lucky Hobo model: soft ruched half-moon bag with a Y2K spirit",
     "generated": false
   },
   "model-lucky-baguette": {
     "src": "/generated/model-lucky-baguette.svg",
-    "alt": "Modèle Lucky Baguette : mini sac baguette rétro",
+    "alt": "Lucky Baguette model: retro mini baguette bag",
     "generated": false
   },
   "model-lucky-tote": {
     "src": "/generated/model-lucky-tote.svg",
-    "alt": "Modèle Lucky Tote : grand cabas du quotidien",
+    "alt": "Lucky Tote model: roomy everyday tote",
     "generated": false
   },
   "lucky-denim-indigo": {
-    "src": "/generated/lucky-denim-indigo.svg",
-    "alt": "Sac Lucky Denim Indigo en jean brut 501 surpiqué orange",
+    "src": "/photos/denim-star-packshot.webp",
+    "alt": "Lucky Denim Indigo: denim ruched hobo bag with chrome star charms on a light grey background",
     "generated": false
   },
   "lucky-denim-glacier": {
-    "src": "/generated/lucky-denim-glacier.svg",
-    "alt": "Sac Lucky Denim Glacier en jean délavé Y2K avec anse chaîne argentée",
+    "src": "/photos/denim-studded-portrait.webp",
+    "alt": "Lucky Denim Glacier: blonde woman carrying a studded denim hobo bag in front of a silver backdrop",
     "generated": false
   },
   "lucky-hobo-lilas": {
-    "src": "/generated/lucky-hobo-lilas.svg",
-    "alt": "Sac Lucky Hobo Lilas en velours côtelé lilas",
+    "src": "/photos/lavender-hobo-portrait.webp",
+    "alt": "Lucky Hobo Lilac: seated woman with a glossy lavender ruched hobo bag in front of a silver foil backdrop",
     "generated": false
   },
   "lucky-baguette-tweed": {
-    "src": "/generated/lucky-baguette-tweed.svg",
-    "alt": "Mini sac Lucky Baguette Tweed en tweed bouclette rose",
+    "src": "/photos/velvet-pink-side.webp",
+    "alt": "Lucky Baguette Tweed: side view of a ruched pink velvet bag on a light grey background",
     "generated": false
   },
   "lucky-hobo-camel": {
-    "src": "/generated/lucky-hobo-camel.svg",
-    "alt": "Sac Lucky Hobo Camel en daim à franges",
+    "src": "/photos/velvet-pink-worn.webp",
+    "alt": "Lucky Hobo Camel: woman holding a studded pink velvet hobo bag on a light grey studio background",
     "generated": false
   },
   "lucky-tote-lin": {
     "src": "/generated/lucky-tote-lin.svg",
-    "alt": "Cabas Lucky Tote Lin en lin écru",
+    "alt": "Lucky Tote Linen bag in ecru linen",
     "generated": false
   },
   "lucky-baguette-vichy": {
     "src": "/generated/lucky-baguette-vichy.svg",
-    "alt": "Sac Lucky Baguette Vichy en coton vichy bleu et blanc",
+    "alt": "Lucky Baguette Gingham bag in blue and white gingham cotton",
     "generated": false
   },
   "lucky-denim-rock": {
-    "src": "/generated/lucky-denim-rock.svg",
-    "alt": "Sac Lucky Denim Rock en simili-cuir noir zippé argent",
+    "src": "/photos/silver-ruched-portrait.webp",
+    "alt": "Lucky Denim Rock: woman with a silver metallic studded hobo bag against a silver foil backdrop",
     "generated": false
   },
   "lucky-baguette-papillons": {
-    "src": "/generated/lucky-baguette-papillons.svg",
-    "alt": "Sac Lucky Baguette Papillons en foulard imprimé papillons",
+    "src": "/photos/silver-cargo-portrait.webp",
+    "alt": "Lucky Baguette Butterfly: crouching woman in cargo trousers with a lilac metallic hobo bag against silver foil",
     "generated": false
   },
   "lucky-tote-denim": {
-    "src": "/generated/lucky-tote-denim.svg",
-    "alt": "Cabas Lucky Tote Denim en patchwork de jeans bruts",
+    "src": "/photos/denim-star-worn.webp",
+    "alt": "Lucky Tote Denim: denim hobo bag with star charms held next to wide-leg jeans",
     "generated": false
   },
   "lucky-hobo-glacier": {
-    "src": "/generated/lucky-hobo-glacier.svg",
-    "alt": "Sac Lucky Hobo Glacier en jean délavé Y2K",
+    "src": "/photos/denim-studded-back.webp",
+    "alt": "Lucky Hobo Glacier: back view of a woman wearing a studded denim hobo bag",
     "generated": false
   },
   "lucky-tote-velours": {
-    "src": "/generated/lucky-tote-velours.svg",
-    "alt": "Cabas Lucky Tote Velours en velours côtelé lilas",
+    "src": "/photos/velvet-pink-packshot.webp",
+    "alt": "Lucky Tote Velvet: studded pink velvet hobo bag with a heart patch on a light grey background",
     "generated": false
   }
 }
