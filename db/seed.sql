@@ -1,180 +1,180 @@
 -- =============================================================================
--- Lucky Factory : données de démonstration (PostgreSQL 16)
+-- Lucky Factory: demo data (PostgreSQL 16)
 -- -----------------------------------------------------------------------------
--- À exécuter juste après db/schema.sql (qui vide et recrée les tables) :
+-- Run right after db/schema.sql (which drops and recreates the tables):
 --   psql "$DATABASE_URL" -f db/schema.sql -f db/seed.sql
--- Script déterministe : tous les identifiants sont des UUID fixes, donc
--- rejouer schema + seed redonne exactement les mêmes données.
--- Montants en centimes d'euro.
--- Préfixes des UUID : a = users, b = bag_models, c = fabrics, d = products,
--- e = customization_requests, f = orders, 1 = order_items, 2 = historique.
+-- Deterministic script: every id is a fixed UUID, so replaying
+-- schema + seed always yields exactly the same data.
+-- Amounts are in euro cents.
+-- UUID prefixes: a = users, b = bag_models, c = fabrics, d = products,
+-- e = customization_requests, f = orders, 1 = order_items, 2 = status history.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- Utilisateurs : une administratrice de l'atelier et une cliente
+-- Users: one workshop admin and one customer
 -- -----------------------------------------------------------------------------
 INSERT INTO users (id, email, name, role, created_at) VALUES
   ('a0000000-0000-4000-8000-000000000001', 'atelier@luckyfactory.fr', 'Lucie Martin', 'admin',  '2026-01-05 09:00:00+01'),
   ('a0000000-0000-4000-8000-000000000002', 'camille.dubois@example.fr', 'Camille Dubois', 'client', '2026-03-12 18:24:00+01');
 
 -- -----------------------------------------------------------------------------
--- Modèles de sacs (gabarits)
+-- Bag models (patterns)
 -- -----------------------------------------------------------------------------
 INSERT INTO bag_models (id, slug, name, description, base_price, width_cm, height_cm, depth_cm, min_fabric_cm2, handle_options, image_key) VALUES
   ('b0000000-0000-4000-8000-000000000001', 'lucky-denim', 'Lucky Denim',
-   'Notre sac signature : un porté épaule structuré, pensé pour sublimer le jean recyclé.',
+   'Our signature bag: a structured shoulder bag designed to showcase reclaimed denim at its best.',
    14900, 30, 22, 10, 2400, '{"courte","longue","bandouliere"}', 'model-lucky-denim'),
   ('b0000000-0000-4000-8000-000000000002', 'lucky-hobo', 'Lucky Hobo',
-   'Forme souple en demi-lune, esprit Y2K, qui se glisse sous le bras.',
+   'A soft half-moon silhouette with a Y2K spirit, gathered and ruched, made to tuck neatly under the arm.',
    13900, 34, 24, 8, 2600, '{"courte","chaine"}', 'model-lucky-hobo'),
   ('b0000000-0000-4000-8000-000000000003', 'lucky-baguette', 'Lucky Baguette',
-   'La mini baguette rétro, parfaite pour les soirées bordelaises.',
+   'The retro mini baguette, the perfect companion for evenings out in Bordeaux.',
    12000, 26, 13, 6, 1300, '{"courte","chaine","bandouliere"}', 'model-lucky-baguette'),
   ('b0000000-0000-4000-8000-000000000004', 'lucky-tote', 'Lucky Tote',
-   'Le grand cabas du quotidien, assez vaste pour un ordinateur 14 pouces.',
+   'The roomy everyday tote, large enough to carry a 14-inch laptop.',
    18000, 40, 35, 12, 4200, '{"courte","longue"}', 'model-lucky-tote');
 
 -- -----------------------------------------------------------------------------
--- Tissus upcyclés : 9 tissus couvrant les 8 matières hors « autre », 3 niveaux de rareté
+-- Upcycled fabrics: 9 fabrics covering the 8 materials other than "autre", 3 rarity tiers
 -- -----------------------------------------------------------------------------
 INSERT INTO fabrics (id, slug, name, material, tier, color, story, origin) VALUES
-  ('c0000000-0000-4000-8000-000000000001', 'jean-brut-501', 'Jean brut 501', 'jean', 'standard', 'indigo',
-   'Un 501 usé jusqu''à la corde par un étudiant des Chartrons, aux genoux délavés par les années.', 'Collecte Croix-Rouge Bordeaux'),
-  ('c0000000-0000-4000-8000-000000000002', 'jean-delave-y2k', 'Jean délavé Y2K', 'jean', 'rare', 'bleu glacier',
-   'Un baggy taille basse des années 2000, délavé à la pierre, qui a connu toutes les soirées de l''époque.', 'Friperie Saint-Michel'),
-  ('c0000000-0000-4000-8000-000000000003', 'velours-lilas', 'Velours côtelé lilas', 'velours', 'rare', 'lilas',
-   'Une salopette en velours côtelé lilas, portée tout un hiver dans les vignes de l''Entre-deux-Mers.', 'Vide-grenier de Caudéran'),
-  ('c0000000-0000-4000-8000-000000000004', 'tweed-bouclette', 'Tweed bouclette rose', 'tweed', 'precieux', 'rose poudré',
-   'Une veste de tailleur en tweed bouclette des années 90, héritée d''une grand-mère bordelaise.', 'Don d''une cliente'),
-  ('c0000000-0000-4000-8000-000000000005', 'daim-camel', 'Daim camel', 'daim', 'precieux', 'camel',
-   'Une veste frangée en daim des années 70, retrouvée au fond d''une malle au marché des Capucins.', 'Marché des Capucins'),
-  ('c0000000-0000-4000-8000-000000000006', 'lin-ecru', 'Lin écru', 'lin', 'standard', 'écru',
-   'Une chemise de lin froissée qui a passé des étés entiers sur la plage du Cap Ferret.', 'Collecte Croix-Rouge Bordeaux'),
-  ('c0000000-0000-4000-8000-000000000007', 'coton-vichy', 'Coton vichy', 'coton', 'standard', 'bleu et blanc',
-   'Une robe vichy de pique-nique, témoin de dimanches au parc Bordelais.', 'Emmaüs Bègles'),
-  ('c0000000-0000-4000-8000-000000000008', 'simili-noir', 'Simili-cuir noir', 'simili-cuir', 'standard', 'noir',
-   'Un perfecto en simili-cuir qui a vibré dans tous les concerts du Rocher de Palmer.', 'Friperie Saint-Michel'),
-  ('c0000000-0000-4000-8000-000000000009', 'foulard-papillons', 'Foulard papillons', 'motif', 'rare', 'multicolore',
-   'Un grand foulard imprimé papillons, rapporté d''un voyage à Biarritz en 2003.', 'Vide-grenier de Caudéran');
+  ('c0000000-0000-4000-8000-000000000001', 'jean-brut-501', 'Raw 501 Denim', 'jean', 'standard', 'indigo',
+   'A pair of 501s worn to the thread by a student in the Chartrons, the knees softly faded by the years.', 'Croix-Rouge clothing drive, Bordeaux'),
+  ('c0000000-0000-4000-8000-000000000002', 'jean-delave-y2k', 'Y2K Stonewash Denim', 'jean', 'rare', 'glacier blue',
+   'Low-rise baggy jeans from the early 2000s, stonewashed and present at every party of the era.', 'Vintage store, Saint-Michel'),
+  ('c0000000-0000-4000-8000-000000000003', 'velours-lilas', 'Lilac Corduroy', 'velours', 'rare', 'lilac',
+   'Lilac corduroy dungarees, worn through an entire winter among the vineyards of the Entre-deux-Mers.', 'Flea market in Caudéran'),
+  ('c0000000-0000-4000-8000-000000000004', 'tweed-bouclette', 'Pink Boucle Tweed', 'tweed', 'precieux', 'powder pink',
+   'A tailored boucle tweed jacket from the 1990s, inherited from a grandmother in Bordeaux.', 'Donated by a customer'),
+  ('c0000000-0000-4000-8000-000000000005', 'daim-camel', 'Camel Suede', 'daim', 'precieux', 'camel',
+   'A fringed 1970s suede jacket, found at the bottom of a trunk at the Marché des Capucins.', 'Marché des Capucins'),
+  ('c0000000-0000-4000-8000-000000000006', 'lin-ecru', 'Ecru Linen', 'lin', 'standard', 'ecru',
+   'A rumpled linen shirt that spent whole summers on the beaches of Cap Ferret.', 'Croix-Rouge clothing drive, Bordeaux'),
+  ('c0000000-0000-4000-8000-000000000007', 'coton-vichy', 'Gingham Cotton', 'coton', 'standard', 'blue and white',
+   'A gingham picnic dress that witnessed many lazy Sundays in the Parc Bordelais.', 'Emmaüs Bègles'),
+  ('c0000000-0000-4000-8000-000000000008', 'simili-noir', 'Black Faux Leather', 'simili-cuir', 'standard', 'black',
+   'A faux leather biker jacket that thrummed through every gig at the Rocher de Palmer.', 'Vintage store, Saint-Michel'),
+  ('c0000000-0000-4000-8000-000000000009', 'foulard-papillons', 'Butterfly Print Scarf', 'motif', 'rare', 'multicolour',
+   'A large butterfly-print scarf, brought back from a trip to Biarritz in 2003.', 'Flea market in Caudéran');
 
 -- -----------------------------------------------------------------------------
--- Produits du catalogue (pièces uniques ou petites séries)
--- Les pièces uniques déjà vendues (commandes ci-dessous) ont un stock à 0.
+-- Catalogue products (one-of-a-kind pieces or small runs)
+-- One-of-a-kind pieces already sold (orders below) have stock 0.
 -- -----------------------------------------------------------------------------
 INSERT INTO products (id, slug, name, description, story, price, material, fabric_id, bag_model_id, stock, is_unique, badges, image_keys, created_at) VALUES
   ('d0000000-0000-4000-8000-000000000001', 'lucky-denim-indigo', 'Lucky Denim Indigo',
-   'Le sac signature en jean brut, coutures surpiquées orange.',
-   'Ce jean 501 a accompagné un étudiant des Chartrons pendant cinq ans de fac. Ses poches arrière sont devenues la poche intérieure du sac.',
+   'Our signature bag in raw indigo denim, finished with contrast orange topstitching.',
+   'These 501s saw a Chartrons student through five years of university. Their back pockets now live on as the inside pocket of the bag.',
    14900, 'jean', 'c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 0, true,
    '{"upcycle"}', '{"lucky-denim-indigo-1","lucky-denim-indigo-2"}', '2026-06-02 10:00:00+02'),
   ('d0000000-0000-4000-8000-000000000002', 'lucky-denim-glacier', 'Lucky Denim Glacier',
-   'Jean délavé Y2K et anse chaîne argentée.',
-   'Ce baggy taille basse a dansé dans tous les clubs bordelais du début des années 2000. Son délavé unique ne se reproduira jamais.',
+   'Y2K stonewash denim with a polished silver chain strap.',
+   'These low-rise baggies danced through every club in Bordeaux in the early 2000s. Their one-off fade can never be reproduced.',
    16900, 'jean', 'c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 1, true,
    '{"nouveaute","upcycle"}', '{"lucky-denim-glacier-1","lucky-denim-glacier-2"}', '2026-10-20 10:00:00+02'),
-  ('d0000000-0000-4000-8000-000000000003', 'lucky-hobo-lilas', 'Lucky Hobo Lilas',
-   'Hobo en velours côtelé lilas, doublure satin.',
-   'Cette salopette lilas a traversé un hiver de vendanges dans l''Entre-deux-Mers. Ses bretelles ont été réutilisées pour l''anse.',
+  ('d0000000-0000-4000-8000-000000000003', 'lucky-hobo-lilas', 'Lucky Hobo Lilac',
+   'A ruched hobo in lilac corduroy, lined in soft satin.',
+   'These lilac dungarees lived through a winter of harvests in the Entre-deux-Mers. Their straps were reworked into the handle.',
    15900, 'velours', 'c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 1, true,
    '{"nouveaute","edition-limitee"}', '{"lucky-hobo-lilas-1","lucky-hobo-lilas-2"}', '2026-10-25 10:00:00+02'),
   ('d0000000-0000-4000-8000-000000000004', 'lucky-baguette-tweed', 'Lucky Baguette Tweed',
-   'Mini baguette en tweed bouclette rose, fermoir doré.',
-   'Cette veste de tailleur a été portée à chaque mariage de la famille pendant vingt ans. Ses boutons dorés ornent aujourd''hui le rabat.',
+   'A mini baguette in pink boucle tweed with a gold-tone clasp.',
+   'This tailored jacket was worn to every family wedding for twenty years. Its gilt buttons now adorn the flap.',
    22900, 'tweed', 'c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000003', 1, true,
    '{"edition-limitee"}', '{"lucky-baguette-tweed-1","lucky-baguette-tweed-2"}', '2026-09-15 10:00:00+02'),
   ('d0000000-0000-4000-8000-000000000005', 'lucky-hobo-camel', 'Lucky Hobo Camel',
-   'Hobo en daim camel avec franges d''origine.',
-   'Cette veste frangée a fait le tour des festivals des années 70. Elle dormait dans une malle du marché des Capucins avant de renaître.',
+   'A camel suede hobo that keeps the original fringing of the jacket.',
+   'This fringed jacket toured the festivals of the 1970s. It slept in a trunk at the Marché des Capucins before being reborn.',
    24900, 'daim', 'c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000002', 1, true,
    '{"edition-limitee","upcycle"}', '{"lucky-hobo-camel-1","lucky-hobo-camel-2"}', '2026-08-30 10:00:00+02'),
-  ('d0000000-0000-4000-8000-000000000006', 'lucky-tote-lin', 'Lucky Tote Lin',
-   'Grand cabas en lin écru, idéal pour l''été.',
-   'Cette chemise de lin a passé des étés entiers sur la plage du Cap Ferret. Son col est devenu le passepoil des anses.',
+  ('d0000000-0000-4000-8000-000000000006', 'lucky-tote-lin', 'Lucky Tote Linen',
+   'A generous ecru linen tote, made for long summer days.',
+   'This linen shirt spent entire summers on the beaches of Cap Ferret. Its collar became the piping on the handles.',
    18000, 'lin', 'c0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000004', 2, false,
    '{"upcycle"}', '{"lucky-tote-lin-1","lucky-tote-lin-2"}', '2026-05-10 10:00:00+02'),
-  ('d0000000-0000-4000-8000-000000000007', 'lucky-baguette-vichy', 'Lucky Baguette Vichy',
-   'Baguette en coton vichy, esprit pique-nique.',
-   'Cette robe vichy a vu défiler les dimanches au parc Bordelais. Sa ceinture nouée sert désormais de bandoulière.',
+  ('d0000000-0000-4000-8000-000000000007', 'lucky-baguette-vichy', 'Lucky Baguette Gingham',
+   'A gingham cotton baguette with an easy picnic spirit.',
+   'This gingham dress watched the Sundays roll by in the Parc Bordelais. Its tie belt now serves as the crossbody strap.',
    12900, 'coton', 'c0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000003', 0, true,
    '{"nouveaute"}', '{"lucky-baguette-vichy-1","lucky-baguette-vichy-2"}', '2026-11-02 10:00:00+01'),
   ('d0000000-0000-4000-8000-000000000008', 'lucky-denim-rock', 'Lucky Denim Rock',
-   'Lucky Denim en simili-cuir noir, zip argenté.',
-   'Ce perfecto a vibré dans tous les concerts du Rocher de Palmer. Ses fermetures éclair d''origine ont été conservées.',
+   'The Lucky Denim cut in black faux leather, with a silver zip.',
+   'This biker jacket thrummed through every gig at the Rocher de Palmer. Its original zips have been kept intact.',
    15900, 'simili-cuir', 'c0000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000001', 1, true,
    '{"upcycle"}', '{"lucky-denim-rock-1","lucky-denim-rock-2"}', '2026-07-01 10:00:00+02'),
-  ('d0000000-0000-4000-8000-000000000009', 'lucky-baguette-papillons', 'Lucky Baguette Papillons',
-   'Baguette en foulard imprimé papillons, chaîne lilas.',
-   'Ce foulard a été rapporté de Biarritz à l''été 2003 et noué sur des dizaines de sacs. Il vole aujourd''hui de ses propres ailes.',
+  ('d0000000-0000-4000-8000-000000000009', 'lucky-baguette-papillons', 'Lucky Baguette Butterfly',
+   'A baguette made from a butterfly-print scarf, on a lilac chain.',
+   'This scarf came back from Biarritz in the summer of 2003 and was tied onto dozens of bags. Today it finally flies on its own wings.',
    13900, 'motif', 'c0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000003', 1, true,
    '{"nouveaute","edition-limitee"}', '{"lucky-baguette-papillons-1","lucky-baguette-papillons-2"}', '2026-11-08 10:00:00+01'),
   ('d0000000-0000-4000-8000-000000000010', 'lucky-tote-denim', 'Lucky Tote Denim',
-   'Cabas patchwork de jeans bruts.',
-   'Ce cabas assemble trois jeans 501 collectés par la Croix-Rouge de Bordeaux. Chaque poche raconte un propriétaire différent.',
+   'A patchwork tote pieced together from raw denim jeans.',
+   'This tote brings together three pairs of 501s collected by the Croix-Rouge in Bordeaux. Each pocket tells the story of a different owner.',
    19900, 'jean', 'c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000004', 0, true,
    '{"upcycle"}', '{"lucky-tote-denim-1","lucky-tote-denim-2"}', '2026-04-18 10:00:00+02'),
   ('d0000000-0000-4000-8000-000000000011', 'lucky-hobo-glacier', 'Lucky Hobo Glacier',
-   'Hobo en jean délavé Y2K, anse courte.',
-   'Ce jean taille basse a été chiné rue Saint-James après une vie de soirées. Son délavé glacier fait tout le charme du sac.',
+   'A studded, ruched hobo in Y2K stonewash denim with a short handle.',
+   'These low-rise jeans were thrifted near Saint-James after a life of nights out. Their glacier-blue fade gives the bag all its charm.',
    14900, 'jean', 'c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000002', 1, true,
    '{"nouveaute"}', '{"lucky-hobo-glacier-1","lucky-hobo-glacier-2"}', '2026-11-10 10:00:00+01'),
-  ('d0000000-0000-4000-8000-000000000012', 'lucky-tote-velours', 'Lucky Tote Velours',
-   'Cabas en velours côtelé lilas, poche zippée.',
-   'Cette salopette lilas a été raccommodée trois fois avant d''arriver à l''atelier. Ses reprises visibles sont devenues un motif.',
+  ('d0000000-0000-4000-8000-000000000012', 'lucky-tote-velours', 'Lucky Tote Velvet',
+   'A soft velvet tote with a zipped pocket.',
+   'These lilac dungarees were mended three times before reaching the workshop. Their visible repairs have become a pattern of their own.',
    21900, 'velours', 'c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000004', 1, true,
    '{"upcycle"}', '{"lucky-tote-velours-1","lucky-tote-velours-2"}', '2026-09-01 10:00:00+02');
 
 -- -----------------------------------------------------------------------------
--- Demandes de personnalisation (vêtement envoyé par un client)
+-- Customization requests (garment sent in by a customer)
 -- -----------------------------------------------------------------------------
 INSERT INTO customization_requests (id, image_url, analysis, preview_url, bag_model_id, options, price, status, review_note, created_at, reviewed_at) VALUES
   ('e0000000-0000-4000-8000-000000000001', '/demo/garments/veste-jean-papa.jpg',
-   '{"adapte":true,"matiere":"jean","couleurs":["indigo","bleu delave"],"etat":"bon","defauts":["usure aux coudes"],"surface_cm2":5200,"modeles_compatibles":["lucky-denim","lucky-hobo","lucky-baguette","lucky-tote"],"raison":"Jean épais en bon état, surface suffisante pour tous les modèles.","confiance":0.93}',
+   '{"adapte":true,"matiere":"jean","couleurs":["indigo","faded blue"],"etat":"bon","defauts":["wear at the elbows"],"surface_cm2":5200,"modeles_compatibles":["lucky-denim","lucky-hobo","lucky-baguette","lucky-tote"],"raison":"Heavyweight denim in good condition, with enough surface for every model.","confiance":0.93}',
    NULL, 'b0000000-0000-4000-8000-000000000001',
-   '{"anses":"bandouliere","details":["poche avant conservee","surpiqures orange"]}',
-   21000, 'ordered', 'Super pièce, on garde la poche poitrine.', '2026-10-28 14:10:00+01', '2026-10-29 09:30:00+01'),
+   '{"anses":"bandouliere","details":["front pocket kept","orange topstitching"]}',
+   21000, 'ordered', 'Great piece, we are keeping the chest pocket.', '2026-10-28 14:10:00+01', '2026-10-29 09:30:00+01'),
   ('e0000000-0000-4000-8000-000000000002', '/demo/garments/robe-velours-lilas.jpg',
-   '{"adapte":true,"matiere":"velours","couleurs":["lilas"],"etat":"excellent","defauts":[],"surface_cm2":3100,"modeles_compatibles":["lucky-denim","lucky-hobo","lucky-baguette"],"raison":"Velours souple et sans défaut, idéal pour un hobo.","confiance":0.88}',
+   '{"adapte":true,"matiere":"velours","couleurs":["lilac"],"etat":"excellent","defauts":[],"surface_cm2":3100,"modeles_compatibles":["lucky-denim","lucky-hobo","lucky-baguette"],"raison":"Supple, flawless velvet, ideal for a hobo.","confiance":0.88}',
    '/demo/previews/robe-velours-lilas-hobo.jpg', 'b0000000-0000-4000-8000-000000000002',
-   '{"anses":"chaine","details":["doublure satin lilas"]}',
-   17900, 'approved', 'Validé, en attente de commande.', '2026-11-05 11:00:00+01', '2026-11-06 10:15:00+01'),
+   '{"anses":"chaine","details":["lilac satin lining"]}',
+   17900, 'approved', 'Approved, awaiting the order.', '2026-11-05 11:00:00+01', '2026-11-06 10:15:00+01'),
   ('e0000000-0000-4000-8000-000000000003', '/demo/garments/tshirt-troue.jpg',
-   '{"adapte":false,"matiere":"coton","couleurs":["blanc"],"etat":"abime","defauts":["trous multiples","taches"],"surface_cm2":900,"modeles_compatibles":[],"raison":"Jersey trop fin et trop abîmé, surface insuffisante.","confiance":0.81}',
+   '{"adapte":false,"matiere":"coton","couleurs":["white"],"etat":"abime","defauts":["multiple holes","stains"],"surface_cm2":900,"modeles_compatibles":[],"raison":"The jersey is too thin and too worn, and the surface is insufficient.","confiance":0.81}',
    NULL, 'b0000000-0000-4000-8000-000000000003',
    '{"anses":"courte","details":[]}',
-   12000, 'rejected', 'Désolées, le tissu ne tiendrait pas à l''usage.', '2026-11-07 16:45:00+01', '2026-11-08 09:00:00+01'),
+   12000, 'rejected', 'Sorry, the fabric would not hold up to everyday use.', '2026-11-07 16:45:00+01', '2026-11-08 09:00:00+01'),
   ('e0000000-0000-4000-8000-000000000004', '/demo/garments/manteau-tweed-mamie.jpg',
-   '{"adapte":true,"matiere":"tweed","couleurs":["rose poudre","creme"],"etat":"bon","defauts":["doublure dechiree"],"surface_cm2":6400,"modeles_compatibles":["lucky-denim","lucky-hobo","lucky-baguette","lucky-tote"],"raison":"Tweed de belle qualité, la doublure sera remplacée.","confiance":0.9}',
+   '{"adapte":true,"matiere":"tweed","couleurs":["powder pink","cream"],"etat":"bon","defauts":["torn lining"],"surface_cm2":6400,"modeles_compatibles":["lucky-denim","lucky-hobo","lucky-baguette","lucky-tote"],"raison":"Beautiful quality tweed; the lining will be replaced.","confiance":0.9}',
    NULL, 'b0000000-0000-4000-8000-000000000004',
-   '{"anses":"longue","details":["boutons dores d origine","poche interieure zippee"]}',
+   '{"anses":"longue","details":["original gilt buttons","zipped inside pocket"]}',
    26900, 'pending_review', NULL, '2026-11-14 19:20:00+01', NULL),
   ('e0000000-0000-4000-8000-000000000005', '/demo/garments/jupe-foulard.jpg',
-   '{"adapte":true,"matiere":"motif","couleurs":["vert","orange","lilas"],"etat":"bon","defauts":["petit accroc"],"surface_cm2":1800,"modeles_compatibles":["lucky-baguette"],"raison":"Imprimé fort, surface juste suffisante pour une baguette.","confiance":0.74}',
+   '{"adapte":true,"matiere":"motif","couleurs":["green","orange","lilac"],"etat":"bon","defauts":["small snag"],"surface_cm2":1800,"modeles_compatibles":["lucky-baguette"],"raison":"A bold print, with just enough surface for a baguette.","confiance":0.74}',
    NULL, 'b0000000-0000-4000-8000-000000000003',
-   '{"anses":"chaine","details":["fermoir dore"]}',
+   '{"anses":"chaine","details":["gold-tone clasp"]}',
    14900, 'pending_review', NULL, '2026-11-15 21:05:00+01', NULL);
 
 -- -----------------------------------------------------------------------------
--- Commandes (livraison offerte dès 100 € : 0 si sous-total >= 10000, sinon 690)
+-- Orders (free shipping from EUR 100: 0 if subtotal >= 10000, otherwise 690)
 -- -----------------------------------------------------------------------------
 INSERT INTO orders (id, user_id, email, customer_name, country, subtotal, shipping, total, status, stripe_session_id, created_at, updated_at) VALUES
-  -- Commande livrée de Camille : deux sacs du catalogue
+  -- Camille's delivered order: two catalogue bags
   ('f0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002', 'camille.dubois@example.fr', 'Camille Dubois', 'FR',
    34800, 0, 34800, 'delivered', 'cs_test_demo_0001', '2026-10-01 12:00:00+02', '2026-10-06 15:00:00+02'),
-  -- Commande invitée payée, en attente d'expédition
+  -- Paid guest order, awaiting shipment
   ('f0000000-0000-4000-8000-000000000002', NULL, 'jules.moreau@example.fr', 'Jules Moreau', 'BE',
    12900, 0, 12900, 'paid', 'cs_test_demo_0002', '2026-11-12 09:30:00+01', '2026-11-12 09:32:00+01'),
-  -- Commande de personnalisation : l'atelier attend le vêtement
+  -- Customization order: the workshop is waiting for the garment
   ('f0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000002', 'camille.dubois@example.fr', 'Camille Dubois', 'FR',
    21000, 0, 21000, 'awaiting_garment', 'cs_test_demo_0003', '2026-10-29 18:00:00+01', '2026-10-29 18:05:00+01');
 
 INSERT INTO order_items (id, order_id, kind, product_id, customization_id, name, unit_price, quantity) VALUES
   ('10000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001', 'product', 'd0000000-0000-4000-8000-000000000001', NULL, 'Lucky Denim Indigo', 14900, 1),
   ('10000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000001', 'product', 'd0000000-0000-4000-8000-000000000010', NULL, 'Lucky Tote Denim', 19900, 1),
-  ('10000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000002', 'product', 'd0000000-0000-4000-8000-000000000007', NULL, 'Lucky Baguette Vichy', 12900, 1),
-  ('10000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000003', 'customization', NULL, 'e0000000-0000-4000-8000-000000000001', 'Lucky Denim sur mesure (veste en jean)', 21000, 1);
+  ('10000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000002', 'product', 'd0000000-0000-4000-8000-000000000007', NULL, 'Lucky Baguette Gingham', 12900, 1),
+  ('10000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000003', 'customization', NULL, 'e0000000-0000-4000-8000-000000000001', 'Custom Lucky Denim (denim jacket)', 21000, 1);
 
 -- -----------------------------------------------------------------------------
--- Historique des statuts (insérés dans l'ordre chronologique)
+-- Status history (inserted in chronological order)
 -- -----------------------------------------------------------------------------
 INSERT INTO order_status_history (id, order_id, from_status, to_status, changed_at) VALUES
   ('20000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001', NULL,              'pending_payment', '2026-10-01 12:00:00+02'),

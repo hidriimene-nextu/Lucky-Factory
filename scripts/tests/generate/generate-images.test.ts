@@ -159,7 +159,7 @@ describe("committed apps/web/public/generated", () => {
     const manifest = readManifest(path.join(publicGenerated, "manifest.json")) as Record<string, { src: string }>;
     for (const p of loadPrompts()) expect(manifest[p.key], p.key).toBeDefined();
     for (const [key, entry] of Object.entries(manifest)) {
-      expect(entry.src.startsWith("/generated/"), key).toBe(true);
+      expect(/^\/generated\/|^\/photos\/[^/]+\.webp$/.test(entry.src), key).toBe(true);
       const file = path.join(root, "apps/web/public", entry.src);
       expect(fs.existsSync(file), `${key} -> ${entry.src}`).toBe(true);
     }
@@ -171,7 +171,7 @@ describe("getImage", () => {
     const { getImage } = await import("../../../apps/web/lib/images");
     const manifest = readManifest(path.join(publicGenerated, "manifest.json"));
     expect(getImage("hero")).toEqual(manifest.hero);
-    expect(getImage("hero").src).toMatch(/^\/generated\/hero\.(svg|webp)$/);
+    expect(getImage("hero").src).toMatch(/^\/generated\/hero\.(svg|webp)$|^\/photos\/[^/]+\.webp$/);
   });
 
   it("falls back to the placeholder entry for an unknown key", async () => {
