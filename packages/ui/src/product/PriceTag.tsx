@@ -2,17 +2,17 @@ import { cx } from "../components/cx";
 import { formatPrice } from "./format";
 
 export interface PriceTagProps {
-  /** Montant en centimes. */
+  /** Amount in cents. */
   cents: number;
   className?: string;
 }
 
-/** Affiche un prix formaté ; le montant brut est exposé via data-price. */
+/** Formatted price; the raw amount is exposed through data-price. */
 export function PriceTag({ cents, className }: PriceTagProps) {
   return (
     <span
       data-price={cents}
-      className={cx("font-body text-base font-semibold tabular-nums text-denim", className)}
+      className={cx("font-body text-sm font-bold tabular-nums text-denim", className)}
     >
       {formatPrice(cents)}
     </span>

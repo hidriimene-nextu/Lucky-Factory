@@ -23,9 +23,9 @@ export function makeProduct(over: Partial<Product> = {}): Product {
   return {
     id: "p1",
     slug: "sac-jean-bleu",
-    name: "Sac Jean Bleu",
-    description: "Un sac en jean recyclé.",
-    story: "Né d'un vieux jean.",
+    name: "Blue Denim Tote",
+    description: "A tote made from recycled denim.",
+    story: "Born from an old pair of jeans.",
     price: 12950,
     material: "jean",
     fabricId: "f1",

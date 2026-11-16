@@ -1,38 +1,40 @@
 import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, cleanup, screen } from "@testing-library/react";
 import { Footer } from "@lf/ui/product/Footer";
-import { stubMatchMedia } from "./setup";
+import { stubMatchMedia, norm } from "./setup";
 
 const F = Footer as any;
 beforeEach(stubMatchMedia);
 afterEach(cleanup);
 
 describe("Footer", () => {
-  it.each(["/mentions-legales", "/cgv", "/engagements"])("links to %s", (href) => {
+  it("renders the Logo", () => {
     const { container } = render(<F />);
-    expect(container.querySelector(`a[href="${href}"]`)).not.toBeNull();
+    expect(container.querySelector('[aria-label="Lucky Factory"]')).not.toBeNull();
   });
-  it("has an email input labelled 'Votre e-mail'", () => {
+  it.each([
+    ["Legal notice", "/mentions-legales"],
+    ["Terms of sale", "/cgv"],
+    ["Sustainability", "/engagements"],
+  ])("link %s -> %s", (label, href) => {
     render(<F />);
-    const input = screen.getByLabelText(/Votre e-mail/);
-    expect(input.getAttribute("type")).toBe("email");
+    const links = screen.getAllByRole("link", { name: label });
+    expect(links.some((l) => l.getAttribute("href") === href)).toBe(true);
   });
-  it("newsletter form has a submit button", () => {
+  it("has an email input labelled 'Your email'", () => {
     render(<F />);
-    const form = screen.getByLabelText(/Votre e-mail/).closest("form")!;
-    expect(form).not.toBeNull();
-    const submit = Array.from(form.querySelectorAll("button, input[type=submit]")).find(
-      (b) => (b.getAttribute("type") ?? "submit") === "submit",
-    );
-    expect(submit).toBeDefined();
+    expect(screen.getByLabelText(/Your email/).getAttribute("type")).toBe("email");
   });
-  it("shows Lucky Factory and the current year", () => {
-    const { container } = render(<F />);
-    expect(container.textContent).toContain("Lucky Factory");
-    expect(container.textContent).toContain(String(new Date().getFullYear()));
+  it("has a Subscribe button", () => {
+    render(<F />);
+    expect(screen.getByRole("button", { name: /Subscribe/ })).toBeTruthy();
   });
-  it("mentions Upcyclé en France", () => {
+  it("shows the copyright with the current year", () => {
     const { container } = render(<F />);
-    expect(container.textContent).toContain("Upcyclé en France");
+    expect(norm(container.textContent)).toContain(`© ${new Date().getFullYear()} Lucky Factory`);
+  });
+  it("shows 'Upcycled in France'", () => {
+    const { container } = render(<F />);
+    expect(container.textContent).toContain("Upcycled in France");
   });
 });

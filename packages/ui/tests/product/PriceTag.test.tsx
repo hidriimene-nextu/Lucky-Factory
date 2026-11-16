@@ -7,14 +7,16 @@ const P = PriceTag as any;
 afterEach(cleanup);
 
 describe("PriceTag", () => {
-  it("renders the formatted price", () => {
-    const { container } = render(<P cents={19000} />);
-    expect(norm(container.textContent)).toContain("190,00 €");
+  it("renders the formatted euro price", () => {
+    const { container } = render(<P cents={22900} />);
+    expect(norm(container.textContent)).toContain("€229.00");
   });
-  it("element with data-price holds the price text", () => {
+  it("has an element with data-price equal to the cents", () => {
     const { container } = render(<P cents={12950} />);
-    const el = container.querySelector('[data-price="12950"]');
-    expect(el).not.toBeNull();
-    expect(norm(el!.textContent)).toContain("129,50 €");
+    expect(container.querySelector('[data-price="12950"]')).not.toBeNull();
+  });
+  it("data-price element holds the formatted price", () => {
+    const { container } = render(<P cents={12950} />);
+    expect(norm(container.querySelector("[data-price]")?.textContent)).toContain("€129.50");
   });
 });

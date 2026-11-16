@@ -1,22 +1,22 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { Logo } from "../brand/Logo";
 import { cx } from "../components/cx";
 
 export interface FooterProps {
-  /** Appelé à l'inscription à la newsletter. */
+  /** Called when the newsletter form is submitted. */
   onSubscribe?: (email: string) => void;
   className?: string;
 }
 
-// Liens légaux et informatifs.
 const LINKS = [
-  { label: "Mentions légales", href: "/mentions-legales" },
-  { label: "CGV", href: "/cgv" },
-  { label: "Engagements", href: "/engagements" },
+  { label: "Legal notice", href: "/mentions-legales" },
+  { label: "Terms of sale", href: "/cgv" },
+  { label: "Sustainability", href: "/engagements" },
 ] as const;
 
-/** Pied de page denim : liens, newsletter et signature de marque. */
+/** Denim footer: logo, links, newsletter and brand signature. */
 export function Footer({ onSubscribe, className }: FooterProps) {
   const year = new Date().getFullYear();
 
@@ -31,11 +31,9 @@ export function Footer({ onSubscribe, className }: FooterProps) {
     <footer className={cx("bg-denim text-ivoire", className)}>
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <p className="font-display text-3xl">
-            Lucky <span className="text-sm uppercase tracking-[0.35em]">Factory</span> <span aria-hidden="true">✦</span>
-          </p>
-          <p className="text-sm text-ivoire/80">Upcyclé en France</p>
-          <nav aria-label="Liens du pied de page">
+          <Logo size="lg" tone="ivoire" />
+          <p className="text-sm text-ivoire/80">Premium, sustainable and personalized upcycled handbags.</p>
+          <nav aria-label="Footer links">
             <ul className="flex flex-wrap gap-6 text-sm">
               {LINKS.map((l) => (
                 <li key={l.href}>
@@ -51,7 +49,7 @@ export function Footer({ onSubscribe, className }: FooterProps) {
         {/* Newsletter */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-3" action="#">
           <label htmlFor="footer-newsletter-email" className="text-sm font-medium">
-            Votre e-mail
+            Your email
           </label>
           <div className="flex gap-2">
             <input
@@ -60,20 +58,20 @@ export function Footer({ onSubscribe, className }: FooterProps) {
               type="email"
               required
               autoComplete="email"
-              placeholder="vous@exemple.fr"
+              placeholder="you@example.com"
               className="min-w-0 flex-1 rounded-full border border-argent/60 bg-ivoire px-4 py-2 text-sm text-denim placeholder:text-denim/50"
             />
             <button
               type="submit"
-              className="rounded-full bg-ivoire px-5 py-2 text-sm font-semibold text-denim transition-opacity hover:opacity-90"
+              className="rounded-full bg-lilas px-5 py-2 text-sm font-semibold text-denim transition-opacity hover:opacity-90"
             >
-              S'inscrire
+              Subscribe
             </button>
           </div>
         </form>
       </div>
       <div className="border-t border-ivoire/15 px-5 py-5 text-center text-xs text-ivoire/70">
-        © {year} Lucky Factory — Upcyclé en France
+        © {year} Lucky Factory — Upcycled in France
       </div>
     </footer>
   );
