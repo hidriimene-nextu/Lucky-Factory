@@ -1,0 +1,91 @@
+import type { BagModel, FabricTier } from "@lf/core/schemas";
+
+/** Prix minimum d'un sac personnalisé (en centimes). */
+export const MIN_CUSTOM_PRICE = 12000;
+
+/** Prix maximum d'un sac personnalisé (en centimes). */
+export const MAX_CUSTOM_PRICE = 30000;
+
+/** Supplément appliqué selon la gamme de tissu (en centimes). */
+export const TIER_SURCHARGE: Readonly<Record<FabricTier, number>> = {
+  standard: 0,
+  rare: 3000,
+  precieux: 6000,
+};
+
+/** Prix des détails de personnalisation disponibles (en centimes). */
+export const DETAIL_PRICES: Readonly<Record<string, number>> = {
+  "doublure-satin": 1500,
+  clous: 1000,
+  "broderie-initiales": 2000,
+  "chaine-argent": 2500,
+  "poche-interieure": 800,
+};
+
+/** Options de personnalisation choisies par le client. */
+export interface CustomOptions {
+  /** Type d'anses choisi ; doit figurer dans `handleOptions` du modèle. */
+  anses: string;
+  /** Identifiants des détails ajoutés (les doublons sont comptés une seule fois). */
+  details: readonly string[];
+}
+
+/**
+ * Calcule le prix d'un sac personnalisé, en centimes entiers.
+ *
+ * Prix = prix de base + supplément de gamme + somme des détails uniques,
+ * borné à l'intervalle [MIN_CUSTOM_PRICE, MAX_CUSTOM_PRICE].
+ *
+ * @throws {Error} si les anses ne sont pas proposées par le modèle ou si un détail est inconnu.
+ */
+export function computeCustomPrice(
+  model: Pick<BagModel, "basePrice" | "handleOptions">,
+  tier: FabricTier,
+  options: CustomOptions,
+): number {
+  if (!model.handleOptions.includes(options.anses)) {
+    throw new Error(`Anses non disponibles pour ce modèle : « ${options.anses} »`);
+  }
+  const surcharge = TIER_SURCHARGE[tier];
+  if (surcharge === undefined) {
+    throw new Error(`Gamme de tissu inconnue : « ${String(tier)} »`);
+  }
+  let detailsTotal = 0;
+  for (const detail of new Set(options.details)) {
+    if (!Object.prototype.hasOwnProperty.call(DETAIL_PRICES, detail)) {
+      throw new Error(`Détail de personnalisation inconnu : « ${detail} »`);
+    }
+    detailsTotal += DETAIL_PRICES[detail] as number;
+  }
+  const raw = Math.round(model.basePrice + surcharge + detailsTotal);
+  return Math.min(MAX_CUSTOM_PRICE, Math.max(MIN_CUSTOM_PRICE, raw));
+}
+
+/** Seuil de sous-total (en centimes) à partir duquel la livraison est offerte. */
+export const FREE_SHIPPING_THRESHOLD = 10000;
+
+/** Tarifs de livraison (en centimes) : France et reste de l'UE. */
+export const SHIPPING_RATES = { FR: 690, EU: 1190 } as const;
+
+/** Codes ISO 3166-1 alpha-2 des 27 États membres de l'Union européenne. */
+export const EU_COUNTRIES: ReadonlySet<string> = new Set([
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
+  "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+]);
+
+/**
+ * Calcule les frais de livraison, en centimes entiers.
+ *
+ * Le code pays est insensible à la casse. Livraison offerte dès que le
+ * sous-total atteint FREE_SHIPPING_THRESHOLD ; sinon tarif France ou tarif UE.
+ *
+ * @throws {Error} si le pays ne fait pas partie de l'Union européenne.
+ */
+export function shippingCost(country: string, subtotal: number): number {
+  const code = country.trim().toUpperCase();
+  if (!EU_COUNTRIES.has(code)) {
+    throw new Error(`Livraison non disponible pour ce pays : « ${country} »`);
+  }
+  if (subtotal >= FREE_SHIPPING_THRESHOLD) return 0;
+  return code === "FR" ? SHIPPING_RATES.FR : SHIPPING_RATES.EU;
+}
