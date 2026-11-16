@@ -21,22 +21,24 @@ const BAG_MODELS = ["lucky-denim", "lucky-hobo", "lucky-baguette", "lucky-tote"]
 const MAX_TOKENS = 1024;
 
 /** Consigne envoyée au modèle de vision pour analyser un vêtement. */
-export const ANALYSIS_PROMPT = `Tu es un expert en upcycling textile pour Lucky Factory, atelier qui transforme des vêtements en sacs.
-Analyse la photo du vêtement ou du tissu fourni et évalue s'il peut servir à fabriquer un sac.
+export const ANALYSIS_PROMPT = `You are a textile upcycling expert for Lucky Factory, a workshop that turns garments into bags.
+Analyze the photo of the garment or fabric provided and assess whether it can be used to make a bag.
 
-Réponds UNIQUEMENT avec un objet JSON valide (sans texte autour, sans balises Markdown), contenant exactement ces champs :
-- "adapte" : booléen, true si le tissu convient à la fabrication d'un sac. Mets false si le vêtement est trop abîmé, trop petit, ou trop extensible / trop fin pour un sac.
-- "matiere" : une valeur parmi ${MATERIALS.map((m) => `"${m}"`).join(", ")}.
-- "couleurs" : tableau d'au moins une couleur dominante (en français).
-- "etat" : une valeur parmi "excellent", "bon", "use", "abime".
-- "defauts" : tableau des défauts visibles (taches, trous, usure, décoloration…), vide s'il n'y en a pas.
-- "surface_cm2" : entier, estimation de la surface de tissu exploitable en cm².
-- "modeles_compatibles" : tableau des slugs de modèles de sacs réalisables parmi ${BAG_MODELS.map((m) => `"${m}"`).join(", ")} (vide si le tissu n'est pas adapté).
-- "raison" : courte explication en français de ton évaluation.
-- "confiance" : nombre entre 0 et 1 indiquant ta confiance dans l'analyse.
+Reply ONLY with a valid JSON object (no surrounding text, no Markdown fences), containing exactly these fields (keep the keys exactly as written):
+- "adapte": boolean, true if the fabric is suitable for making a bag. Use false if the garment is too damaged, too small, or too stretchy / too thin for a bag.
+- "matiere": one value among ${MATERIALS.map((m) => `"${m}"`).join(", ")} (use the value exactly as written).
+- "couleurs": array of at least one dominant color, written in English.
+- "etat": one value among "excellent", "bon", "use", "abime" (use the value exactly as written).
+- "defauts": array of visible defects (stains, holes, wear, fading...), written in English; empty if there are none.
+- "surface_cm2": integer, estimated usable fabric area in cm2.
+- "modeles_compatibles": array of feasible bag model slugs among ${BAG_MODELS.map((m) => `"${m}"`).join(", ")} (empty if the fabric is not suitable).
+- "raison": short explanation of your assessment, written in English.
+- "confiance": number between 0 and 1 indicating your confidence in the analysis.
 
-Exemple de format attendu :
-{"adapte": true, "matiere": "jean", "couleurs": ["bleu"], "etat": "bon", "defauts": [], "surface_cm2": 1800, "modeles_compatibles": ["lucky-denim", "lucky-tote"], "raison": "Denim épais en bon état, surface suffisante.", "confiance": 0.85}`;
+All free-text values (raison, couleurs, defauts) must be written in English.
+
+Expected format example:
+{"adapte": true, "matiere": "jean", "couleurs": ["blue"], "etat": "bon", "defauts": [], "surface_cm2": 1800, "modeles_compatibles": ["lucky-denim", "lucky-tote"], "raison": "Thick denim in good condition, with enough usable area.", "confiance": 0.85}`;
 
 /** Erreur levée lorsque l'analyse IA échoue (appel en erreur ou sortie invalide). */
 export class AnalysisError extends Error {
@@ -108,9 +110,27 @@ function mockAnalysis(image: string): FabricAnalysis {
   const pick = <T>(arr: readonly T[], i: number): T => arr[h[i]! % arr.length]!;
 
   const matieres = MATERIALS.filter((m) => m !== "autre");
-  const palette = ["bleu", "noir", "blanc", "beige", "marron", "rouge", "vert", "gris", "camel"];
+  const palette = ["blue", "black", "white", "beige", "brown", "red", "green", "grey", "camel"];
   const etats = ["excellent", "bon", "bon", "use", "abime"] as const;
-  const defautsPossibles = ["légère décoloration", "petite tache", "bouloches", "couture décousue", "trou"];
+  const defautsPossibles = ["slight fading", "small stain", "pilling", "loose seam", "hole"];
+  /** Libellés anglais des matières et états (les valeurs enum restent inchangées). */
+  const materialLabels: Record<string, string> = {
+    jean: "denim",
+    velours: "corduroy",
+    tweed: "tweed",
+    daim: "suede",
+    lin: "linen",
+    coton: "cotton",
+    "simili-cuir": "faux leather",
+    motif: "patterned",
+    autre: "mixed",
+  };
+  const conditionLabels: Record<string, string> = {
+    excellent: "excellent",
+    bon: "good",
+    use: "worn",
+    abime: "damaged",
+  };
 
   const matiere = pick(matieres, 0);
   const etat = pick(etats, 1);
@@ -126,11 +146,12 @@ function mockAnalysis(image: string): FabricAnalysis {
   const modeles_compatibles = adapte
     ? BAG_MODELS.filter((_, i) => (h[10]! >> i) & 1 || i === h[11]! % BAG_MODELS.length)
     : [];
+  const material = materialLabels[matiere] ?? matiere;
   const raison = adapte
-    ? `Tissu en ${matiere} en état ${etat}, surface exploitable suffisante pour un sac.`
+    ? `${material[0]!.toUpperCase()}${material.slice(1)} fabric in ${conditionLabels[etat]} condition, with enough usable area for a bag.`
     : etat === "abime"
-      ? `Tissu en ${matiere} trop abîmé pour fabriquer un sac durable.`
-      : `Surface de tissu exploitable trop petite pour un sac.`;
+      ? `${material[0]!.toUpperCase()}${material.slice(1)} fabric is too damaged to make a durable bag.`
+      : `Usable fabric area is too small to make a bag.`;
   const confiance = Math.round((0.6 + (h[12]! / 255) * 0.35) * 100) / 100;
 
   return FabricAnalysisSchema.parse({
@@ -175,16 +196,16 @@ export async function analyzeFabric(
       output = await run(model, input, { env });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      throw new AnalysisError(`Échec de l'appel au modèle de vision : ${msg}`, err);
+      throw new AnalysisError(`Vision model call failed: ${msg}`, err);
     }
     const json = extractJson(outputToText(output));
     if (json === undefined) {
-      lastIssue = new Error("Aucun objet JSON trouvé dans la sortie du modèle");
+      lastIssue = new Error("No JSON object found in the model output");
       continue;
     }
     const parsed = FabricAnalysisSchema.safeParse(json);
     if (parsed.success) return parsed.data;
     lastIssue = parsed.error;
   }
-  throw new AnalysisError("Sortie du modèle de vision invalide après deux tentatives", lastIssue);
+  throw new AnalysisError("Invalid vision model output after two attempts", lastIssue);
 }

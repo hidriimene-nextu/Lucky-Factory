@@ -20,7 +20,7 @@ const BodySchema = z.object({
   imageUrl: z.string().min(1),
   analysis: FabricAnalysisSchema,
   previewUrl: z.string().nullable(),
-  bagModelId: z.string().regex(UUID_RE, "Identifiant de modèle invalide"),
+  bagModelId: z.string().regex(UUID_RE, "Invalid bag model ID"),
   options: z.object({
     anses: z.string().min(1),
     details: z.array(z.string()),
@@ -39,14 +39,14 @@ export async function POST(request: Request): Promise<Response> {
   try {
     raw = await request.json();
   } catch {
-    return error(400, "Corps de requête JSON invalide");
+    return error(400, "Invalid JSON request body.");
   }
 
   const parsed = BodySchema.safeParse(raw);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
-    const where = first?.path.length ? ` (${first.path.join(".")})` : "";
-    return error(400, `Requête invalide${where} : ${first?.message ?? "données incorrectes"}`);
+    const where = first?.path.length ? ` (field: ${first.path.join(".")})` : "";
+    return error(400, `Invalid request body${where}.`);
   }
   const body = parsed.data;
 
@@ -54,20 +54,24 @@ export async function POST(request: Request): Promise<Response> {
   if (!body.analysis.adapte) {
     return error(
       422,
-      "Désolé, ce tissu ne convient pas à la confection d'un sac. Essayez avec un autre vêtement.",
+      "Sorry, this fabric is not suitable for making a bag. Please try another garment.",
     );
   }
 
   try {
     const model = await getBagModelById(body.bagModelId);
-    if (!model) return error(404, "Modèle de sac introuvable");
+    if (!model) return error(404, "Bag model not found.");
 
     // Prix recalculé côté serveur (anses ou détail invalide -> 400).
     let price: number;
     try {
       price = computeCustomPrice(model, body.fabricTier ?? "standard", body.options);
     } catch (err) {
-      return error(400, err instanceof Error ? err.message : "Options de personnalisation invalides");
+      // Les messages de @lf/core sont en français : on renvoie notre propre message.
+      return error(
+        400,
+        "Invalid customization options: the selected handles or details are not available for this bag model.",
+      );
     }
 
     const created = await createCustomizationRequest({
@@ -83,18 +87,18 @@ export async function POST(request: Request): Promise<Response> {
       {
         id: created.id,
         price: created.price,
-        name: `Sac personnalisé – ${model.name}`,
+        name: `Custom bag – ${model.name}`,
         status: created.status,
       },
       { status: 201 },
     );
   } catch (err) {
     if (err instanceof CustomizationError) {
-      if (err.code === "not_found") return error(404, err.message);
-      if (err.code === "invalid") return error(400, err.message);
-      return error(409, err.message);
+      if (err.code === "not_found") return error(404, "Bag model not found.");
+      if (err.code === "invalid") return error(400, "Invalid customization request.");
+      return error(409, "This customization request conflicts with its current state.");
     }
     console.error("Erreur lors de la création de la demande de personnalisation", err);
-    return error(500, "Erreur interne du serveur");
+    return error(500, "Internal server error.");
   }
 }

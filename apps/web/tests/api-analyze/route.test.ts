@@ -9,6 +9,15 @@ type RouteModule = typeof import("../../app/api/analyze/route");
 let POST: RouteModule["POST"];
 let png: Buffer;
 
+const FRENCH_ACCENTS = /[éèàêç]/i;
+const FRENCH_WORDS = /format non|vêtement|tissu|requête|erreur|introuvable|désolé|manquante|invalide\b/i;
+
+function expectEnglish(message: unknown): void {
+  expect(typeof message).toBe("string");
+  expect(message as string).not.toMatch(FRENCH_ACCENTS);
+  expect(message as string).not.toMatch(FRENCH_WORDS);
+}
+
 beforeAll(async () => {
   delete process.env.REPLICATE_API_TOKEN;
   ({ POST } = await import("../../app/api/analyze/route"));
@@ -20,6 +29,7 @@ async function expect400(res: Response): Promise<string> {
   const body = (await res.json()) as { error?: unknown };
   expect(typeof body.error).toBe("string");
   expect((body.error as string).length).toBeGreaterThan(0);
+  expectEnglish(body.error);
   return body.error as string;
 }
 
@@ -59,6 +69,7 @@ describe("POST /api/analyze", () => {
     expect(error.toLowerCase()).toMatch(/jpe?g/);
     expect(error.toLowerCase()).toMatch(/png/);
     expect(error.toLowerCase()).toMatch(/webp/);
+    expect(error.toLowerCase()).toMatch(/unsupported format/);
   });
 
   it("returns 400 mentioning accepted formats for image/gif", async () => {
@@ -71,6 +82,7 @@ describe("POST /api/analyze", () => {
     const error = await expect400(await POST(buildRequest(file)));
     expect(error.toLowerCase()).toMatch(/png/);
     expect(error.toLowerCase()).toMatch(/webp/);
+    expect(error.toLowerCase()).toMatch(/unsupported format/);
   });
 
   it("returns 400 when the file exceeds 8 MB", async () => {
@@ -81,6 +93,17 @@ describe("POST /api/analyze", () => {
   it("returns 400 for corrupt bytes declared as image/png", async () => {
     const corrupt = Buffer.from("ceci n'est pas une image PNG valide".repeat(20));
     await expect400(await POST(buildRequest(pngFile(corrupt))));
+  });
+
+  it("returns a mock analysis whose texts (raison, couleurs, defauts) are English", async () => {
+    const res = await POST(buildRequest(pngFile(png)));
+    expect(res.status).toBe(200);
+    const { analysis } = (await res.json()) as {
+      analysis: { raison: string; couleurs: string[]; defauts: string[] };
+    };
+    for (const text of [analysis.raison, ...analysis.couleurs, ...analysis.defauts]) {
+      expect(text).not.toMatch(FRENCH_ACCENTS);
+    }
   });
 
   it("returns the same analysis for the same image (deterministic mock)", async () => {
