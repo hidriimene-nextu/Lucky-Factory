@@ -4,34 +4,36 @@ import { MATERIALS } from "@lf/core/schemas";
 
 const norm = (s: string) => s.replace(/[  ]/g, " ");
 
-describe("formatPrice", () => {
+describe("formatPrice (en-IE EUR)", () => {
   it("formats whole euros", () => {
-    expect(norm(formatPrice(19000))).toBe("190,00 €");
+    expect(norm(formatPrice(22900))).toBe("€229.00");
   });
   it("formats cents", () => {
-    expect(norm(formatPrice(12950))).toBe("129,50 €");
+    expect(norm(formatPrice(12950))).toBe("€129.50");
   });
   it("formats zero", () => {
-    expect(norm(formatPrice(0))).toBe("0,00 €");
+    expect(norm(formatPrice(0))).toBe("€0.00");
   });
-  it("groups thousands with a space", () => {
-    expect(norm(formatPrice(123456))).toBe("1 234,56 €");
+  it("groups thousands with a comma", () => {
+    expect(norm(formatPrice(123456))).toBe("€1,234.56");
   });
 });
 
-describe("MATERIAL_LABELS", () => {
+describe("MATERIAL_LABELS (English)", () => {
   it.each([
-    ["jean", "Jean"],
-    ["simili-cuir", "Simili cuir"],
-    ["velours", "Velours"],
-  ])("%s -> %s", (m, label) => {
-    expect((MATERIAL_LABELS as Record<string, string>)[m]).toBe(label);
+    ["jean", "Denim"],
+    ["velours", "Velvet"],
+    ["tweed", "Tweed"],
+    ["daim", "Suede"],
+    ["lin", "Linen"],
+    ["coton", "Cotton"],
+    ["simili-cuir", "Faux leather"],
+    ["motif", "Pattern"],
+    ["autre", "Other"],
+  ])("%s -> %s", (k, v) => {
+    expect((MATERIAL_LABELS as Record<string, string>)[k]).toBe(v);
   });
-  it("has a non-empty label for every material", () => {
-    for (const m of MATERIALS) {
-      const l = (MATERIAL_LABELS as Record<string, string>)[m];
-      expect(typeof l).toBe("string");
-      expect(l.length).toBeGreaterThan(0);
-    }
+  it("covers every material", () => {
+    expect(Object.keys(MATERIAL_LABELS).sort()).toEqual([...MATERIALS].sort());
   });
 });

@@ -1,23 +1,44 @@
 "use client";
 
 import { useId, useState } from "react";
+import type { ReactNode } from "react";
+import { Logo } from "../brand/Logo";
 import { cx } from "../components/cx";
 
 export interface HeaderProps {
-  /** Nombre d'articles dans le panier. */
+  /** Number of items in the cart. */
   cartCount?: number;
   className?: string;
 }
 
-// Liens de navigation principaux.
 const NAV_LINKS = [
-  { label: "Boutique", href: "/boutique" },
-  { label: "Personnalisation", href: "/personnaliser" },
-  { label: "Notre histoire", href: "/notre-histoire" },
-  { label: "Engagements", href: "/engagements" },
+  { label: "Shop", href: "/boutique" },
+  { label: "Create your bag", href: "/personnaliser" },
+  { label: "Our story", href: "/notre-histoire" },
+  { label: "Sustainability", href: "/engagements" },
 ] as const;
 
-/** En-tête collant, translucide et flouté, avec menu mobile accessible. */
+const ICON_LINK =
+  "relative inline-flex h-9 w-9 items-center justify-center rounded-full text-denim transition-colors hover:bg-poudre/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-denim";
+
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-[22px] w-[22px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** Site header: logo left, navigation centred, search / account / cart icons right. */
 export function Header({ cartCount = 0, className }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const navId = `nav-${useId().replace(/:/g, "")}`;
@@ -26,34 +47,31 @@ export function Header({ cartCount = 0, className }: HeaderProps) {
   return (
     <header
       className={cx(
-        "sticky top-0 z-40 border-b border-argent/40 bg-ivoire/80 backdrop-blur-md",
+        "sticky top-0 z-40 border-b border-argent/50 bg-ivoire/95 backdrop-blur-md",
         className,
       )}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-        {/* Logo */}
-        <a href="/" aria-label="Lucky Factory — accueil" className="flex items-baseline gap-2 text-denim">
-          <span className="font-display text-2xl leading-none">Lucky</span>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.35em]">Factory</span>
-          <span aria-hidden="true" className="text-lilas-deep">✦</span>
+      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:h-[72px] md:px-8">
+        <a href="/" aria-label="Lucky Factory — home" className="shrink-0">
+          <Logo size="md" />
         </a>
 
-        {/* Navigation : en ligne sur grand écran, dépliable sur mobile */}
+        {/* Inline on desktop, collapsible panel on mobile */}
         <nav
           id={navId}
-          aria-label="Navigation principale"
+          aria-label="Main navigation"
           className={cx(
-            "absolute inset-x-0 top-full border-b border-argent/40 bg-ivoire/95 backdrop-blur-md md:static md:block md:border-0 md:bg-transparent md:backdrop-blur-none",
+            "absolute inset-x-0 top-full border-b border-argent/50 bg-ivoire md:static md:block md:border-0 md:bg-transparent",
             open ? "block" : "hidden",
           )}
         >
-          <ul className="flex flex-col gap-1 px-5 py-4 md:flex-row md:gap-8 md:p-0">
+          <ul className="flex flex-col gap-1 px-5 py-4 md:flex-row md:items-center md:gap-9 md:p-0">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="block py-2 text-sm font-medium text-denim transition-colors hover:text-lilas-deep md:py-0"
+                  className="block py-2 text-[13px] font-medium text-denim transition-colors hover:text-lilas-deep md:py-0"
                 >
                   {l.label}
                 </a>
@@ -62,36 +80,44 @@ export function Header({ cartCount = 0, className }: HeaderProps) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
-          {/* Panier */}
+        <div className="flex items-center gap-1">
+          <a href="/boutique" aria-label="Search" className={ICON_LINK}>
+            <Icon>
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 5 5" />
+            </Icon>
+          </a>
+          <a href="/admin" aria-label="Account" className={ICON_LINK}>
+            <Icon>
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4.5 20.5c.6-4 3.6-6 7.5-6s6.9 2 7.5 6Z" />
+            </Icon>
+          </a>
           <a
             href="/panier"
-            aria-label={hasItems ? `Panier, ${cartCount} article${cartCount > 1 ? "s" : ""}` : "Panier"}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-denim transition-colors hover:bg-argent/30"
+            aria-label={hasItems ? `Cart, ${cartCount} item${cartCount > 1 ? "s" : ""}` : "Cart"}
+            className={ICON_LINK}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M6 7h12l-1 13H7L6 7Z" />
-              <path d="M9 7a3 3 0 0 1 6 0" />
-            </svg>
+            <Icon>
+              <path d="M5.5 8h13l-.8 12.5H6.3L5.5 8Z" />
+              <path d="M8.8 8V7a3.2 3.2 0 0 1 6.4 0v1" />
+            </Icon>
             {hasItems && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-denim px-1 text-[10px] font-semibold text-ivoire">
+              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-denim px-1 text-[10px] font-semibold leading-none text-ivoire">
                 {cartCount}
               </span>
             )}
           </a>
 
-          {/* Bouton du menu mobile */}
           <button
             type="button"
             aria-expanded={open}
             aria-controls={navId}
-            aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-label="Menu"
             onClick={() => setOpen((o) => !o)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-denim hover:bg-argent/30 md:hidden"
+            className={cx(ICON_LINK, "md:hidden")}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6">
-              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-            </svg>
+            <Icon>{open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</Icon>
           </button>
         </div>
       </div>
