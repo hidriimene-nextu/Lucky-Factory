@@ -1,0 +1,55 @@
+/*
+ * Images-clés et classes des composants de mouvement Lucky Factory.
+ * Choix d'implémentation : les animations CSS (Marquee, HolographicBackground)
+ * reposent sur ce fichier, qui doit être importé une fois par l'application
+ * consommatrice (ex. `import "@lf/ui/motion/motion.css"` dans le layout racine).
+ * Les composants restent fonctionnels sans lui (contenu visible, simplement statique).
+ */
+
+/* Défilement infini : la piste contient deux copies, on la décale de 50 %. */
+@keyframes lf-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.lf-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lf-marquee var(--marquee-duration, 20s) linear infinite;
+}
+
+.lf-marquee:hover .lf-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Dérive lente de la teinte et du dégradé holographique. */
+@keyframes lf-holo-drift {
+  0% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: hue-rotate(25deg);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg);
+  }
+}
+
+.lf-holo-layer[data-animated="true"] {
+  animation: lf-holo-drift var(--holo-duration, 18s) ease-in-out infinite;
+}
+
+/* Filet de sécurité : aucune animation si l'utilisateur préfère le mouvement réduit. */
+@media (prefers-reduced-motion: reduce) {
+  .lf-marquee-track,
+  .lf-holo-layer {
+    animation: none !important;
+  }
+}
