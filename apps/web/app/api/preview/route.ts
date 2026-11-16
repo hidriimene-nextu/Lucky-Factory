@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getBagModelById } from "@lf/db/catalog";
-import { generatePreview } from "@lf/ai/preview";
+import { generatePreview, PREVIEW_COLORS } from "@lf/ai/preview";
 import { computeCustomPrice } from "@lf/core/pricing";
 import { FabricTierSchema } from "@lf/core/schemas";
 import { getImage } from "../../../lib/images";
@@ -10,14 +10,36 @@ export const runtime = "nodejs";
 
 /** Schéma du corps de la requête d'aperçu. */
 const PreviewBodySchema = z.object({
-  imageUrl: z.string().min(1, "L'URL de l'image est requise."),
-  bagModelId: z.string().uuid("Identifiant de modèle invalide."),
+  imageUrl: z.string().min(1, "Image URL is required."),
+  bagModelId: z.string().uuid("Invalid bag model ID."),
   options: z.object({
-    anses: z.string().min(1, "Le type d'anses est requis."),
+    anses: z.string().min(1, "Handle type is required."),
     details: z.array(z.string()),
+    color: z
+      .enum(PREVIEW_COLORS, { message: `Unknown colour. Allowed values: ${PREVIEW_COLORS.join(", ")}.` })
+      .optional(),
   }),
   fabricTier: FabricTierSchema.optional(),
 });
+
+/**
+ * Traduit en anglais une erreur de calcul de prix (les messages de
+ * `computeCustomPrice` sont en français).
+ */
+function pricingErrorMessage(
+  err: unknown,
+  options: { anses: string; details: string[] },
+  fabricTier: string,
+): string {
+  const msg = err instanceof Error ? err.message : "";
+  if (msg.startsWith("Anses")) return `Handle not available for this model: "${options.anses}".`;
+  if (msg.startsWith("Gamme")) return `Unknown fabric tier: "${fabricTier}".`;
+  if (msg.startsWith("Détail")) {
+    const m = /«\s*(.*?)\s*»/.exec(msg);
+    return m ? `Unknown customization detail: "${m[1]}".` : "Unknown customization detail.";
+  }
+  return "Invalid customization.";
+}
 
 /** Réponse JSON d'erreur. */
 function errorResponse(status: number, error: string): Response {
@@ -33,27 +55,27 @@ export async function POST(request: Request): Promise<Response> {
   try {
     raw = await request.json();
   } catch {
-    return errorResponse(400, "Corps de requête JSON invalide.");
+    return errorResponse(400, "Invalid JSON request body.");
   }
 
   // Validation du corps.
   const parsed = PreviewBodySchema.safeParse(raw);
   if (!parsed.success) {
-    const message = parsed.error.issues[0]?.message ?? "Requête invalide.";
-    return errorResponse(400, `Requête invalide : ${message}`);
+    const message = parsed.error.issues[0]?.message ?? "Invalid request.";
+    return errorResponse(400, `Invalid request: ${message}`);
   }
   const { imageUrl, bagModelId, options, fabricTier = "standard" } = parsed.data;
 
   try {
     const model = await getBagModelById(bagModelId);
-    if (!model) return errorResponse(404, "Modèle de sac introuvable.");
+    if (!model) return errorResponse(404, "Bag model not found.");
 
     // Calcul du prix : anses ou détail invalide -> 400.
     let price: number;
     try {
       price = computeCustomPrice(model, fabricTier, options);
     } catch (err) {
-      return errorResponse(400, err instanceof Error ? err.message : "Personnalisation invalide.");
+      return errorResponse(400, pricingErrorMessage(err, options, fabricTier));
     }
 
     const result = await generatePreview(imageUrl, model, options);
@@ -63,6 +85,6 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ url, price, mock: result.mock, prompt: result.prompt }, { status: 200 });
   } catch (err) {
     console.error("[api/preview] échec de la génération de l'aperçu", err);
-    return errorResponse(502, "La génération de l'aperçu a échoué. Veuillez réessayer.");
+    return errorResponse(502, "Preview generation failed. Please try again.");
   }
 }
