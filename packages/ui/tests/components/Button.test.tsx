@@ -82,6 +82,12 @@ describe("Button", () => {
     expect(container.querySelector('[role="status"]')).not.toBe(null);
   });
 
+  it("loading status text is in English", () => {
+    const { container } = render(<B loading>Go</B>);
+    expect(container.textContent).toContain("Loading…");
+    expect(container.textContent).not.toContain("Chargement");
+  });
+
   it("not loading has no role=status and is enabled", () => {
     const { container } = render(<B>Go</B>);
     expect(container.querySelector('[role="status"]')).toBe(null);

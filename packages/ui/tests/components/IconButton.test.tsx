@@ -8,9 +8,9 @@ const ICONS = ["heart", "cart", "close", "menu", "search", "user", "minus", "plu
 
 describe("IconButton", () => {
   it("uses label as aria-label on a button", () => {
-    const { container } = render(<I icon="heart" label="Favoris" />);
+    const { container } = render(<I icon="heart" label="Favorites" />);
     const btn = container.querySelector("button")!;
-    expect(btn.getAttribute("aria-label")).toBe("Favoris");
+    expect(btn.getAttribute("aria-label")).toBe("Favorites");
   });
 
   it.each(ICONS)("renders an inline aria-hidden svg for icon %s", (icon) => {

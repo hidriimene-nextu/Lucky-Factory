@@ -4,8 +4,8 @@ import { QuantityStepper } from "@lf/ui/components/QuantityStepper";
 
 afterEach(cleanup);
 const Q = QuantityStepper as any;
-const dec = (c: HTMLElement) => c.querySelector('[aria-label="Diminuer la quantité"]') as HTMLButtonElement;
-const inc = (c: HTMLElement) => c.querySelector('[aria-label="Augmenter la quantité"]') as HTMLButtonElement;
+const dec = (c: HTMLElement) => c.querySelector('[aria-label="Decrease quantity"]') as HTMLButtonElement;
+const inc = (c: HTMLElement) => c.querySelector('[aria-label="Increase quantity"]') as HTMLButtonElement;
 
 describe("QuantityStepper", () => {
   it("renders two labelled buttons", () => {

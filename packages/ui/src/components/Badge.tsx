@@ -1,13 +1,15 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import type { BADGES } from "@lf/core/schemas";
 import { cx } from "./cx";
 
-export type BadgeKind = "nouveaute" | "upcycle" | "edition-limitee";
+// Identifiants de badge : source unique dans @lf/core (valeurs inchangées).
+export type BadgeKind = (typeof BADGES)[number];
 
 // Libellés officiels de la marque pour chaque type de badge.
-const labels: Record<BadgeKind, string> = {
-  nouveaute: "NOUVEAUTÉ",
-  upcycle: "UPCYCLÉ",
-  "edition-limitee": "ÉDITION LIMITÉE",
+const LABELS: Record<BadgeKind, string> = {
+  nouveaute: "NEW",
+  upcycle: "UPCYCLED",
+  "edition-limitee": "LIMITED EDITION",
 };
 
 export type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
@@ -26,7 +28,7 @@ export function Badge({ kind, children, className, ...rest }: BadgeProps) {
         className,
       )}
     >
-      {children ?? labels[kind]}
+      {children ?? LABELS[kind]}
     </span>
   );
 }
