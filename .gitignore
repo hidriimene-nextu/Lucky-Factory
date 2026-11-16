@@ -1,0 +1,15 @@
+# Dépendances
+node_modules
+
+# Next.js
+.next
+
+# Données locales (PGlite, etc.)
+.data
+
+# Variables d'environnement locales
+.env*.local
+
+# Tests / build
+coverage
+*.tsbuildinfo
