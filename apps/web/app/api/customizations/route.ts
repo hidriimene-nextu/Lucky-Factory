@@ -1,0 +1,100 @@
+/**
+ * POST /api/customizations — enregistre une demande de sac sur mesure.
+ *
+ * Le prix envoyé par le client est ignoré : il est toujours recalculé côté
+ * serveur à partir du modèle, de la gamme de tissu et des options choisies.
+ */
+import { z } from "zod";
+import { getBagModelById } from "@lf/db/catalog";
+import { CustomizationError, createCustomizationRequest } from "@lf/db/customizations";
+import { computeCustomPrice } from "@lf/core/pricing";
+import { FabricAnalysisSchema, FabricTierSchema } from "@lf/core/schemas";
+
+export const runtime = "nodejs";
+
+/** Format souple d'un UUID (évite une erreur SQL sur un identifiant mal formé). */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Corps attendu de la requête. Le champ `price` éventuel est accepté mais ignoré. */
+const BodySchema = z.object({
+  imageUrl: z.string().min(1),
+  analysis: FabricAnalysisSchema,
+  previewUrl: z.string().nullable(),
+  bagModelId: z.string().regex(UUID_RE, "Identifiant de modèle invalide"),
+  options: z.object({
+    anses: z.string().min(1),
+    details: z.array(z.string()),
+  }),
+  fabricTier: FabricTierSchema.optional(),
+  price: z.unknown().optional(),
+});
+
+/** Réponse JSON d'erreur. */
+function error(status: number, message: string): Response {
+  return Response.json({ error: message }, { status });
+}
+
+export async function POST(request: Request): Promise<Response> {
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    return error(400, "Corps de requête JSON invalide");
+  }
+
+  const parsed = BodySchema.safeParse(raw);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    const where = first?.path.length ? ` (${first.path.join(".")})` : "";
+    return error(400, `Requête invalide${where} : ${first?.message ?? "données incorrectes"}`);
+  }
+  const body = parsed.data;
+
+  // Tissu jugé inadapté par l'analyse : on refuse sans rien enregistrer.
+  if (!body.analysis.adapte) {
+    return error(
+      422,
+      "Désolé, ce tissu ne convient pas à la confection d'un sac. Essayez avec un autre vêtement.",
+    );
+  }
+
+  try {
+    const model = await getBagModelById(body.bagModelId);
+    if (!model) return error(404, "Modèle de sac introuvable");
+
+    // Prix recalculé côté serveur (anses ou détail invalide -> 400).
+    let price: number;
+    try {
+      price = computeCustomPrice(model, body.fabricTier ?? "standard", body.options);
+    } catch (err) {
+      return error(400, err instanceof Error ? err.message : "Options de personnalisation invalides");
+    }
+
+    const created = await createCustomizationRequest({
+      imageUrl: body.imageUrl,
+      analysis: body.analysis,
+      previewUrl: body.previewUrl,
+      bagModelId: model.id,
+      options: { anses: body.options.anses, details: body.options.details },
+      price,
+    });
+
+    return Response.json(
+      {
+        id: created.id,
+        price: created.price,
+        name: `Sac personnalisé – ${model.name}`,
+        status: created.status,
+      },
+      { status: 201 },
+    );
+  } catch (err) {
+    if (err instanceof CustomizationError) {
+      if (err.code === "not_found") return error(404, err.message);
+      if (err.code === "invalid") return error(400, err.message);
+      return error(409, err.message);
+    }
+    console.error("Erreur lors de la création de la demande de personnalisation", err);
+    return error(500, "Erreur interne du serveur");
+  }
+}

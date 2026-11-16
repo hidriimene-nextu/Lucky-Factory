@@ -1,0 +1,135 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { closeDb, getDb } from "@lf/db/connection";
+import { getBagModelById } from "@lf/db/catalog";
+import { getCustomizationRequest } from "@lf/db/customizations";
+import { computeCustomPrice } from "@lf/core/pricing";
+import type { FabricAnalysis } from "@lf/core/schemas";
+import { POST } from "../../app/api/customizations/route";
+
+const LUCKY_DENIM = "b0000000-0000-4000-8000-000000000001"; // handles: courte, longue, bandouliere
+const UNKNOWN_MODEL = "b0000000-0000-4000-8000-0000000000ff";
+
+const analysis: FabricAnalysis = {
+  adapte: true,
+  matiere: "jean",
+  couleurs: ["indigo"],
+  etat: "bon",
+  defauts: [],
+  surface_cm2: 5000,
+  modeles_compatibles: ["lucky-denim"],
+  raison: "Toile de jean épaisse et en bon état.",
+  confiance: 0.9,
+};
+
+function body(overrides: Record<string, unknown> = {}) {
+  return {
+    imageUrl: "https://example.com/jean.jpg",
+    analysis,
+    previewUrl: null,
+    bagModelId: LUCKY_DENIM,
+    options: { anses: "longue", details: ["clous"] },
+    fabricTier: "rare",
+    ...overrides,
+  };
+}
+
+function req(payload: unknown): Request {
+  return new Request("http://localhost/api/customizations", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: typeof payload === "string" ? payload : JSON.stringify(payload),
+  });
+}
+
+async function expectedPrice(): Promise<{ price: number; name: string }> {
+  const model = await getBagModelById(LUCKY_DENIM);
+  if (!model) throw new Error("seed model missing");
+  return {
+    price: computeCustomPrice(model, "rare", { anses: "longue", details: ["clous"] }),
+    name: `Sac personnalisé – ${model.name}`,
+  };
+}
+
+async function countRequests(): Promise<number> {
+  const db = await getDb();
+  const { rows } = await db.query<{ n: number | string }>(
+    "SELECT count(*)::int AS n FROM customization_requests",
+  );
+  return Number(rows[0]?.n);
+}
+
+beforeEach(() => {
+  process.env.LF_PGLITE_DIR = "memory://";
+  delete process.env.DATABASE_URL;
+});
+
+afterEach(async () => {
+  await closeDb();
+});
+
+describe("POST /api/customizations", () => {
+  it("returns 201 with id, server price, name and pending_review status", async () => {
+    const res = await POST(req(body()));
+    expect(res.status).toBe(201);
+    const json = await res.json();
+    const { price, name } = await expectedPrice();
+    expect(typeof json.id).toBe("string");
+    expect(json.id.length).toBeGreaterThan(0);
+    expect(json.price).toBe(price);
+    expect(json.name).toBe(name);
+    expect(json.status).toBe("pending_review");
+  });
+
+  it("persists the request with the same analysis and price", async () => {
+    const res = await POST(req(body()));
+    const json = await res.json();
+    const saved = await getCustomizationRequest(json.id);
+    expect(saved).not.toBeNull();
+    expect(saved!.analysis).toEqual(analysis);
+    expect(saved!.price).toBe(json.price);
+    expect(saved!.bagModelId).toBe(LUCKY_DENIM);
+    expect(saved!.options).toEqual({ anses: "longue", details: ["clous"] });
+  });
+
+  it("ignores a client-sent price and recomputes it server-side", async () => {
+    const res = await POST(req(body({ price: 1 })));
+    expect(res.status).toBe(201);
+    const json = await res.json();
+    const { price } = await expectedPrice();
+    expect(json.price).toBe(price);
+    expect(json.price).not.toBe(1);
+    const saved = await getCustomizationRequest(json.id);
+    expect(saved!.price).toBe(price);
+  });
+
+  it("returns 422 with an error and persists nothing when the fabric is not suitable", async () => {
+    const before = await countRequests();
+    const res = await POST(req(body({ analysis: { ...analysis, adapte: false } })));
+    expect(res.status).toBe(422);
+    const json = await res.json();
+    expect(typeof json.error).toBe("string");
+    expect(json.error.length).toBeGreaterThan(0);
+    expect(await countRequests()).toBe(before);
+  });
+
+  it("returns 404 for an unknown bag model", async () => {
+    const res = await POST(req(body({ bagModelId: UNKNOWN_MODEL })));
+    expect(res.status).toBe(404);
+    const json = await res.json();
+    expect(typeof json.error).toBe("string");
+  });
+
+  it("returns 400 for an invalid body", async () => {
+    const res = await POST(req({ imageUrl: 42, options: "nope" }));
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(typeof json.error).toBe("string");
+  });
+
+  it("returns 400 for a handle not offered by the model", async () => {
+    const res = await POST(req(body({ options: { anses: "chaine", details: [] } })));
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(typeof json.error).toBe("string");
+  });
+});
