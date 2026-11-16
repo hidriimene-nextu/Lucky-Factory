@@ -1,1 +1,81 @@
-/* Placeholder: the ui-tokens box will fill this file with design tokens. */
+/*
+ * Police de texte courant : Space Grotesk (fonte variable, 300 à 700).
+ * @font-face plutôt qu'un @import url() : une fois styles.css intégré après
+ * Tailwind, un @import ne serait plus en tête et les navigateurs l'ignoreraient.
+ */
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src:
+    local("Space Grotesk"),
+    url("https://cdn.jsdelivr.net/fontsource/fonts/space-grotesk:vf@latest/latin-wght-normal.woff2") format("woff2");
+}
+
+/*
+ * Jetons Lucky Factory pour Tailwind v4.
+ * Valeurs identiques à packages/ui/src/tokens.ts.
+ */
+@theme {
+  --color-denim: #122C40;
+  --color-poudre: #C8D6EA;
+  --color-ivoire: #F5F1EB;
+  --color-argent: #D9D9DD;
+  --color-lilas: #C6B5E5;
+  --color-denim-light: #2F5677;
+  --color-lilas-deep: #8E74C4;
+  --color-ink: #0A1824;
+
+  --font-display: "Neue Haas Grotesk Display", "Inter Tight", system-ui, sans-serif;
+  --font-body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-soft: 0 2px 12px rgba(18, 44, 64, 0.08);
+  --shadow-card: 0 10px 30px -12px rgba(18, 44, 64, 0.25);
+  --shadow-chrome: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 6px 18px -8px rgba(18, 44, 64, 0.35);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-ivoire);
+    color: var(--color-denim);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Dégradé holographique (lilas, poudre, ivoire, argent). */
+.bg-holo {
+  background-image: linear-gradient(135deg, #C6B5E5 0%, #C8D6EA 35%, #F5F1EB 65%, #D9D9DD 100%);
+}
+
+/* Texte chromé : dégradé métallique découpé sur le texte. */
+.text-chrome {
+  background-image: linear-gradient(180deg, #FFFFFF 0%, #D9D9DD 30%, #9A9AA3 50%, #F2F2F4 70%, #B5B5BC 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Surface chromée : fond métallique + reflet. */
+.surface-chrome {
+  background-image: linear-gradient(180deg, #FFFFFF 0%, #D9D9DD 30%, #9A9AA3 50%, #F2F2F4 70%, #B5B5BC 100%);
+  box-shadow: var(--shadow-chrome);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
