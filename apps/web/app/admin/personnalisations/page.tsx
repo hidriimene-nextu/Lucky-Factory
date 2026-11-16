@@ -1,0 +1,153 @@
+import Link from "next/link";
+import { listCustomizationRequests } from "@lf/db/customizations";
+import { CUSTOMIZATION_STATUSES, type CustomizationStatus } from "@lf/core/schemas";
+import { formatPrice, MATERIAL_LABELS } from "@lf/ui/product/format";
+import { Card } from "@lf/ui/components/Card";
+import { ReviewActions } from "../../../components/admin/customizations/ReviewActions";
+
+// Données toujours fraîches.
+export const dynamic = "force-dynamic";
+
+const STATUS_LABELS: Record<CustomizationStatus, string> = {
+  pending_review: "À valider",
+  approved: "Validée",
+  rejected: "Refusée",
+  ordered: "Commandée",
+};
+
+const STATUS_STYLES: Record<CustomizationStatus, string> = {
+  pending_review: "bg-lilas text-denim",
+  approved: "bg-denim text-ivoire",
+  rejected: "bg-poudre text-denim",
+  ordered: "bg-argent text-denim",
+};
+
+const FILTERS: Array<{ label: string; status?: CustomizationStatus }> = [
+  { label: "Toutes" },
+  { label: "À valider", status: "pending_review" },
+  { label: "Validées", status: "approved" },
+  { label: "Refusées", status: "rejected" },
+  { label: "Commandées", status: "ordered" },
+];
+
+const ETAT_LABELS: Record<string, string> = {
+  excellent: "excellent",
+  bon: "bon",
+  use: "usé",
+  abime: "abîmé",
+};
+
+function isStatus(value: string | undefined): value is CustomizationStatus {
+  return !!value && (CUSTOMIZATION_STATUSES as readonly string[]).includes(value);
+}
+
+/** Back-office : liste et revue des demandes de personnalisation. */
+export default async function AdminCustomizationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ statut?: string }>;
+}) {
+  const { statut } = await searchParams;
+  const active = isStatus(statut) ? statut : undefined;
+  const requests = await listCustomizationRequests(active ? { status: active } : undefined);
+
+  return (
+    <main className="mx-auto min-h-screen max-w-5xl bg-ivoire p-6 sm:p-10">
+      <header className="mb-6">
+        <Link href="/admin" className="font-body text-xs uppercase tracking-[0.2em] text-denim/60 hover:text-denim">
+          ← Administration
+        </Link>
+        <h1 className="mt-2 font-display text-3xl text-denim">Personnalisations</h1>
+      </header>
+
+      <nav aria-label="Filtrer par statut" className="mb-8">
+        <ul className="flex flex-wrap gap-2">
+          {FILTERS.map((f) => {
+            const current = f.status === active;
+            const href = f.status ? `/admin/personnalisations?statut=${f.status}` : "/admin/personnalisations";
+            return (
+              <li key={f.label}>
+                <Link
+                  href={href}
+                  aria-current={current ? "page" : undefined}
+                  className={
+                    "inline-flex h-9 items-center rounded-full border px-4 font-body text-xs tracking-wide transition-colors " +
+                    (current
+                      ? "border-denim bg-denim text-ivoire"
+                      : "border-argent bg-white/70 text-denim hover:border-denim")
+                  }
+                >
+                  {f.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {requests.length === 0 ? (
+        <p className="font-body text-sm text-denim/70">Aucune demande pour ce filtre.</p>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2">
+          {requests.map((r) => {
+            const material = MATERIAL_LABELS[r.analysis.matiere] ?? r.analysis.matiere;
+            return (
+              <article key={r.id}>
+                <Card className="h-full">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-display text-xl text-denim">{formatPrice(r.price)}</p>
+                    <span
+                      className={
+                        "inline-flex items-center rounded-full px-3 py-1 font-body text-[10px] font-semibold uppercase tracking-[0.16em] " +
+                        STATUS_STYLES[r.status]
+                      }
+                    >
+                      {STATUS_LABELS[r.status]}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 flex gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={r.imageUrl}
+                      alt={`Vêtement envoyé (${material.toLowerCase()})`}
+                      className="h-32 w-32 rounded-2xl border border-argent/70 object-cover"
+                    />
+                    {r.previewUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={r.previewUrl}
+                        alt="Aperçu du sac personnalisé"
+                        className="h-32 w-32 rounded-2xl border border-argent/70 object-cover"
+                      />
+                    )}
+                  </div>
+
+                  <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-body text-sm text-denim">
+                    <dt className="text-denim/60">Matière</dt>
+                    <dd>{material.toLowerCase()}</dd>
+                    <dt className="text-denim/60">État</dt>
+                    <dd>{ETAT_LABELS[r.analysis.etat] ?? r.analysis.etat}</dd>
+                    <dt className="text-denim/60">Raison</dt>
+                    <dd>{r.analysis.raison}</dd>
+                    {r.reviewNote && (
+                      <>
+                        <dt className="text-denim/60">Note</dt>
+                        <dd>{r.reviewNote}</dd>
+                      </>
+                    )}
+                  </dl>
+                  <p className="mt-3 font-body text-xs text-denim/50">
+                    Reçue le {r.createdAt.toLocaleDateString("fr-FR")}
+                  </p>
+
+                  {r.status === "pending_review" && <ReviewActions id={r.id} />}
+                </Card>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </main>
+  );
+}
