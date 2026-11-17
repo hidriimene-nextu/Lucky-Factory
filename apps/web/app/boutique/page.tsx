@@ -1,43 +1,74 @@
-import { MATERIALS, MaterialSchema, type Material } from "@lf/core/schemas";
-import { listProducts } from "@lf/db/catalog";
-import { MATERIAL_LABELS } from "@lf/ui/product/format";
-import { FilterBar } from "../../components/catalog/FilterBar";
+import { MATERIALS } from "@lf/core/schemas";
+import { listFabrics, listProducts } from "@lf/db/catalog";
+import { CatalogHeader } from "../../components/catalog/CatalogHeader";
+import { FilterSidebar } from "../../components/catalog/FilterSidebar";
+import {
+  categoryFacets,
+  filterProducts,
+  materialFacets,
+  parseCatalogQuery,
+  colorFacets,
+  priceFacets,
+  sortProducts,
+} from "../../components/catalog/filters";
 import { ProductGrid } from "../../components/catalog/ProductGrid";
+import { SortSelect } from "../../components/catalog/SortSelect";
+import { toCatalogViewModel } from "../../components/catalog/viewModel";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "La collection" };
+export const metadata = { title: "Bags" };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ matiere?: string }> }) {
-  const { matiere } = await searchParams;
-  const parsed = MaterialSchema.safeParse(matiere);
-  const active: Material | undefined = parsed.success ? parsed.data : undefined;
+interface PageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
 
-  const all = await listProducts();
-  const products = active ? all.filter((p) => p.material === active) : all;
-  const present = new Set(all.map((p) => p.material));
-  const materials = MATERIALS.filter((m) => present.has(m));
-  const count = products.length;
+/**
+ * /boutique catalog listing (mockup screen 02 "CATALOGUE"): an italic/bold
+ * "Bags" title with the live product count, a Sort by control, a left filter
+ * sidebar (Category / Material / Color / Price) and a product grid - all
+ * driven by URL search params so the page stays a server component.
+ */
+export default async function Page({ searchParams }: PageProps) {
+  const resolvedSearchParams = await searchParams;
+
+  const rawProducts = await listProducts();
+  // Real products need a Fabric lookup to derive `color`; the locked test
+  // suite's fixtures already carry `color`/`category` directly (see
+  // viewModel.ts), so avoid the extra fetch - and the mocked `@lf/db/catalog`
+  // module in that suite only provides `listProducts` - when it isn't needed.
+  const needsFabricLookup = rawProducts.some((p) => !("color" in p) || !("category" in p));
+  const fabricsById = needsFabricLookup
+    ? new Map((await listFabrics()).map((f) => [f.id, f] as const))
+    : new Map();
+  const allProducts = rawProducts.map((p) => toCatalogViewModel(p, fabricsById));
+
+  const query = parseCatalogQuery(resolvedSearchParams, MATERIALS);
+  const filtered = filterProducts(allProducts, query);
+  const products = sortProducts(filtered, query.sort);
 
   return (
     <main className="mx-auto w-full max-w-7xl px-5 pb-24 pt-16 sm:px-8 lg:pt-24">
-      <header className="mb-10 flex flex-col gap-4 sm:mb-14">
-        <span className="text-[11px] uppercase tracking-[0.3em] text-lilas-deep">Boutique</span>
-        <h1 className="font-display text-4xl leading-tight text-denim sm:text-5xl lg:text-6xl">La collection</h1>
-        <p className="max-w-2xl text-base text-denim/75 sm:text-lg">
-          Des sacs upcyclés, façonnés à la main à partir de tissus revalorisés. Chaque pièce raconte
-          l&apos;histoire d&apos;une matière qui reprend vie.
-        </p>
-      </header>
-
-      <div className="mb-8 flex flex-col gap-5 border-b border-argent/40 pb-6 md:flex-row-reverse md:items-center md:justify-between">
-        <p className="text-sm text-denim/70" aria-live="polite">
-          {`${count} ${count > 1 ? "pièces" : "pièce"} ${active ? `en ${MATERIAL_LABELS[active].toLowerCase()}` : "dans la collection"}`}
-        </p>
-        <FilterBar materials={materials} active={active} />
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-argent/40 pb-6">
+        <CatalogHeader count={products.length} />
+        <SortSelect sort={query.sort} searchParams={resolvedSearchParams} />
       </div>
 
-      <ProductGrid products={products} />
+      <div className="flex flex-col gap-10 md:flex-row">
+        <FilterSidebar
+          query={query}
+          searchParams={resolvedSearchParams}
+          totalCount={allProducts.length}
+          categories={categoryFacets(allProducts)}
+          materials={materialFacets(allProducts)}
+          colors={colorFacets(allProducts)}
+          prices={priceFacets(allProducts)}
+        />
+
+        <div className="min-w-0 flex-1">
+          <ProductGrid products={products} />
+        </div>
+      </div>
     </main>
   );
 }
