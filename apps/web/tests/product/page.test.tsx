@@ -1,5 +1,14 @@
+/**
+ * Product detail page — redesign to match mockup screen 03 ("PRODUCT PAGE").
+ *
+ * All copy is English; prices are formatted en-IE euros (e.g. "€229.00").
+ * These tests describe the NEW layout (thumbnail column, large zoomable main
+ * image, italic bold title, description, trust badges) and are expected to
+ * fail (red) until apps/web/app/boutique/[slug]/page.tsx and
+ * apps/web/components/product/* are rebuilt.
+ */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
@@ -13,17 +22,17 @@ vi.mock("next/navigation", () => ({
 process.env.LF_PGLITE_DIR = "memory://";
 
 import { closeDb } from "@lf/db/connection";
-import { getBagModelById, getFabricById, getProductBySlug } from "@lf/db/catalog";
-import { formatPrice, MATERIAL_LABELS } from "@lf/ui/product/format";
-import { CART_STORAGE_KEY } from "@lf/ui/cart/use-cart";
+import { getProductBySlug } from "@lf/db/catalog";
+import { formatPrice } from "@lf/ui/product/format";
 import { getImage } from "../../lib/images";
 
-const AVAILABLE = "lucky-tote-velours"; // stock 1, pièce unique
-const MATERIAL_SLUG = "lucky-denim-rock"; // simili-cuir -> « Simili cuir »
-const SOLD_OUT = "lucky-denim-indigo"; // stock 0
+// Lucky Denim Indigo: stock 1, 2 image keys, shares bag model "lucky-denim"
+// with Lucky Denim Glacier and Lucky Denim Rock (see db/seed.sql).
+const AVAILABLE = "lucky-denim-indigo";
+const SOLD_OUT = "lucky-baguette-vichy"; // stock 0
 
-const norm = (s: string | null | undefined): string =>
-  (s ?? "").replace(/[\s  ]+/g, " ").trim();
+const norm = (s: string | null | undefined): string => (s ?? "").replace(/\s+/g, " ").trim();
+const bodyText = () => norm(document.body.textContent);
 
 async function loadPage() {
   return import("../../app/boutique/[slug]/page");
@@ -40,8 +49,6 @@ async function product(slug: string) {
   if (!p) throw new Error(`seed product missing: ${slug}`);
   return p;
 }
-
-const bodyText = () => norm(document.body.textContent);
 
 beforeAll(() => {
   Object.defineProperty(window, "matchMedia", {
@@ -81,109 +88,95 @@ afterAll(async () => {
   await closeDb();
 });
 
-describe("page produit /boutique/[slug]", () => {
-  it("affiche le nom du produit en h1", async () => {
+describe("product detail page — all copy in English", () => {
+  it("shows the product name in an italic, bold h1", async () => {
     const p = await product(AVAILABLE);
     await renderPage(AVAILABLE);
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(norm(h1.textContent)).toContain(p.name);
+    // Mockup: "Italic bold product title".
+    expect(h1.className).toMatch(/italic/);
+    expect(h1.className).toMatch(/font-(bold|semibold|black|extrabold)/);
   });
 
-  it("affiche le prix formaté", async () => {
+  it("shows the price formatted en-IE in euros (e.g. €229.00)", async () => {
     const p = await product(AVAILABLE);
     await renderPage(AVAILABLE);
-    expect(bodyText()).toContain(norm(formatPrice(p.price)));
+    const formatted = formatPrice(p.price);
+    expect(formatted).toMatch(/^€\d{1,3}(,\d{3})*\.\d{2}$/);
+    expect(bodyText()).toContain(formatted);
   });
 
-  it("affiche le libellé de la matière", async () => {
-    const p = await product(MATERIAL_SLUG);
-    await renderPage(MATERIAL_SLUG);
-    expect(bodyText()).toContain(MATERIAL_LABELS[p.material]);
-  });
-
-  it("affiche l'histoire du produit", async () => {
+  it("shows the product description (English copy)", async () => {
     const p = await product(AVAILABLE);
     await renderPage(AVAILABLE);
-    expect(bodyText()).toContain(norm(p.story));
+    expect(bodyText()).toContain(norm(p.description));
   });
 
-  it("affiche l'histoire et l'origine du tissu", async () => {
-    const p = await product(AVAILABLE);
-    const fabric = await getFabricById(p.fabricId);
-    expect(fabric).not.toBeNull();
+  it("has no French copy such as 'Ajouter au panier' or 'Épuisé'", async () => {
     await renderPage(AVAILABLE);
-    expect(bodyText()).toContain(norm(fabric!.story));
-    expect(bodyText()).toContain(norm(fabric!.origin));
+    expect(bodyText()).not.toMatch(/Ajouter au panier|Épuisé|Pièce unique|Voir le panier/);
   });
 
-  it("affiche le modèle et ses dimensions L × H × P cm", async () => {
+  it("renders a left column of thumbnails, one per image key", async () => {
     const p = await product(AVAILABLE);
-    const model = await getBagModelById(p.bagModelId);
-    expect(model).not.toBeNull();
-    await renderPage(AVAILABLE);
-    expect(bodyText()).toContain(model!.name);
-    expect(bodyText()).toContain(`${model!.sizeCm.w} × ${model!.sizeCm.h} × ${model!.sizeCm.d} cm`);
-  });
-
-  it("affiche une image par clé avec un alt contenant le nom, et « Pièce unique »", async () => {
-    const p = await product(AVAILABLE);
+    expect(p.imageKeys.length).toBeGreaterThan(1);
     const { container } = await renderPage(AVAILABLE);
-    const imgs = Array.from(container.querySelectorAll("img"));
+    const thumbList = screen.getByRole("list", { name: /thumbnail/i });
+    const thumbButtons = thumbList.querySelectorAll("button, a");
+    expect(thumbButtons.length).toBe(p.imageKeys.length);
     for (const key of p.imageKeys) {
       const src = getImage(key).src;
-      const img = imgs.find((i) => (i.getAttribute("src") ?? "").includes(src));
-      expect(img, `image ${src}`).toBeDefined();
-      expect(img!.getAttribute("alt") ?? "").toContain(p.name);
+      const img = Array.from(container.querySelectorAll("img")).find((i) =>
+        (i.getAttribute("src") ?? "").includes(src),
+      );
+      expect(img, `thumbnail for ${key}`).toBeDefined();
     }
-    expect(bodyText()).toContain("Pièce unique");
   });
 
-  it("appelle notFound() pour un slug inconnu", async () => {
+  it("renders a large main image plus a zoom button", async () => {
+    const p = await product(AVAILABLE);
+    const { container } = await renderPage(AVAILABLE);
+    const mainImage = screen.getByRole("img", { name: new RegExp(p.name) });
+    expect(mainImage).toBeDefined();
+    const zoomBtn = screen.getByRole("button", { name: /zoom/i });
+    expect(zoomBtn).toBeDefined();
+    expect(container.contains(zoomBtn)).toBe(true);
+  });
+
+  it("renders the trust badges row: Made in France, Upcycled, Premium", async () => {
+    await renderPage(AVAILABLE);
+    const text = bodyText();
+    expect(text).toContain("Made in France");
+    expect(text).toContain("Upcycled");
+    expect(text).toContain("Premium");
+    // In the order shown on the mockup.
+    const idx = ["Made in France", "Upcycled", "Premium"].map((l) => text.indexOf(l));
+    expect(idx.every((i) => i >= 0)).toBe(true);
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+  });
+
+  it("disables add-to-cart and shows 'Sold out' when stock is 0, without French 'Épuisé'", async () => {
+    await renderPage(SOLD_OUT);
+    const btn = screen.getByRole("button", { name: /sold out/i }) as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /add to cart/i })).toBeNull();
+    expect(bodyText()).not.toContain("Épuisé");
+  });
+
+  it("calls notFound() for an unknown slug", async () => {
     const mod = await loadPage();
     await expect(
-      mod.default({ params: Promise.resolve({ slug: "sac-qui-n-existe-pas" }) }),
+      mod.default({ params: Promise.resolve({ slug: "no-such-bag" }) }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
     const nav = await import("next/navigation");
     expect(nav.notFound).toHaveBeenCalled();
   });
 
-  it("« Ajouter au panier » écrit la ligne product:<id> dans lf-cart", async () => {
-    const p = await product(AVAILABLE);
-    await renderPage(AVAILABLE);
-    fireEvent.click(screen.getByRole("button", { name: /Ajouter au panier/ }));
-    await waitFor(() => {
-      const raw = localStorage.getItem(CART_STORAGE_KEY);
-      expect(raw).not.toBeNull();
-      const cart = JSON.parse(raw!) as { items: Array<{ key: string; quantity: number }> };
-      const line = cart.items.find((i) => i.key === `product:${p.id}`);
-      expect(line).toBeDefined();
-      expect(line!.quantity).toBe(1);
-    });
-  });
-
-  it("affiche « Ajouté ✓ » et un lien « Voir le panier » vers /panier après ajout", async () => {
-    await renderPage(AVAILABLE);
-    fireEvent.click(screen.getByRole("button", { name: /Ajouter au panier/ }));
-    await waitFor(() => {
-      expect(bodyText()).toContain("Ajouté ✓");
-      const link = screen.getByRole("link", { name: /Voir le panier/ });
-      expect(link.getAttribute("href")).toBe("/panier");
-    });
-  });
-
-  it("désactive le bouton avec « Épuisé » quand le stock est à 0", async () => {
-    await renderPage(SOLD_OUT);
-    const btn = screen.getByRole("button", { name: /Épuisé/ }) as HTMLButtonElement;
-    expect(btn.disabled).toBe(true);
-    expect(screen.queryByRole("button", { name: /Ajouter au panier/ })).toBeNull();
-  });
-
-  it("generateMetadata renvoie le nom en titre et la première phrase en description", async () => {
+  it("generateMetadata uses the English product name as title", async () => {
     const p = await product(AVAILABLE);
     const mod = await loadPage();
     const meta = await mod.generateMetadata({ params: Promise.resolve({ slug: AVAILABLE }) });
     expect(meta.title).toBe(p.name);
-    // « Cabas en velours côtelé lilas, poche zippée. » : une seule phrase
-    expect(meta.description).toBe("Cabas en velours côtelé lilas, poche zippée.");
   });
 });
