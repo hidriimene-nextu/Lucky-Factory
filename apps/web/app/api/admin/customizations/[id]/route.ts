@@ -21,7 +21,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  if (!(await isAdminRequest(request))) return error(401, "Non autorisé");
+  if (!(await isAdminRequest(request))) return error(401, "Unauthorized");
 
   const { id } = await params;
 
@@ -29,13 +29,13 @@ export async function POST(
   try {
     raw = await request.json();
   } catch {
-    return error(400, "Corps de requête JSON invalide");
+    return error(400, "Invalid JSON request body");
   }
   const parsed = BodySchema.safeParse(raw);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
     const where = first?.path.length ? ` (${first.path.join(".")})` : "";
-    return error(400, `Requête invalide${where} : ${first?.message ?? "données incorrectes"}`);
+    return error(400, `Invalid request${where}: ${first?.message ?? "incorrect data"}`);
   }
 
   const note = parsed.data.note?.trim() || undefined;
@@ -48,7 +48,7 @@ export async function POST(
       if (err.code === "invalid_state") return error(409, err.message);
       return error(400, err.message);
     }
-    console.error("Erreur lors de la revue d'une demande de personnalisation", err);
-    return error(500, "Erreur interne du serveur");
+    console.error("Error while reviewing a customization request", err);
+    return error(500, "Internal server error");
   }
 }

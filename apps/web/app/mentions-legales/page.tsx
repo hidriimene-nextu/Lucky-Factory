@@ -1,90 +1,90 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Mentions légales",
-  description: "Mentions légales du site Lucky Factory : éditeur, hébergement, propriété intellectuelle et données personnelles.",
+  title: "Legal notice",
+  description: "Legal notice for the Lucky Factory website: publisher, hosting, intellectual property and personal data.",
 };
 
-const TODO = "[À compléter]";
+const TODO = "[To be completed]";
 
-/** Page « Mentions légales » (art. 6 de la loi n° 2004-575 du 21 juin 2004, LCEN). */
+/** "Legal notice" page (art. 6 of French law n° 2004-575 of 21 June 2004, LCEN). */
 export default function MentionsLegalesPage() {
   return (
     <article className="mx-auto max-w-3xl px-5 pb-24 pt-16 text-denim md:pt-24">
       <header className="mb-14 border-b border-denim/15 pb-10">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-denim/60">Informations légales</p>
-        <h1 className="mt-4 font-display text-5xl tracking-tight md:text-6xl">Mentions légales</h1>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-denim/60">Legal information</p>
+        <h1 className="mt-4 font-display text-5xl tracking-tight md:text-6xl">Legal notice</h1>
         <p className="mt-6 leading-relaxed text-denim/80">
-          Conformément à l&apos;article 6 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l&apos;économie
-          numérique (LCEN), voici les informations relatives à l&apos;éditeur et à l&apos;hébergeur du site.
+          In accordance with article 6 of French law n° 2004-575 of 21 June 2004 on confidence in the digital
+          economy (LCEN), here is the information relating to the publisher and host of this website.
         </p>
       </header>
 
       <div className="flex flex-col gap-12 leading-relaxed text-denim/85 [&_h2]:mb-4 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:tracking-tight [&_h2]:text-denim">
         <section aria-labelledby="editeur">
-          <h2 id="editeur">Éditeur du site</h2>
+          <h2 id="editeur">Publisher</h2>
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">
-            <dt className="font-medium text-denim">Raison sociale</dt>
-            <dd>Lucky Factory, société par actions simplifiée (SAS)</dd>
-            <dt className="font-medium text-denim">Capital social</dt>
+            <dt className="font-medium text-denim">Company name</dt>
+            <dd>Lucky Factory, a simplified joint-stock company (SAS)</dd>
+            <dt className="font-medium text-denim">Share capital</dt>
             <dd>{TODO}</dd>
-            <dt className="font-medium text-denim">Siège social</dt>
+            <dt className="font-medium text-denim">Registered office</dt>
             <dd>{TODO}, Bordeaux (Gironde), France</dd>
-            <dt className="font-medium text-denim">RCS / SIRET</dt>
+            <dt className="font-medium text-denim">Trade register / SIRET</dt>
             <dd>RCS Bordeaux — SIRET {TODO}</dd>
-            <dt className="font-medium text-denim">TVA intracommunautaire</dt>
+            <dt className="font-medium text-denim">Intra-EU VAT number</dt>
             <dd>{TODO}</dd>
-            <dt className="font-medium text-denim">Directrices de la publication</dt>
-            <dd>Camille Daguin et Joséphine Saint Ygnan, co-fondatrices</dd>
+            <dt className="font-medium text-denim">Publication directors</dt>
+            <dd>Camille Daguin and Joséphine Saint Ygnan, co-founders</dd>
             <dt className="font-medium text-denim">Contact</dt>
-            <dd>{TODO} (adresse e-mail de contact)</dd>
+            <dd>{TODO} (contact e-mail address)</dd>
           </dl>
         </section>
 
         <section aria-labelledby="hebergement">
-          <h2 id="hebergement">Hébergement</h2>
+          <h2 id="hebergement">Hosting</h2>
           <p>
-            Le site est hébergé par {TODO} (raison sociale, adresse et téléphone de l&apos;hébergeur). Les données
-            applicatives sont stockées par {TODO}.
+            The site is hosted by {TODO} (company name, address and phone number of the host). Application
+            data is stored by {TODO}.
           </p>
         </section>
 
         <section aria-labelledby="propriete">
-          <h2 id="propriete">Propriété intellectuelle</h2>
+          <h2 id="propriete">Intellectual property</h2>
           <p>
-            L&apos;ensemble des contenus du site (textes, photographies, visuels, logos, marque « Lucky Factory »,
-            modèles de sacs) est protégé par le droit de la propriété intellectuelle. Toute reproduction ou
-            représentation, totale ou partielle, sans autorisation écrite préalable de Lucky Factory est interdite.
+            All content on the site (text, photographs, visuals, logos, the &ldquo;Lucky Factory&rdquo; brand,
+            bag designs) is protected by intellectual property law. Any reproduction or representation, in
+            whole or in part, without Lucky Factory&apos;s prior written authorisation, is prohibited.
           </p>
         </section>
 
         <section aria-labelledby="donnees">
-          <h2 id="donnees">Données personnelles</h2>
+          <h2 id="donnees">Personal data</h2>
           <p>
-            Lucky Factory traite vos données personnelles (identité, coordonnées, historique de commandes, photos
-            de vêtements transmises pour une personnalisation) afin de gérer vos commandes, la fabrication de vos
-            pièces et la relation client. Ces traitements reposent sur l&apos;exécution du contrat de vente et, pour la
-            newsletter, sur votre consentement.
+            Lucky Factory processes your personal data (identity, contact details, order history, garment
+            photos submitted for a customization) in order to manage your orders, the manufacture of your
+            pieces and the customer relationship. This processing is based on the performance of the sales
+            contract and, for the newsletter, on your consent.
           </p>
           <p className="mt-4">
-            Les photos de vêtements sont analysées par des outils d&apos;intelligence artificielle pour estimer la
-            faisabilité de votre sac ; elles ne sont jamais utilisées à d&apos;autres fins ni revendues. Les données de
-            paiement sont traitées directement par notre prestataire Stripe et ne transitent pas par nos serveurs.
+            Garment photos are analysed by artificial intelligence tools to estimate the feasibility of your
+            bag; they are never used for any other purpose nor resold. Payment data is processed directly by
+            our provider Stripe and never passes through our servers.
           </p>
           <p className="mt-4">
-            Vos données sont conservées pendant la durée de la relation commerciale, puis archivées selon les durées
-            légales (10 ans pour les pièces comptables). Conformément au Règlement général sur la protection des
-            données (RGPD) et à la loi « Informatique et Libertés », vous disposez d&apos;un droit d&apos;accès, de
-            rectification, d&apos;effacement, de limitation, d&apos;opposition et de portabilité. Pour l&apos;exercer, écrivez-nous
-            à {TODO}. Vous pouvez également introduire une réclamation auprès de la CNIL (www.cnil.fr).
+            Your data is kept for the duration of the business relationship, then archived for the legally
+            required periods (10 years for accounting records). In accordance with the General Data Protection
+            Regulation (GDPR) and the French &ldquo;Informatique et Libertés&rdquo; law, you have a right of
+            access, rectification, erasure, restriction, objection and portability. To exercise it, write to
+            us at {TODO}. You may also lodge a complaint with the CNIL (www.cnil.fr).
           </p>
         </section>
 
         <section aria-labelledby="cookies">
           <h2 id="cookies">Cookies</h2>
           <p>
-            Le site utilise uniquement les cookies nécessaires à son fonctionnement (panier, session). Aucun cookie
-            publicitaire n&apos;est déposé sans votre consentement préalable.
+            The site only uses cookies necessary for it to function (cart, session). No advertising cookie is
+            set without your prior consent.
           </p>
         </section>
       </div>

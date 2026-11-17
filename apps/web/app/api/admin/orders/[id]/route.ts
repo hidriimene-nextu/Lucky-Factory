@@ -9,7 +9,7 @@ const BodySchema = z.object({ status: OrderStatusSchema });
 /** Change le statut d'une commande (administration). */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await isAdminRequest(req))) {
-    return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
   const { id } = await params;
 
@@ -17,11 +17,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     raw = await req.json();
   } catch {
-    return NextResponse.json({ error: "Corps de requête invalide." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
   const parsed = BodySchema.safeParse(raw);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Statut invalide." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid status." }, { status: 400 });
   }
 
   try {

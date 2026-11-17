@@ -9,7 +9,7 @@ import { OrderTimeline } from "./OrderTimeline";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Votre commande" };
+export const metadata: Metadata = { title: "Your order" };
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -18,8 +18,8 @@ interface PageProps {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Adresse de l'atelier pour l'envoi du vêtement client. */
-const ATELIER_ADDRESS = "Lucky Factory – Atelier, Bordeaux";
+/** Workshop address for sending in the customer's garment. */
+const ATELIER_ADDRESS = "Lucky Factory – Workshop, Bordeaux";
 
 export default async function OrderPage({ params, searchParams }: PageProps) {
   const [{ id }, search] = await Promise.all([params, searchParams]);
@@ -45,35 +45,35 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
             ✓
           </span>
           <span>
-            <strong className="font-semibold">Paiement confirmé</strong> — un e-mail récapitulatif vous a été envoyé.
+            <strong className="font-semibold">Payment confirmed</strong> — a confirmation e-mail has been sent to you.
           </span>
         </div>
       )}
 
       <header className="mb-10 text-center">
         <p className="font-body text-xs uppercase tracking-[0.28em] text-denim/60">
-          Commande n° <span className="font-semibold text-denim">{reference}</span>
+          Order no. <span className="font-semibold text-denim">{reference}</span>
         </p>
         <h1 className="mt-3 font-display text-4xl leading-tight text-denim lg:text-5xl">
-          {pending ? "Commande en attente de paiement" : "Merci pour votre commande !"}
+          {pending ? "Order awaiting payment" : "Thank you for your order!"}
         </h1>
         <p className="mx-auto mt-4 max-w-xl font-body text-base leading-relaxed text-denim/80">
           {pending
-            ? "Votre commande sera confirmée dès réception de votre paiement."
-            : "Chaque pièce Lucky Factory est façonnée avec soin dans notre atelier. Suivez ici chaque étape de sa fabrication."}
+            ? "Your order will be confirmed as soon as your payment is received."
+            : "Every Lucky Factory piece is carefully shaped in our workshop. Follow each step of its making here."}
         </p>
       </header>
 
       {!pending && !cancelled && (
         <Card className="mb-8 p-6 lg:p-8">
-          <h2 className="mb-6 font-display text-xl text-denim">Suivi de commande</h2>
+          <h2 className="mb-6 font-display text-xl text-denim">Order tracking</h2>
           <OrderTimeline status={order.status} custom={custom} />
         </Card>
       )}
 
       {cancelled && (
         <Card className="mb-8 p-6 font-body text-sm text-denim">
-          Cette commande a été annulée. Pour toute question, contactez-nous.
+          This order has been cancelled. For any questions, please contact us.
         </Card>
       )}
 
@@ -83,24 +83,24 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
           className="mb-8 rounded-3xl border border-denim/20 bg-poudre/30 p-6 shadow-soft lg:p-8"
         >
           <h2 id="garment-title" className="font-display text-xl text-denim">
-            Envoyez-nous votre vêtement
+            Send us your garment
           </h2>
           <p className="mt-3 font-body text-sm leading-relaxed text-denim/85">
-            Pour donner vie à votre sac personnalisé, expédiez votre vêtement à l&apos;adresse suivante :
+            To bring your customised bag to life, ship your garment to the following address:
           </p>
           <address className="mt-4 rounded-2xl bg-white/80 px-5 py-4 font-body text-base not-italic text-denim">
             {ATELIER_ADDRESS}
           </address>
           <p className="mt-4 font-body text-sm text-denim/85">
-            Indiquez la référence{" "}
+            Please write the reference{" "}
             <span className="rounded-md bg-denim px-2 py-0.5 font-semibold tracking-wider text-ivoire">{reference}</span>{" "}
-            sur votre colis afin que nous puissions l&apos;associer à votre commande.
+            on your parcel so we can match it to your order.
           </p>
         </section>
       )}
 
       <Card className="mb-10 p-6 lg:p-8">
-        <h2 className="mb-6 font-display text-xl text-denim">Récapitulatif</h2>
+        <h2 className="mb-6 font-display text-xl text-denim">Summary</h2>
         <ul className="divide-y divide-argent/70">
           {order.items.map((item) => (
             <li key={item.id} className="flex items-baseline justify-between gap-4 py-3 font-body text-sm text-denim">
@@ -113,12 +113,12 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
         </ul>
         <dl className="mt-4 space-y-2 border-t border-argent/70 pt-4 font-body text-sm text-denim">
           <div className="flex justify-between">
-            <dt className="text-denim/70">Sous-total</dt>
+            <dt className="text-denim/70">Subtotal</dt>
             <dd className="tabular-nums">{formatPrice(order.subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-denim/70">Livraison</dt>
-            <dd className="tabular-nums">{order.shipping === 0 ? "Offerte" : formatPrice(order.shipping)}</dd>
+            <dt className="text-denim/70">Shipping</dt>
+            <dd className="tabular-nums">{order.shipping === 0 ? "Free" : formatPrice(order.shipping)}</dd>
           </div>
           <div className="flex justify-between border-t border-argent/70 pt-3 text-base font-semibold">
             <dt>Total</dt>
@@ -129,7 +129,7 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
 
       <div className="text-center">
         <Button href="/boutique" variant="outline">
-          Retour à la boutique
+          Back to the shop
         </Button>
       </div>
     </main>

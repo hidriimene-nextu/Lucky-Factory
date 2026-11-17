@@ -16,7 +16,7 @@ beforeAll(() => {
 afterEach(() => cleanup());
 
 const norm = (s: string | null | undefined) =>
-  (s ?? "").replace(/[   ]/g, " ").replace(/\s+/g, " ").trim();
+  (s ?? "").replace(/[   ]/g, " ").replace(/\s+/g, " ").trim();
 
 async function renderPage(mod: { default: (...a: any[]) => any }) {
   const out = mod.default({ params: Promise.resolve({}), searchParams: Promise.resolve({}) });
@@ -41,14 +41,14 @@ const hrefs = () =>
 const load = () => import("../../app/mentions-legales/page");
 
 describe("/mentions-legales", () => {
-  it("exports metadata title 'Mentions légales'", async () => {
-    expect(titleOf((await load()).metadata)).toBe("Mentions légales");
+  it("exports metadata title 'Legal notice'", async () => {
+    expect(titleOf((await load()).metadata)).toBe("Legal notice");
   });
-  it("has h1 'Mentions légales'", async () => {
+  it("has h1 'Legal notice'", async () => {
     await renderPage(await load());
-    expect(headings("h1")).toEqual(["Mentions légales"]);
+    expect(headings("h1")).toEqual(["Legal notice"]);
   });
-  it.each(["Éditeur", "Hébergement", "Données personnelles"])("has h2 section %s", async (h) => {
+  it.each(["Publisher", "Hosting", "Personal data"])("has h2 section %s", async (h) => {
     await renderPage(await load());
     expect(headings("h2").some((t) => t.includes(h))).toBe(true);
   });
@@ -57,7 +57,7 @@ describe("/mentions-legales", () => {
     expect(text).toMatch(/\bSAS\b/);
     expect(text).toMatch(/Bordeaux/);
   });
-  it("shows the [À compléter] placeholder", async () => {
-    expect(await renderPage(await load())).toContain("[À compléter]");
+  it("shows the [To be completed] placeholder", async () => {
+    expect(await renderPage(await load())).toContain("[To be completed]");
   });
 });

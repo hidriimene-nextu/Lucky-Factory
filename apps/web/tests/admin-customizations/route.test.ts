@@ -72,14 +72,14 @@ describe("POST /api/admin/customizations/[id]", () => {
   }, 30000);
 
   it("rejects with a note", async () => {
-    const res = await call(PENDING_2, { decision: "reject", note: "Tissu trop fragile" });
+    const res = await call(PENDING_2, { decision: "reject", note: "Fabric too fragile" });
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.customization.status).toBe("rejected");
     const { getCustomizationRequest } = await import("@lf/db/customizations");
     const c = await getCustomizationRequest(PENDING_2);
     expect(c?.status).toBe("rejected");
-    expect(c?.reviewNote).toBe("Tissu trop fragile");
+    expect(c?.reviewNote).toBe("Fabric too fragile");
   }, 30000);
 
   it("returns 409 when reviewing an already reviewed request", async () => {

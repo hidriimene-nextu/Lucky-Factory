@@ -16,7 +16,7 @@ beforeAll(() => {
 afterEach(() => cleanup());
 
 const norm = (s: string | null | undefined) =>
-  (s ?? "").replace(/[   ]/g, " ").replace(/\s+/g, " ").trim();
+  (s ?? "").replace(/[   ]/g, " ").replace(/\s+/g, " ").trim();
 
 async function renderPage(mod: { default: (...a: any[]) => any }) {
   const out = mod.default({ params: Promise.resolve({}), searchParams: Promise.resolve({}) });
@@ -41,37 +41,40 @@ const hrefs = () =>
 const load = () => import("../../app/cgv/page");
 
 describe("/cgv", () => {
-  it("exports metadata title 'Conditions générales de vente'", async () => {
-    expect(titleOf((await load()).metadata)).toBe("Conditions générales de vente");
+  it("exports metadata title 'Terms of Sale'", async () => {
+    expect(titleOf((await load()).metadata)).toBe("Terms of Sale");
   });
-  it("has an h1 containing 'Conditions générales de vente'", async () => {
+  it("has an h1 containing 'Terms of Sale'", async () => {
     await renderPage(await load());
     const h1 = headings("h1");
     expect(h1).toHaveLength(1);
-    expect(h1[0]).toContain("Conditions générales de vente");
+    expect(h1[0]).toContain("Terms of Sale");
   });
-  it.each(["Prix", "Livraison", "Droit de rétractation", "Pièces personnalisées"])(
+  it.each(["Price", "Delivery", "Right of withdrawal", "Customised items"])(
     "has h2 section %s",
     async (h) => {
       await renderPage(await load());
       expect(headings("h2").some((t) => t.includes(h))).toBe(true);
     },
   );
-  it("states the 14-day withdrawal right", async () => {
-    expect(await renderPage(await load())).toMatch(/14 jours/);
+  it("states that French law governs the contract", async () => {
+    expect(await renderPage(await load())).toMatch(/French law/i);
   });
-  it("excludes personalised items under L221-28 du Code de la consommation", async () => {
+  it("states the 14-day withdrawal right", async () => {
+    expect(await renderPage(await load())).toMatch(/14[- ]days?/i);
+  });
+  it("excludes personalised items under L221-28 of the (French) Consumer Code", async () => {
     const text = await renderPage(await load());
     expect(text).toMatch(/L\.? ?221-28/);
-    expect(text).toMatch(/Code de la consommation/i);
+    expect(text).toMatch(/Consumer Code/i);
   });
-  it("lists shipping 6,90 € France", async () => {
-    expect(await renderPage(await load())).toMatch(/6,90 ?€/);
+  it("lists shipping €6.90 for France", async () => {
+    expect(await renderPage(await load())).toMatch(/€\s?6\.90/);
   });
-  it("lists shipping 11,90 € UE", async () => {
-    expect(await renderPage(await load())).toMatch(/11,90 ?€/);
+  it("lists shipping €11.90 for the EU", async () => {
+    expect(await renderPage(await load())).toMatch(/€\s?11\.90/);
   });
-  it("offers free shipping from 100 €", async () => {
-    expect(await renderPage(await load())).toMatch(/offerte?s? (dès|à partir de) 100 ?€/i);
+  it("offers free shipping from €100", async () => {
+    expect(await renderPage(await load())).toMatch(/free[^.]*€\s?100/i);
   });
 });

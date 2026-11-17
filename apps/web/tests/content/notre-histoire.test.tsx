@@ -16,7 +16,7 @@ beforeAll(() => {
 afterEach(() => cleanup());
 
 const norm = (s: string | null | undefined) =>
-  (s ?? "").replace(/[   ]/g, " ").replace(/\s+/g, " ").trim();
+  (s ?? "").replace(/[   ]/g, " ").replace(/\s+/g, " ").trim();
 
 async function renderPage(mod: { default: (...a: any[]) => any }) {
   const out = mod.default({ params: Promise.resolve({}), searchParams: Promise.resolve({}) });
@@ -41,12 +41,12 @@ const hrefs = () =>
 const load = () => import("../../app/notre-histoire/page");
 
 describe("/notre-histoire", () => {
-  it("exports metadata title 'Notre histoire'", async () => {
-    expect(titleOf((await load()).metadata)).toBe("Notre histoire");
+  it("exports metadata title 'Our story'", async () => {
+    expect(titleOf((await load()).metadata)).toBe("Our story");
   });
-  it("has h1 'Notre histoire'", async () => {
+  it("has h1 'Our story'", async () => {
     await renderPage(await load());
-    expect(headings("h1")).toEqual(["Notre histoire"]);
+    expect(headings("h1")).toEqual(["Our story"]);
   });
   it("mentions Bordeaux", async () => {
     expect(await renderPage(await load())).toMatch(/Bordeaux/);
@@ -58,9 +58,9 @@ describe("/notre-histoire", () => {
   });
   it("explains turning forgotten/sentimental clothes into premium bags", async () => {
     const text = await renderPage(await load());
-    expect(text).toMatch(/vêtements?/i);
-    expect(text).toMatch(/oubli|sentimental|souvenir/i);
-    expect(text).toMatch(/sacs?/i);
+    expect(text).toMatch(/clothes?|garments?/i);
+    expect(text).toMatch(/forgotten|sentimental|memory|memories|keepsake/i);
+    expect(text).toMatch(/bags?/i);
   });
   it("links to /personnaliser", async () => {
     await renderPage(await load());

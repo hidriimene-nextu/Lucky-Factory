@@ -9,10 +9,10 @@ import { ReviewActions } from "../../../components/admin/customizations/ReviewAc
 export const dynamic = "force-dynamic";
 
 const STATUS_LABELS: Record<CustomizationStatus, string> = {
-  pending_review: "À valider",
-  approved: "Validée",
-  rejected: "Refusée",
-  ordered: "Commandée",
+  pending_review: "Pending review",
+  approved: "Approved",
+  rejected: "Rejected",
+  ordered: "Ordered",
 };
 
 const STATUS_STYLES: Record<CustomizationStatus, string> = {
@@ -23,18 +23,18 @@ const STATUS_STYLES: Record<CustomizationStatus, string> = {
 };
 
 const FILTERS: Array<{ label: string; status?: CustomizationStatus }> = [
-  { label: "Toutes" },
-  { label: "À valider", status: "pending_review" },
-  { label: "Validées", status: "approved" },
-  { label: "Refusées", status: "rejected" },
-  { label: "Commandées", status: "ordered" },
+  { label: "All" },
+  { label: "Pending review", status: "pending_review" },
+  { label: "Approved", status: "approved" },
+  { label: "Rejected", status: "rejected" },
+  { label: "Ordered", status: "ordered" },
 ];
 
 const ETAT_LABELS: Record<string, string> = {
   excellent: "excellent",
-  bon: "bon",
-  use: "usé",
-  abime: "abîmé",
+  bon: "good",
+  use: "worn",
+  abime: "damaged",
 };
 
 function isStatus(value: string | undefined): value is CustomizationStatus {
@@ -55,12 +55,12 @@ export default async function AdminCustomizationsPage({
     <main className="mx-auto min-h-screen max-w-5xl bg-ivoire p-6 sm:p-10">
       <header className="mb-6">
         <Link href="/admin" className="font-body text-xs uppercase tracking-[0.2em] text-denim/60 hover:text-denim">
-          ← Administration
+          ← Admin
         </Link>
-        <h1 className="mt-2 font-display text-3xl text-denim">Personnalisations</h1>
+        <h1 className="mt-2 font-display text-3xl text-denim">Customizations</h1>
       </header>
 
-      <nav aria-label="Filtrer par statut" className="mb-8">
+      <nav aria-label="Filter by status" className="mb-8">
         <ul className="flex flex-wrap gap-2">
           {FILTERS.map((f) => {
             const current = f.status === active;
@@ -86,7 +86,7 @@ export default async function AdminCustomizationsPage({
       </nav>
 
       {requests.length === 0 ? (
-        <p className="font-body text-sm text-denim/70">Aucune demande pour ce filtre.</p>
+        <p className="font-body text-sm text-denim/70">No requests for this filter.</p>
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
           {requests.map((r) => {
@@ -110,25 +110,25 @@ export default async function AdminCustomizationsPage({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={r.imageUrl}
-                      alt={`Vêtement envoyé (${material.toLowerCase()})`}
+                      alt={`Garment sent (${material.toLowerCase()})`}
                       className="h-32 w-32 rounded-2xl border border-argent/70 object-cover"
                     />
                     {r.previewUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={r.previewUrl}
-                        alt="Aperçu du sac personnalisé"
+                        alt="Preview of the customised bag"
                         className="h-32 w-32 rounded-2xl border border-argent/70 object-cover"
                       />
                     )}
                   </div>
 
                   <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-body text-sm text-denim">
-                    <dt className="text-denim/60">Matière</dt>
+                    <dt className="text-denim/60">Material</dt>
                     <dd>{material.toLowerCase()}</dd>
-                    <dt className="text-denim/60">État</dt>
+                    <dt className="text-denim/60">Condition</dt>
                     <dd>{ETAT_LABELS[r.analysis.etat] ?? r.analysis.etat}</dd>
-                    <dt className="text-denim/60">Raison</dt>
+                    <dt className="text-denim/60">Reason</dt>
                     <dd>{r.analysis.raison}</dd>
                     {r.reviewNote && (
                       <>
@@ -138,7 +138,7 @@ export default async function AdminCustomizationsPage({
                     )}
                   </dl>
                   <p className="mt-3 font-body text-xs text-denim/50">
-                    Reçue le {r.createdAt.toLocaleDateString("fr-FR")}
+                    Received on {r.createdAt.toLocaleDateString("en-GB")}
                   </p>
 
                   {r.status === "pending_review" && <ReviewActions id={r.id} />}
