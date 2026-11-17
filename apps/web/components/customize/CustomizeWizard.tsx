@@ -21,6 +21,7 @@ import { Badge } from "@lf/ui/components/Badge";
 import { formatPrice, MATERIAL_LABELS } from "@lf/ui/product/format";
 import { ChromeFallback } from "@lf/ui/three/ChromeFallback";
 import { usePrefersReducedMotion } from "@lf/ui/motion/reduced";
+import { PREVIEW_COLORS, type PreviewColor } from "@lf/ai/preview";
 import { getImage } from "../../lib/images";
 
 /* -------------------------------------------------------------------------- */
@@ -61,6 +62,22 @@ const ETAT_LABELS: Record<FabricAnalysis["etat"], string> = {
   use: "Usé",
   abime: "Abîmé",
 };
+
+/** Brand-charter hex values for the AI Studio colour swatches. */
+const COLOR_HEX: Record<PreviewColor, string> = {
+  denim: "#122C40",
+  "powder-blue": "#C8D6EA",
+  ivory: "#F5F1EB",
+  lilac: "#C6B5E5",
+  silver: "#D9D9DD",
+};
+
+/** Labels for the "Create my bag" timeline (screen 04). */
+const TIMELINE_STEPS: Array<{ label: string }> = [
+  { label: "Drop your garment" },
+  { label: "Customize with AI" },
+  { label: "Receive your unique bag" },
+];
 
 function handleLabel(value: string): string {
   return HANDLE_LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1).replace(/-/g, " ");
@@ -144,6 +161,87 @@ function StepHeading({ title, intro }: { title: string; intro: string }) {
   );
 }
 
+/** Screen 04 — 3-step "Drop / Customize with AI / Receive" timeline. */
+function WizardTimeline() {
+  return (
+    <ol
+      data-testid="wizard-timeline"
+      className="mt-10 grid grid-cols-3 gap-3 text-center font-body text-xs text-denim/80"
+    >
+      {TIMELINE_STEPS.map((s, i) => (
+        <li key={s.label} data-testid="timeline-step" className="flex flex-col items-center gap-2">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-lilas-deep bg-lilas/40 font-display text-sm text-denim">
+            {i + 1}
+          </span>{" "}
+          <span className="leading-tight">{s.label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Screen 05 — carousel of generated preview images, with prev/next arrows and dots. */
+function PreviewCarousel({
+  slides,
+  index,
+  onPrev,
+  onNext,
+  onSelect,
+  alt,
+}: {
+  slides: string[];
+  index: number;
+  onPrev: () => void;
+  onNext: () => void;
+  onSelect: (i: number) => void;
+  alt: string;
+}) {
+  const current = slides[index];
+  return (
+    <div className="relative">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Previous"
+          onClick={onPrev}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-argent bg-white/80 text-denim shadow-soft transition-colors duration-300 hover:border-lilas"
+        >
+          ‹
+        </button>
+        <div className="aspect-square w-full flex-1 overflow-hidden rounded-3xl bg-white/60 shadow-card">
+          {current && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={current} alt={alt} className="h-full w-full object-cover" />
+          )}
+        </div>
+        <button
+          type="button"
+          aria-label="Next"
+          onClick={onNext}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-argent bg-white/80 text-denim shadow-soft transition-colors duration-300 hover:border-lilas"
+        >
+          ›
+        </button>
+      </div>
+      <div className="mt-4 flex items-center justify-center gap-2">
+        {slides.map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            data-testid="carousel-dot"
+            aria-label={`Image ${i + 1}`}
+            aria-current={i === index ? "true" : undefined}
+            onClick={() => onSelect(i)}
+            className={`h-2 w-2 rounded-full transition-colors duration-300 ${
+              i === index ? "bg-denim" : "bg-argent"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* Assistant                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -193,6 +291,11 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
   const [previewing, setPreviewing] = useState(false);
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
+
+  // AI Studio (screen 05) : couleur choisie, historique des aperçus générés.
+  const [selectedColor, setSelectedColor] = useState<PreviewColor>(PREVIEW_COLORS[0]);
+  const [previewHistory, setPreviewHistory] = useState<PreviewResult[]>([]);
+  const [carouselIndex, setCarouselIndex] = useState(0);
 
   // Étape 5 : récapitulatif.
   const [submitting, setSubmitting] = useState(false);
@@ -309,41 +412,62 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
 
   /* ----------------------------- Étape 4 ---------------------------------- */
 
-  const requestPreview = async () => {
-    if (!model || !imageUrl || !anses) return;
-    setStep(3);
-    setPreviewing(true);
-    setPreview(null);
-    setPreviewError(null);
-    setCreated(null);
-    setSubmitError(null);
-    try {
-      const res = await fetch("/api/preview", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ imageUrl, bagModelId: model.id, options: { anses, details } }),
-      });
-      const body = await readJson(res);
-      if (!res.ok) {
-        setPreviewError(errorMessage(body, "La génération de l'aperçu a échoué. Veuillez réessayer."));
-        return;
+  /**
+   * Déclenche POST /api/preview. Utilisée à la fois par l'ancienne étape
+   * « Modèle → Aperçu » (avec `advance: true`) et par l'écran AI Studio
+   * (régénération manuelle ou automatique après analyse), qui accumule
+   * les versions générées dans `previewHistory` pour le carrousel.
+   */
+  const runPreview = useCallback(
+    async (opts: { color?: PreviewColor; advance?: boolean } = {}): Promise<PreviewResult | null> => {
+      if (!model || !imageUrl || !anses) return null;
+      if (opts.advance) {
+        setStep(3);
+        setPreview(null);
       }
-      if (!body || typeof body.url !== "string" || typeof body.price !== "number") {
-        setPreviewError("Réponse inattendue du serveur. Veuillez réessayer.");
-        return;
+      setPreviewing(true);
+      setPreviewError(null);
+      setCreated(null);
+      setSubmitError(null);
+      const color = opts.color ?? selectedColor;
+      try {
+        const res = await fetch("/api/preview", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ imageUrl, bagModelId: model.id, options: { anses, details, color } }),
+        });
+        const body = await readJson(res);
+        if (!res.ok) {
+          setPreviewError(errorMessage(body, "La génération de l'aperçu a échoué. Veuillez réessayer."));
+          return null;
+        }
+        if (!body || typeof body.url !== "string" || typeof body.price !== "number") {
+          setPreviewError("Réponse inattendue du serveur. Veuillez réessayer.");
+          return null;
+        }
+        const result: PreviewResult = { url: body.url, price: body.price };
+        setPreview(result);
+        setPreviewHistory((prev) => {
+          const next = [...prev, result];
+          setCarouselIndex(next.length - 1);
+          return next;
+        });
+        return result;
+      } catch {
+        setPreviewError(NETWORK_ERROR);
+        return null;
+      } finally {
+        setPreviewing(false);
       }
-      setPreview({ url: body.url, price: body.price });
-    } catch {
-      setPreviewError(NETWORK_ERROR);
-    } finally {
-      setPreviewing(false);
-    }
-  };
+    },
+    [model, imageUrl, anses, details, selectedColor],
+  );
 
   /* ----------------------------- Étape 5 ---------------------------------- */
 
-  const addToCart = async () => {
-    if (!model || !imageUrl || !analysis || !preview) return;
+  const addToCart = async (previewOverride?: PreviewResult) => {
+    const current = previewOverride ?? preview;
+    if (!model || !imageUrl || !analysis || !current) return;
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -353,7 +477,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
         body: JSON.stringify({
           imageUrl,
           analysis,
-          previewUrl: preview.url,
+          previewUrl: current.url,
           bagModelId: model.id,
           options: { anses, details },
         }),
@@ -388,6 +512,13 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     }
   };
 
+  /** Génère un aperçu si besoin, puis l'ajoute au panier (bouton « Save design »). */
+  const saveDesign = async () => {
+    const result = preview ?? (await runPreview());
+    if (!result) return;
+    await addToCart(result);
+  };
+
   /* ----------------------------- Rendu ------------------------------------ */
 
   let content: ReactNode;
@@ -396,11 +527,19 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     content = (
       <div className="grid gap-8 md:grid-cols-[1fr_16rem]">
         <div>
-          <StepHeading
-            title="Votre vêtement"
-            intro="Photographiez à plat le vêtement à transformer, à la lumière du jour. Formats acceptés : JPEG, PNG ou WebP, 8 Mo maximum."
-          />
+          <Badge kind="upcycle" className="mb-4">
+            CREATE MY BAG
+          </Badge>
+          <header className="mb-6">
+            <h2 className="font-display text-2xl text-denim sm:text-3xl">Drop your garment</h2>
+            <p className="mt-2 max-w-xl text-sm text-denim/70">
+              Give a second life to a piece of clothing you love and turn it into a unique bag. Accepted formats:
+              JPEG, PNG or WebP, 8 MB max.
+            </p>
+          </header>
           <div
+            data-testid="drop-zone"
+            data-tone="lilac"
             onDragOver={(e) => {
               e.preventDefault();
               setDragging(true);
@@ -408,15 +547,16 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             data-dragging={dragging ? "true" : undefined}
+            style={{ borderStyle: "dashed" }}
             className={`relative flex flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed p-8 text-center transition-colors duration-300 ${
-              dragging ? "border-lilas-deep bg-lilas/30" : "border-argent bg-white/60 hover:border-lilas"
+              dragging ? "border-lilas-deep bg-lilas/30" : "border-lilas-deep/60 bg-white/60 hover:border-lilas"
             }`}
           >
             {localPreview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={localPreview}
-                alt="Votre vêtement"
+                alt="Your garment"
                 className="h-48 w-48 rounded-2xl object-cover shadow-card"
               />
             ) : (
@@ -425,11 +565,9 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
               </span>
             )}
             <label htmlFor={inputId} className="cursor-pointer font-display text-lg text-denim underline-offset-4 hover:underline">
-              Photo de votre vêtement
+              Drag &amp; drop your photo here or click to browse.
             </label>
-            <p className="text-xs text-denim/60">
-              {file ? file.name : "Glissez-déposez votre photo ici ou cliquez pour la choisir."}
-            </p>
+            {file && <p className="text-xs text-denim/60">{file.name}</p>}
             <input
               ref={inputRef}
               id={inputId}
@@ -437,20 +575,35 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
               name="image"
               accept={ACCEPTED_TYPES.join(",")}
               onChange={onInputChange}
+              aria-label="Photo de votre vêtement"
               className="sr-only"
             />
           </div>
           {fileError && <ErrorAlert>{fileError}</ErrorAlert>}
           <div className="mt-8 flex justify-end">
-            <Button onClick={analyze} disabled={!file}>
-              Analyser mon vêtement
+            <Button onClick={analyze} disabled={!file} aria-label="Analyser mon vêtement">
+              Analyze my garment
             </Button>
           </div>
+          <WizardTimeline />
         </div>
         <StepIllustration step={0} />
       </div>
     );
   } else if (step === 1) {
+    const studioSlides =
+      previewHistory.length > 0
+        ? previewHistory.map((p) => p.url)
+        : imageUrl
+          ? [imageUrl]
+          : localPreview
+            ? [localPreview]
+            : [];
+    const studioIndex = Math.min(carouselIndex, Math.max(studioSlides.length - 1, 0));
+    const moveSlide = (delta: number) => {
+      if (studioSlides.length === 0) return;
+      setCarouselIndex((i) => (i + delta + studioSlides.length) % studioSlides.length);
+    };
     content = (
       <div>
         <StepHeading
@@ -504,6 +657,108 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
               </dl>
             </Card>
           </div>
+        )}
+        {analysis?.adapte && (
+          <section className="mt-10 rounded-[1.75rem] border border-argent/60 bg-white/70 p-6 shadow-soft sm:p-8">
+            <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-2xl text-denim sm:text-3xl">AI Studio ✦</h2>
+              <Badge kind="edition-limitee">Preview only</Badge>
+            </header>
+            <p className="mb-6 max-w-xl text-sm text-denim/70">
+              Our AI transforms your garment into a unique bag and suggests the best styles, colors and
+              materials.
+            </p>
+            <div className="grid gap-8 md:grid-cols-[1fr_16rem]">
+              <PreviewCarousel
+                slides={studioSlides}
+                index={studioIndex}
+                onPrev={() => moveSlide(-1)}
+                onNext={() => moveSlide(1)}
+                onSelect={(i) => setCarouselIndex(i)}
+                alt={model ? `Preview of your ${model.name}` : "Preview of your bag"}
+              />
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h3 className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Bag shape</h3>
+                  <div className="flex flex-wrap gap-3">
+                    {models.map((m) => {
+                      const selected = m.id === modelId;
+                      const img = getImage(m.imageKey);
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          data-testid={`bag-shape-${m.slug}`}
+                          aria-pressed={selected}
+                          onClick={() => selectModel(m)}
+                          title={m.name}
+                          className={`flex h-14 w-14 items-center justify-center rounded-2xl border bg-white transition-all duration-300 ${
+                            selected ? "border-lilas-deep ring-2 ring-lilas" : "border-argent/70 hover:border-lilas"
+                          }`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={img.src} alt={m.name} className="h-10 w-10 rounded-xl object-cover" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Main color</h3>
+                  <div className="flex flex-wrap gap-3">
+                    {PREVIEW_COLORS.map((c) => {
+                      const selected = selectedColor === c;
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          data-testid={`color-swatch-${c}`}
+                          aria-pressed={selected}
+                          aria-label={c}
+                          title={c}
+                          onClick={() => setSelectedColor(c)}
+                          style={{ backgroundColor: COLOR_HEX[c] }}
+                          className={`h-8 w-8 rounded-full border-2 transition-all duration-300 ${
+                            selected ? "border-denim ring-2 ring-lilas-deep" : "border-white shadow-soft"
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                  <span data-testid="selected-color" className="sr-only">
+                    {selectedColor}
+                  </span>
+                </div>
+
+                <div data-testid="material-panel">
+                  <h3 className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Material</h3>
+                  <span className="inline-flex items-center rounded-full border border-denim bg-denim/90 px-4 py-1.5 text-sm text-ivoire">
+                    {MATERIAL_LABELS[analysis.matiere] ?? analysis.matiere}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {previewError && <ErrorAlert>{previewError}</ErrorAlert>}
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+              <Button
+                variant="primary"
+                onClick={() => runPreview()}
+                disabled={previewing || !model || !imageUrl || !anses}
+              >
+                Generate a new version
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => saveDesign()}
+                disabled={submitting || previewing || !model || !imageUrl || !anses}
+              >
+                Save design
+              </Button>
+            </div>
+          </section>
         )}
         {analysis && !analysis.adapte && (
           <ErrorAlert
@@ -637,7 +892,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
           <Button variant="ghost" onClick={() => setStep(1)}>
             Retour à l&apos;analyse
           </Button>
-          <Button onClick={requestPreview} disabled={!model || !anses || !imageUrl}>
+          <Button onClick={() => runPreview({ advance: true })} disabled={!model || !anses || !imageUrl}>
             Voir l&apos;aperçu
           </Button>
         </div>
@@ -655,7 +910,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
           <ErrorAlert
             action={
               <div className="flex flex-wrap gap-3">
-                <Button variant="outline" onClick={requestPreview}>
+                <Button variant="outline" onClick={() => runPreview({ advance: true })}>
                   Réessayer
                 </Button>
                 <Button variant="ghost" onClick={() => setStep(2)}>
@@ -752,7 +1007,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
               <Button variant="ghost" onClick={() => setStep(3)}>
                 Retour à l&apos;aperçu
               </Button>
-              <Button onClick={addToCart} disabled={submitting || !model || !preview || !analysis}>
+              <Button onClick={() => addToCart()} disabled={submitting || !model || !preview || !analysis}>
                 Ajouter au panier
               </Button>
             </>
