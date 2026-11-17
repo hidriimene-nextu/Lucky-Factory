@@ -22,17 +22,17 @@ afterEach(() => {
 });
 
 describe("/panier page", () => {
-  it("renders the h1 'Votre panier' and the cart view", async () => {
+  it("renders the h1 'Cart' and the cart view", async () => {
     const Page = PageModule.default as unknown as () => ReactElement | Promise<ReactElement>;
     const out = Page();
     render(out instanceof Promise ? await out : out);
     const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1.textContent).toBe("Votre panier");
-    expect(await screen.findByText(/Votre panier est vide/)).toBeTruthy();
+    expect(h1.textContent).toBe("Cart");
+    expect(await screen.findByText(/Your cart is empty/i)).toBeTruthy();
   });
 
-  it("exports metadata with title 'Panier'", () => {
+  it("exports metadata with title 'Cart'", () => {
     const metadata = (PageModule as unknown as { metadata?: { title?: unknown } }).metadata;
-    expect(metadata?.title).toBe("Panier");
+    expect(metadata?.title).toBe("Cart");
   });
 });
