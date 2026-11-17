@@ -1,0 +1,30 @@
+import { SORT_LABELS, SORTS, type Sort } from "./filters";
+import { withParam } from "./url";
+
+export interface SortSelectProps {
+  sort: Sort;
+  searchParams: Record<string, string | string[] | undefined>;
+}
+
+/** "Sort by" control: Newest / Price: low to high / Price: high to low. */
+export function SortSelect({ sort, searchParams }: SortSelectProps) {
+  return (
+    <div className="flex items-center gap-2 text-sm text-denim">
+      <span className="font-medium">Sort by</span>
+      <div className="flex flex-wrap gap-2">
+        {SORTS.map((value) => (
+          <a
+            key={value}
+            href={withParam(searchParams, "sort", value === "newest" ? undefined : value)}
+            aria-current={sort === value ? "true" : undefined}
+            className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs transition-colors ${
+              sort === value ? "border-denim bg-denim text-ivoire" : "border-argent/60 text-denim hover:border-denim"
+            }`}
+          >
+            {SORT_LABELS[value]}{" "}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
