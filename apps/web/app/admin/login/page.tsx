@@ -51,11 +51,11 @@ export default function AdminLoginPage() {
         }
         return;
       }
-      if (res.status === 401) setError("Mot de passe incorrect.");
-      else if (res.status === 503) setError("L'espace administrateur n'est pas configuré.");
-      else setError("Une erreur est survenue. Veuillez réessayer.");
+      if (res.status === 401) setError("Incorrect password.");
+      else if (res.status === 503) setError("The admin area isn't configured.");
+      else setError("Something went wrong. Please try again.");
     } catch {
-      setError("Impossible de contacter le serveur. Veuillez réessayer.");
+      setError("Could not reach the server. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -65,10 +65,10 @@ export default function AdminLoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-ivoire p-6">
       <Card className="w-full max-w-sm p-8">
         <p className="font-body text-xs uppercase tracking-[0.2em] text-denim/60">Lucky Factory</p>
-        <h1 className="mt-2 mb-6 font-display text-3xl text-denim">Administration</h1>
+        <h1 className="mt-2 mb-6 font-display text-3xl text-denim">Admin</h1>
         <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
           <Input
-            label="Mot de passe"
+            label="Password"
             type="password"
             name="password"
             autoComplete="current-password"
@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
             error={error}
           />
           <Button type="submit" loading={loading} withIcon>
-            Se connecter
+            Log in
           </Button>
         </form>
       </Card>

@@ -16,7 +16,7 @@ beforeAll(() => {
 afterEach(() => cleanup());
 
 const norm = (s: string | null | undefined) =>
-  (s ?? "").replace(/[   ]/g, " ").replace(/\s+/g, " ").trim();
+  (s ?? "").replace(/[   ]/g, " ").replace(/\s+/g, " ").trim();
 
 async function renderPage(mod: { default: (...a: any[]) => any }) {
   const out = mod.default({ params: Promise.resolve({}), searchParams: Promise.resolve({}) });
@@ -41,18 +41,18 @@ const hrefs = () =>
 const load = () => import("../../app/engagements/page");
 
 describe("/engagements", () => {
-  it("exports metadata title 'Nos engagements'", async () => {
-    expect(titleOf((await load()).metadata)).toBe("Nos engagements");
+  it("exports metadata title 'Our commitments'", async () => {
+    expect(titleOf((await load()).metadata)).toBe("Our commitments");
   });
-  it("has h1 'Nos engagements'", async () => {
+  it("has h1 'Our commitments'", async () => {
     await renderPage(await load());
-    expect(headings("h1")).toEqual(["Nos engagements"]);
+    expect(headings("h1")).toEqual(["Our commitments"]);
   });
-  it("cites 700 000 tonnes", async () => {
-    expect(await renderPage(await load())).toMatch(/700 000 tonnes/);
+  it("cites 700,000 tonnes", async () => {
+    expect(await renderPage(await load())).toMatch(/700,000 tonnes/);
   });
   it("states Made in France", async () => {
-    expect(await renderPage(await load())).toMatch(/made in france|fabriqué(e|s)* en france/i);
+    expect(await renderPage(await load())).toMatch(/made in france/i);
   });
   it("names partners Croix-Rouge and Emmaüs", async () => {
     const text = await renderPage(await load());

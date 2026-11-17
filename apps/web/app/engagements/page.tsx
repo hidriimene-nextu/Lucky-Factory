@@ -4,53 +4,53 @@ import { Reveal } from "@lf/ui/motion/Reveal";
 import { getImage } from "../../lib/images";
 
 export const metadata: Metadata = {
-  title: "Nos engagements",
+  title: "Our commitments",
   description:
-    "Upcycling, fabrication à Bordeaux, partenariats avec la Croix-Rouge et Emmaüs : les engagements concrets de Lucky Factory face aux 700 000 tonnes de textiles jetées chaque année en France.",
+    "Upcycling, manufacturing in Bordeaux, partnerships with Croix-Rouge and Emmaüs: Lucky Factory's concrete commitments in the face of the 700,000 tonnes of textiles thrown away every year in France.",
 };
 
 const PILLARS = [
   {
     index: "01",
-    title: "Upcycler plutôt que produire",
-    text: "Nous ne tissons aucun mètre de tissu neuf pour nos sacs. Chaque pièce naît d'un vêtement existant — le vôtre, ou un textile de seconde main sélectionné par notre atelier. Les chutes sont réutilisées en doublures, pattes et petits accessoires.",
+    title: "Upcycle rather than produce",
+    text: "We don't weave a single metre of new fabric for our bags. Every piece is born from an existing garment — yours, or a second-hand textile selected by our workshop. Offcuts are reused as linings, tabs and small accessories.",
   },
   {
     index: "02",
-    title: "Fabriqué en France, à Bordeaux",
-    text: "Découpe, assemblage, finitions : tout est réalisé à la main dans notre atelier bordelais. Des circuits courts, des fournisseurs de fournitures choisis en France et en Europe, et un savoir-faire que nous voulons faire grandir localement.",
+    title: "Made in France, in Bordeaux",
+    text: "Cutting, assembly, finishing: everything is done by hand in our Bordeaux workshop. Short supply chains, suppliers chosen in France and Europe, and a craft we want to help grow locally.",
   },
   {
     index: "03",
-    title: "Des partenaires solidaires",
-    text: "Une partie de nos textiles provient de structures de l'économie sociale et solidaire, dont la Croix-Rouge française et Emmaüs. Nous récupérons les pièces qui ne trouvent pas preneur en boutique solidaire, et contribuons ainsi au financement de leurs actions.",
+    title: "Solidarity partners",
+    text: "Some of our textiles come from social and solidarity-economy organisations, including the French Croix-Rouge and Emmaüs. We take in pieces that don't find a buyer in their charity shops, helping fund their work.",
   },
   {
     index: "04",
-    title: "Durabilité avant tout",
-    text: "Coutures renforcées, fournitures métalliques, doublures résistantes : nos sacs sont pensés pour durer des années. Et si l'un d'eux s'abîme, notre atelier propose un service de réparation.",
+    title: "Durability above all",
+    text: "Reinforced seams, metal hardware, sturdy linings: our bags are designed to last for years. And if one gets damaged, our workshop offers a repair service.",
   },
 ] as const;
 
 const TRANSPARENCY = [
-  { label: "Origine du tissu", value: "Indiquée sur chaque fiche produit : vêtement client, Croix-Rouge, Emmaüs ou friperie partenaire." },
-  { label: "Lieu de fabrication", value: "Atelier Lucky Factory, Bordeaux (Gironde)." },
-  { label: "Aperçu IA", value: "Toujours indicatif : un artisan valide chaque projet avant toute découpe." },
-  { label: "Prix", value: "Matière, temps de main-d'œuvre et finitions détaillés sur demande." },
+  { label: "Fabric origin", value: "Shown on every product page: a customer's garment, Croix-Rouge, Emmaüs or a partner thrift shop." },
+  { label: "Place of manufacture", value: "Lucky Factory workshop, Bordeaux (Gironde)." },
+  { label: "AI preview", value: "Always indicative: a craftsperson approves every project before any cutting." },
+  { label: "Price", value: "Material, labour time and finishes detailed on request." },
 ] as const;
 
-/** Page « Nos engagements » : impact textile, fabrication française, partenaires, transparence. */
+/** "Our commitments" page: textile impact, French manufacturing, partners, transparency. */
 export default function EngagementsPage() {
   const visual = getImage("lifestyle-3");
 
   return (
     <article className="text-denim">
       <header className="mx-auto max-w-7xl px-5 pb-12 pt-16 md:pt-24">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-denim/60">Mode circulaire</p>
-        <h1 className="mt-4 font-display text-5xl leading-[1.02] tracking-tight md:text-7xl">Nos engagements</h1>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-denim/60">Circular fashion</p>
+        <h1 className="mt-4 font-display text-5xl leading-[1.02] tracking-tight md:text-7xl">Our commitments</h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-denim/80">
-          La mode a déjà assez produit. Chez Lucky Factory, nous partons de ce qui existe pour créer des sacs
-          premium, et nous rendons compte de chacun de nos choix.
+          Fashion has already produced enough. At Lucky Factory, we start from what already exists to create
+          premium bags, and we're accountable for every choice we make.
         </p>
       </header>
 
@@ -59,13 +59,13 @@ export default function EngagementsPage() {
         <div className="grid items-center gap-10 overflow-hidden rounded-[2.5rem] bg-denim px-6 py-14 text-ivoire md:grid-cols-2 md:px-14 md:py-20">
           <div className="flex flex-col gap-4">
             <h2 id="impact-title" className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas">
-              Le constat
+              The facts
             </h2>
-            <p className="bg-holo bg-clip-text font-display text-6xl text-transparent md:text-7xl">700 000 tonnes</p>
-            <p className="text-lg">de textiles sont jetées chaque année en France.</p>
+            <p className="bg-holo bg-clip-text font-display text-6xl text-transparent md:text-7xl">700,000 tonnes</p>
+            <p className="text-lg">of textiles are thrown away every year in France.</p>
             <p className="text-sm leading-relaxed text-ivoire/70">
-              Une grande partie de ces vêtements est encore en bon état. Nous voulons prouver qu&apos;ils peuvent
-              devenir des objets désirables, plutôt que finir enfouis ou incinérés.
+              A large share of these clothes are still in good condition. We want to prove they can become
+              desirable objects, rather than ending up buried or incinerated.
             </p>
           </div>
           <img src={visual.src} alt={visual.alt} loading="lazy" className="aspect-[4/3] w-full rounded-[2rem] object-cover" />
@@ -75,7 +75,7 @@ export default function EngagementsPage() {
       {/* Piliers */}
       <section aria-labelledby="piliers-title" className="mx-auto max-w-7xl px-5 py-20 md:py-28">
         <h2 id="piliers-title" className="mb-12 max-w-2xl font-display text-3xl tracking-tight md:text-4xl">
-          Quatre engagements, tenus au quotidien
+          Four commitments, kept every day
         </h2>
         <ul className="grid gap-x-12 gap-y-14 md:grid-cols-2">
           {PILLARS.map((p, i) => (
@@ -91,9 +91,9 @@ export default function EngagementsPage() {
       {/* Transparence */}
       <section aria-labelledby="transparence-title" className="mx-auto max-w-5xl px-5 pb-20">
         <div className="rounded-[2rem] bg-poudre/40 px-6 py-12 md:px-12">
-          <h2 id="transparence-title" className="font-display text-3xl tracking-tight">Transparence</h2>
+          <h2 id="transparence-title" className="font-display text-3xl tracking-tight">Transparency</h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-denim/80">
-            Ce que nous affichons, nous pouvons le prouver. Voici ce que vous trouverez pour chaque sac.
+            What we claim, we can prove. Here&apos;s what you&apos;ll find for every bag.
           </p>
           <dl className="mt-8 divide-y divide-denim/10">
             {TRANSPARENCY.map((t) => (
@@ -107,13 +107,13 @@ export default function EngagementsPage() {
       </section>
 
       <section className="mx-auto max-w-3xl px-5 pb-24 text-center">
-        <h2 className="font-display text-3xl tracking-tight md:text-4xl">Des sacs qui ont déjà une histoire</h2>
+        <h2 className="font-display text-3xl tracking-tight md:text-4xl">Bags that already have a story</h2>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-denim/80">
-          Découvrez la collection : chaque modèle est une pièce unique, née d&apos;un vêtement auquel nous avons
-          offert une seconde vie.
+          Discover the collection: every piece is one of a kind, born from a garment we&apos;ve given a
+          second life.
         </p>
         <Button href="/boutique" size="lg" className="mt-8">
-          Découvrir la boutique
+          Discover the shop
         </Button>
       </section>
     </article>

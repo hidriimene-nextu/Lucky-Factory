@@ -24,9 +24,9 @@ describe("admin dashboard", () => {
   it("shows order count and pending customization count with links", async () => {
     const { default: AdminPage } = await import("../../app/admin/page");
     render(await AdminPage());
-    const orders = screen.getAllByText(/^\s*Commandes\s*$/);
+    const orders = screen.getAllByText(/^\s*Orders\s*$/);
     expect(orders.some((el) => closestText(el, /\b3\b/))).toBe(true);
-    const pending = screen.getAllByText(/Personnalisations à valider/);
+    const pending = screen.getAllByText(/Customizations to review/);
     expect(pending.some((el) => closestText(el, /\b2\b/))).toBe(true);
     const hrefs = Array.from(document.querySelectorAll("a")).map((a) => a.getAttribute("href"));
     expect(hrefs).toContain("/admin/commandes");
@@ -35,11 +35,11 @@ describe("admin dashboard", () => {
 });
 
 describe("admin login page", () => {
-  it("has a password field labelled Mot de passe and a submit button", async () => {
+  it("has a password field labelled Password and a submit button", async () => {
     const { default: LoginPage } = await import("../../app/admin/login/page");
     render(<LoginPage />);
-    const input = screen.getByLabelText(/Mot de passe/) as HTMLInputElement;
+    const input = screen.getByLabelText(/Password/) as HTMLInputElement;
     expect(input.type).toBe("password");
-    expect(screen.getByRole("button", { name: /Se connecter/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Log in/ })).toBeTruthy();
   });
 });

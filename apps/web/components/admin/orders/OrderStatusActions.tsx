@@ -35,19 +35,19 @@ export function OrderStatusActions({ orderId, status, custom }: OrderStatusActio
         body: JSON.stringify({ status: to }),
       });
       if (!res.ok) {
-        let message = "Le changement de statut a échoué.";
+        let message = "Status change failed.";
         try {
           const json = (await res.json()) as { error?: unknown };
           if (typeof json?.error === "string") message = json.error;
         } catch {
-          // Corps non JSON : message par défaut.
+          // Non-JSON body: use the default message.
         }
         setError(message);
         return;
       }
       router.refresh();
     } catch {
-      setError("Erreur réseau : réessayez.");
+      setError("Network error: please try again.");
     } finally {
       setPending(null);
     }
@@ -67,7 +67,7 @@ export function OrderStatusActions({ orderId, status, custom }: OrderStatusActio
             aria-busy={pending === to || undefined}
             onClick={() => change(to)}
           >
-            {`Passer à « ${ORDER_STATUS_LABELS[to]} »`}
+            {`Move to “${ORDER_STATUS_LABELS[to]}”`}
           </Button>
         ))}
       </div>

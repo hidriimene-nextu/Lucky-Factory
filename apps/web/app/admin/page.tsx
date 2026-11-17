@@ -15,8 +15,8 @@ export default async function AdminPage() {
   ]);
 
   const tiles = [
-    { label: "Commandes", count: orders.length, href: "/admin/commandes" },
-    { label: "Personnalisations à valider", count: pending.length, href: "/admin/personnalisations" },
+    { label: "Orders", count: orders.length, href: "/admin/commandes" },
+    { label: "Customizations to review", count: pending.length, href: "/admin/personnalisations" },
   ];
 
   return (
@@ -24,7 +24,7 @@ export default async function AdminPage() {
       <header className="mb-8 flex items-center justify-between">
         <div>
           <p className="font-body text-xs uppercase tracking-[0.2em] text-denim/60">Lucky Factory</p>
-          <h1 className="font-display text-3xl text-denim">Administration</h1>
+          <h1 className="font-display text-3xl text-denim">Admin</h1>
         </div>
         <LogoutButton />
       </header>

@@ -62,7 +62,7 @@ describe("admin orders page", () => {
   it("is force-dynamic and renders the heading", async () => {
     const mod = await renderPage();
     expect((mod as { dynamic?: string }).dynamic).toBe("force-dynamic");
-    expect(screen.getByRole("heading", { level: 1, name: /Commandes/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: /Orders/ })).toBeTruthy();
   }, 30000);
 
   it("renders one row per order with reference, customer, email and status label", async () => {
@@ -73,36 +73,36 @@ describe("admin orders page", () => {
     expect(delivered.textContent).toContain("F0000000");
     expect(delivered.textContent).toContain("Camille Dubois");
     expect(delivered.textContent).toContain("camille.dubois@example.fr");
-    expect(delivered.textContent).toContain("Livrée");
+    expect(delivered.textContent).toContain("Delivered");
     expect(delivered.textContent).toMatch(/348/);
 
     const paid = rowFor(PAID);
     expect(paid.textContent).toContain("Jules Moreau");
     expect(paid.textContent).toContain("jules.moreau@example.fr");
-    expect(paid.textContent).toContain("Payée");
+    expect(paid.textContent).toContain("Paid");
     expect(paid.textContent).toMatch(/129/);
 
     const custom = rowFor(CUSTOM);
-    expect(custom.textContent).toContain("Vêtement attendu");
+    expect(custom.textContent).toContain("Garment awaited");
     expect(custom.textContent).toMatch(/210/);
   });
 
-  it("paid standard row offers En confection and Annulée, not Vêtement attendu", async () => {
+  it("paid standard row offers In production and Cancelled, not Garment awaited", async () => {
     await renderPage();
     const row = within(rowFor(PAID));
     const buttons = row.getAllByRole("button");
     const names = buttons.map((b) => b.textContent?.trim());
     expect(names).toEqual(
-      expect.arrayContaining(["Passer à « En confection »", "Passer à « Annulée »"]),
+      expect.arrayContaining(["Move to “In production”", "Move to “Cancelled”"]),
     );
     expect(buttons).toHaveLength(2);
   });
 
-  it("custom awaiting_garment row offers Vêtement reçu and Annulée", async () => {
+  it("custom awaiting_garment row offers Garment received and Cancelled", async () => {
     await renderPage();
     const row = within(rowFor(CUSTOM));
-    expect(row.getByRole("button", { name: "Passer à « Vêtement reçu »" })).toBeTruthy();
-    expect(row.getByRole("button", { name: "Passer à « Annulée »" })).toBeTruthy();
+    expect(row.getByRole("button", { name: "Move to “Garment received”" })).toBeTruthy();
+    expect(row.getByRole("button", { name: "Move to “Cancelled”" })).toBeTruthy();
     expect(row.getAllByRole("button")).toHaveLength(2);
   });
 
@@ -120,7 +120,7 @@ describe("admin orders page", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
     await renderPage();
-    fireEvent.click(within(rowFor(PAID)).getByRole("button", { name: "Passer à « En confection »" }));
+    fireEvent.click(within(rowFor(PAID)).getByRole("button", { name: "Move to “In production”" }));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];

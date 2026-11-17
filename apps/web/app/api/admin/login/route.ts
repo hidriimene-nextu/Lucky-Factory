@@ -13,17 +13,17 @@ const cookieOptions = () => ({
 export async function POST(req: Request) {
   const secret = process.env.ADMIN_PASSWORD;
   if (!secret) {
-    return NextResponse.json({ error: "Espace administrateur non configuré." }, { status: 503 });
+    return NextResponse.json({ error: "Admin area not configured." }, { status: 503 });
   }
   let password = "";
   try {
     const body = (await req.json()) as { password?: unknown };
     if (typeof body?.password === "string") password = body.password;
   } catch {
-    // Corps invalide : traité comme un mot de passe vide.
+    // Invalid body: treated as an empty password.
   }
   if (!checkPassword(password)) {
-    return NextResponse.json({ error: "Mot de passe incorrect." }, { status: 401 });
+    return NextResponse.json({ error: "Incorrect password." }, { status: 401 });
   }
   const res = NextResponse.json({ ok: true });
   res.cookies.set(ADMIN_COOKIE, await createSessionToken(secret, ADMIN_SESSION_TTL), {

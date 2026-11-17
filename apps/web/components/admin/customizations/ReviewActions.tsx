@@ -24,19 +24,19 @@ export function ReviewActions({ id }: { id: string }) {
         body: JSON.stringify({ decision, note: note.trim() ? note.trim() : undefined }),
       });
       if (!res.ok) {
-        let message = "Une erreur est survenue. Veuillez réessayer.";
+        let message = "Something went wrong. Please try again.";
         try {
           const data = (await res.json()) as { error?: string };
           if (data.error) message = data.error;
         } catch {
-          /* corps non JSON */
+          /* non-JSON body */
         }
         setError(message);
         return;
       }
       router.refresh();
     } catch {
-      setError("Impossible de joindre le serveur. Veuillez réessayer.");
+      setError("Could not reach the server. Please try again.");
     } finally {
       setPending(null);
     }
@@ -71,7 +71,7 @@ export function ReviewActions({ id }: { id: string }) {
           aria-busy={pending === "approve" || undefined}
           onClick={() => submit("approve")}
         >
-          Valider
+          Approve
         </Button>
         <Button
           size="sm"
@@ -81,7 +81,7 @@ export function ReviewActions({ id }: { id: string }) {
           aria-busy={pending === "reject" || undefined}
           onClick={() => submit("reject")}
         >
-          Refuser
+          Reject
         </Button>
       </div>
     </div>

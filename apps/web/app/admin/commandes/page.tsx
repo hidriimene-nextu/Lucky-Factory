@@ -18,23 +18,23 @@ export default async function AdminOrdersPage() {
     <main className="mx-auto min-h-screen max-w-6xl bg-ivoire p-6 sm:p-10">
       <header className="mb-8">
         <Link href="/admin" className="font-body text-xs uppercase tracking-[0.2em] text-denim/60 hover:text-denim">
-          ← Administration
+          ← Admin
         </Link>
-        <h1 className="mt-1 font-display text-3xl text-denim">Commandes</h1>
+        <h1 className="mt-1 font-display text-3xl text-denim">Orders</h1>
       </header>
 
       {orders.length === 0 ? (
-        <p className="font-body text-sm text-denim/70">Aucune commande pour le moment.</p>
+        <p className="font-body text-sm text-denim/70">No orders yet.</p>
       ) : (
         <div className="overflow-x-auto rounded-3xl border border-denim/15 bg-white/60 shadow-soft">
           <table className="w-full border-collapse text-left font-body text-sm text-denim">
             <thead className="bg-denim text-ivoire">
               <tr>
-                <th scope="col" className="px-4 py-3 text-xs uppercase tracking-[0.14em]">Référence</th>
-                <th scope="col" className="px-4 py-3 text-xs uppercase tracking-[0.14em]">Client</th>
+                <th scope="col" className="px-4 py-3 text-xs uppercase tracking-[0.14em]">Reference</th>
+                <th scope="col" className="px-4 py-3 text-xs uppercase tracking-[0.14em]">Customer</th>
                 <th scope="col" className="px-4 py-3 text-xs uppercase tracking-[0.14em]">Date</th>
                 <th scope="col" className="px-4 py-3 text-xs uppercase tracking-[0.14em]">Total</th>
-                <th scope="col" className="px-4 py-3 text-xs uppercase tracking-[0.14em]">Statut</th>
+                <th scope="col" className="px-4 py-3 text-xs uppercase tracking-[0.14em]">Status</th>
                 <th scope="col" className="px-4 py-3 text-xs uppercase tracking-[0.14em]">Actions</th>
               </tr>
             </thead>

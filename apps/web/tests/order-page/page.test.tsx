@@ -26,7 +26,7 @@ const UNKNOWN = "f0000000-0000-4000-8000-0000000000ff";
 const PAGE_PATH = "../../app/commande/[id]/page";
 
 const norm = (s: string | null | undefined): string =>
-  (s ?? "").replace(/[\s  ]+/g, " ").trim();
+  (s ?? "").replace(/[\s  ]+/g, " ").trim();
 const bodyText = () => norm(document.body.textContent);
 const ref = (id: string) => id.slice(0, 8).toUpperCase();
 
@@ -41,7 +41,7 @@ async function renderPage(id: string, search: { paiement?: string } = {}) {
 
 function timeline(): HTMLOListElement {
   const lists = Array.from(document.querySelectorAll("ol"));
-  const ol = lists.find((l) => /Payée/.test(l.textContent ?? "") && /Livrée/.test(l.textContent ?? ""));
+  const ol = lists.find((l) => /Paid/.test(l.textContent ?? "") && /Delivered/.test(l.textContent ?? ""));
   if (!ol) throw new Error("timeline <ol> not found");
   return ol as HTMLOListElement;
 }
@@ -84,10 +84,10 @@ describe("order page /commande/[id]", () => {
     await expect(renderPage("not-a-uuid")).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
-  it("shows an h1 containing Merci for a paid order", async () => {
+  it("shows an h1 containing Thank you for a paid order", async () => {
     await renderPage(PAID);
     const h1 = screen.getByRole("heading", { level: 1 });
-    expect(norm(h1.textContent)).toContain("Merci");
+    expect(norm(h1.textContent)).toContain("Thank you");
   });
 
   it("shows the order reference (first 8 chars, uppercase)", async () => {
@@ -95,15 +95,15 @@ describe("order page /commande/[id]", () => {
     expect(bodyText()).toContain(ref(PAID));
   });
 
-  it("lists items with name × qty, line totals, and Sous-total / Livraison Offerte / Total", async () => {
+  it("lists items with name × qty, line totals, and Subtotal / Shipping Free / Total", async () => {
     await renderPage(DELIVERED);
     const text = bodyText();
     expect(text).toMatch(/Lucky Denim Indigo\s*×\s*1/);
     expect(text).toMatch(/Lucky Tote Denim\s*×\s*1/);
     expect(text).toContain(norm(formatPrice(14900)));
     expect(text).toContain(norm(formatPrice(19900)));
-    expect(text).toContain("Sous-total");
-    expect(text).toMatch(/Livraison\s*Offerte/);
+    expect(text).toContain("Subtotal");
+    expect(text).toMatch(/Shipping\s*Free/);
     expect(text).toContain("Total");
     expect(text).toContain(norm(formatPrice(34800)));
   });
@@ -111,38 +111,38 @@ describe("order page /commande/[id]", () => {
   it("marks every standard step done for a delivered order", async () => {
     await renderPage(DELIVERED);
     const ol = timeline();
-    for (const label of ["Payée", "En préparation", "Expédiée", "Livrée"]) {
+    for (const label of ["Paid", "In preparation", "Shipped", "Delivered"]) {
       expect(step(ol, label).getAttribute("data-state")).toBe("done");
     }
   });
 
-  it("custom awaiting_garment order: current step is Vêtement attendu and garment block shows address + reference", async () => {
+  it("custom awaiting_garment order: current step is Garment awaited and garment block shows address + reference", async () => {
     await renderPage(CUSTOM);
     const ol = timeline();
     const labels = Array.from(ol.querySelectorAll("li")).map((li) => norm(li.textContent));
-    for (const l of ["Payée", "Vêtement attendu", "Vêtement reçu", "En confection", "Expédiée", "Livrée"]) {
+    for (const l of ["Paid", "Garment awaited", "Garment received", "In production", "Shipped", "Delivered"]) {
       expect(labels.some((t) => t.includes(l))).toBe(true);
     }
     const current = ol.querySelector('[aria-current="step"]');
     expect(current).not.toBeNull();
-    expect(norm(current!.textContent)).toContain("Vêtement attendu");
-    expect(step(ol, "Payée").getAttribute("data-state")).toBe("done");
+    expect(norm(current!.textContent)).toContain("Garment awaited");
+    expect(step(ol, "Paid").getAttribute("data-state")).toBe("done");
 
-    const heading = screen.getByText(/Envoyez-nous votre vêtement/);
+    const heading = screen.getByText(/Send us your garment/);
     const block = (heading.closest("section, aside, div") ?? document.body) as HTMLElement;
     const blockText = norm(block.textContent);
-    expect(blockText).toContain("Lucky Factory – Atelier, Bordeaux");
+    expect(blockText).toContain("Lucky Factory – Workshop, Bordeaux");
     expect(blockText).toContain(ref(CUSTOM));
   });
 
   it("paid standard order has no garment block", async () => {
     await renderPage(PAID);
-    expect(bodyText()).not.toContain("Envoyez-nous votre vêtement");
+    expect(bodyText()).not.toContain("Send us your garment");
   });
 
-  it("shows a Paiement confirmé status banner when paiement=ok", async () => {
+  it("shows a Payment confirmed status banner when paiement=ok", async () => {
     await renderPage(PAID, { paiement: "ok" });
     const banners = screen.getAllByRole("status");
-    expect(banners.some((b) => norm(b.textContent).includes("Paiement confirmé"))).toBe(true);
+    expect(banners.some((b) => norm(b.textContent).includes("Payment confirmed"))).toBe(true);
   });
 });

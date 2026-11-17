@@ -5,22 +5,22 @@ interface Step {
   label: string;
 }
 
-/** Étapes du parcours standard. */
+/** Steps of the standard journey. */
 const STANDARD_STEPS: Step[] = [
-  { status: "paid", label: "Payée" },
-  { status: "in_production", label: "En préparation" },
-  { status: "shipped", label: "Expédiée" },
-  { status: "delivered", label: "Livrée" },
+  { status: "paid", label: "Paid" },
+  { status: "in_production", label: "In preparation" },
+  { status: "shipped", label: "Shipped" },
+  { status: "delivered", label: "Delivered" },
 ];
 
-/** Étapes du parcours de personnalisation (vêtement client). */
+/** Steps of the customization journey (customer's garment). */
 const CUSTOM_STEPS: Step[] = [
-  { status: "paid", label: "Payée" },
-  { status: "awaiting_garment", label: "Vêtement attendu" },
-  { status: "garment_received", label: "Vêtement reçu" },
-  { status: "in_production", label: "En confection" },
-  { status: "shipped", label: "Expédiée" },
-  { status: "delivered", label: "Livrée" },
+  { status: "paid", label: "Paid" },
+  { status: "awaiting_garment", label: "Garment awaited" },
+  { status: "garment_received", label: "Garment received" },
+  { status: "in_production", label: "In production" },
+  { status: "shipped", label: "Shipped" },
+  { status: "delivered", label: "Delivered" },
 ];
 
 interface OrderTimelineProps {
