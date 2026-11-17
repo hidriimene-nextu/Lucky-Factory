@@ -3,31 +3,31 @@ import { Reveal } from "@lf/ui/motion/Reveal";
 
 const ITEMS = [
   {
-    figure: "700 000 tonnes",
-    title: "de textiles jetés chaque année en France",
-    text: "Nous leur offrons une seconde vie plutôt qu'une décharge.",
+    figure: "700,000 tonnes",
+    title: "of textiles thrown away every year in France",
+    text: "We give them a second life instead of a landfill.",
   },
   {
     figure: "Made in France",
-    title: "Cousu à la main à Bordeaux",
-    text: "Un atelier local, des circuits courts et un savoir-faire artisanal.",
+    title: "Handcrafted in Bordeaux",
+    text: "A local workshop, short supply chains and genuine craftsmanship.",
   },
   {
-    figure: "100 % unique",
-    title: "Des pièces uniques",
-    text: "Chaque sac naît d'un vêtement différent : aucun n'a de jumeau.",
+    figure: "100% unique",
+    title: "One-of-a-kind pieces",
+    text: "Each bag is born from a different garment: no two are ever alike.",
   },
 ] as const;
 
-/** Bloc engagements : impact textile, fabrication française, pièces uniques. */
+/** Commitments block: textile impact, French craftsmanship, unique pieces. */
 export function Commitments() {
   return (
-    <section aria-labelledby="engagements-title" className="mx-auto max-w-7xl px-5 py-20 md:py-28">
+    <section aria-labelledby="commitments-title" className="mx-auto max-w-7xl px-5 py-20 md:py-28">
       <div className="overflow-hidden rounded-[2.5rem] bg-denim px-6 py-14 text-ivoire md:px-14 md:py-20">
         <div className="mb-12 flex flex-col gap-3 md:max-w-2xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas">Nos engagements</p>
-          <h2 id="engagements-title" className="font-display text-4xl tracking-tight md:text-5xl">
-            La mode a déjà assez produit.
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas">Our commitments</p>
+          <h2 id="commitments-title" className="font-display text-4xl font-bold italic tracking-tight md:text-5xl">
+            Sustainability is not an afterthought.
           </h2>
         </div>
         <ul className="grid gap-10 md:grid-cols-3">
@@ -40,7 +40,7 @@ export function Commitments() {
           ))}
         </ul>
         <Button href="/engagements" variant="outline" className="mt-12 border-ivoire text-ivoire hover:bg-ivoire/10">
-          Découvrir nos engagements
+          Discover our commitments
         </Button>
       </div>
     </section>

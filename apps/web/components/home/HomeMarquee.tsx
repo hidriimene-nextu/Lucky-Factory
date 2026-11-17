@@ -1,8 +1,8 @@
 import { Marquee } from "@lf/ui/motion/Marquee";
 
-const TEXT = "UPCYCLÉ EN FRANCE ✦ PIÈCE UNIQUE ✦ SECONDE VIE ✦ MADE IN BORDEAUX ✦";
+const TEXT = "UPCYCLED IN FRANCE ✦ ONE-OF-A-KIND ✦ SECOND LIFE ✦ MADE IN BORDEAUX ✦";
 
-/** Bandeau défilant de la marque. */
+/** Scrolling brand marquee banner. */
 export function HomeMarquee() {
   return (
     <div className="border-y border-denim/10 bg-denim py-4 text-ivoire">
