@@ -4,7 +4,7 @@ import { metadata } from "../../app/layout";
 describe("layout metadata", () => {
   it("has the default title", () => {
     const title = metadata.title as { default?: string };
-    expect(title.default).toBe("Lucky Factory — sacs upcyclés premium");
+    expect(title.default).toBe("Lucky Factory — premium upcycled bags");
   });
 
   it("has the title template", () => {

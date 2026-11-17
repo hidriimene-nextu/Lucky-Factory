@@ -8,16 +8,16 @@ import { SiteHeader } from "../components/layout/SiteHeader";
 
 export const metadata: Metadata = {
   title: {
-    default: "Lucky Factory — sacs upcyclés premium",
+    default: "Lucky Factory — premium upcycled bags",
     template: "%s · Lucky Factory",
   },
   description:
-    "Lucky Factory transforme vos vêtements oubliés en sacs premium et uniques, upcyclés à la main à Bordeaux. Personnalisez le vôtre.",
+    "Lucky Factory turns your forgotten clothes into unique, premium bags, hand-upcycled in Bordeaux. Personalize your own.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="en">
       <body className="min-h-screen bg-ivoire font-body text-denim antialiased">
         <SiteHeader />
         <main id="contenu">
