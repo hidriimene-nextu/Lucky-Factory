@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getBagModelById, getFabricById, getProductBySlug } from "@lf/db/catalog";
-import { Badge } from "@lf/ui/components/Badge";
-import { MATERIAL_LABELS } from "@lf/ui/product/format";
+import { getFabricById, getProductBySlug, listProducts } from "@lf/db/catalog";
 import { PriceTag } from "@lf/ui/product/PriceTag";
 import { Reveal } from "@lf/ui/motion/Reveal";
 import { getImage } from "../../../lib/images";
-import { AddToCartButton } from "../../../components/product/AddToCartButton";
+import { ProductActions } from "../../../components/product/ProductActions";
 import { ProductGallery } from "../../../components/product/ProductGallery";
-import { Reassurance } from "../../../components/product/Reassurance";
+import { TrustBadges } from "../../../components/product/TrustBadges";
+import { VariantPicker, type SiblingWithFabric } from "../../../components/product/VariantPicker";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +15,7 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-/** Première phrase d'un texte (jusqu'au premier . ! ? suivi d'un espace ou de la fin). */
+/** First sentence of a text (up to the first . ! ? followed by a space or the end). */
 function firstSentence(text: string): string {
   const trimmed = text.trim();
   const match = trimmed.match(/^.*?[.!?…](?=\s|$)/s);
@@ -26,7 +25,7 @@ function firstSentence(text: string): string {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Produit introuvable" };
+  if (!product) return { title: "Product not found" };
   return { title: product.name, description: firstSentence(product.description) };
 }
 
@@ -35,75 +34,48 @@ export default async function ProductPage({ params }: PageProps) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [fabric, model] = await Promise.all([
+  const [fabric, allProducts] = await Promise.all([
     getFabricById(product.fabricId),
-    getBagModelById(product.bagModelId),
+    listProducts(),
   ]);
 
-  const images = product.imageKeys.map((key, i) => ({
+  // Sibling products of the same bag model, used to build the Material and
+  // Color rows (mockup screen 03).
+  const siblingProducts = allProducts.filter((p) => p.bagModelId === product.bagModelId);
+  const siblingFabrics = await Promise.all(siblingProducts.map((p) => getFabricById(p.fabricId)));
+  const siblings: SiblingWithFabric[] = siblingProducts.map((p, i) => ({
+    product: p,
+    fabric: siblingFabrics[i] ?? null,
+  }));
+
+  const images = product.imageKeys.map((key) => ({
     src: getImage(key).src,
-    alt: `${product.name} — vue ${i + 1}`,
+    alt: product.name,
   }));
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-12 lg:py-20">
       <div className="grid gap-12 lg:grid-cols-2">
-        <ProductGallery images={images} />
+        <ProductGallery images={images} productName={product.name} />
 
         <Reveal className="flex flex-col gap-6">
-          {product.badges.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {product.badges.map((b) => (
-                <Badge key={b} kind={b} />
-              ))}
-            </div>
-          )}
-
-          <h1 className="font-display text-4xl leading-tight text-denim lg:text-5xl">
+          <h1 className="font-display text-4xl italic font-bold leading-tight text-denim lg:text-5xl">
             {product.name}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <PriceTag cents={product.price} className="text-2xl" />
-            <span className="font-body text-sm uppercase tracking-[0.18em] text-denim/70">
-              {MATERIAL_LABELS[product.material]}
-            </span>
-            {product.isUnique && (
-              <span className="rounded-full border border-denim px-3 py-1 font-body text-xs font-semibold text-denim">
-                Pièce unique
-              </span>
-            )}
-          </div>
+          <PriceTag cents={product.price} className="text-2xl" />
 
-          <p className="font-body text-base leading-relaxed text-denim/90">{product.story}</p>
+          <p className="font-body text-base leading-relaxed text-denim/90">{product.description}</p>
 
-          {fabric && (
-            <section className="rounded-2xl bg-lilas/20 p-5">
-              <h2 className="font-display text-xl text-denim">L&apos;histoire du tissu</h2>
-              <p className="mt-2 font-body text-sm leading-relaxed text-denim/90">{fabric.story}</p>
-              {fabric.origin && (
-                <p className="mt-2 font-body text-sm text-denim/70">
-                  Origine : <span>{fabric.origin}</span>
-                </p>
-              )}
-            </section>
-          )}
+          <VariantPicker current={product} currentFabric={fabric} siblings={siblings} />
 
-          {model && (
-            <section className="rounded-2xl bg-poudre/20 p-5">
-              <h2 className="font-display text-xl text-denim">Le modèle</h2>
-              <p className="mt-2 font-body text-sm text-denim/90">{model.name}</p>
-              <p className="mt-1 font-body text-sm tabular-nums text-denim/70">
-                {`${model.sizeCm.w} × ${model.sizeCm.h} × ${model.sizeCm.d} cm`} (L × H × P)
-              </p>
-            </section>
-          )}
-
-          <AddToCartButton product={product} />
+          <ProductActions product={product} />
         </Reveal>
       </div>
 
-      <Reassurance />
+      <div className="mt-16 border-t border-denim/15 pt-8">
+        <TrustBadges />
+      </div>
     </main>
   );
 }
