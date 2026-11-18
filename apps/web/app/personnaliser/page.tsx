@@ -6,9 +6,9 @@ import { CustomizeWizard } from "../../components/customize/CustomizeWizard";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Personnaliser mon sac",
+  title: "Customize my bag",
   description:
-    "Transformez un vêtement que vous aimez en sac unique : photo, analyse du tissu, choix du modèle et aperçu instantané.",
+    "Turn a garment you love into a one-of-a-kind bag: photo, fabric analysis, model choice and an instant preview.",
 };
 
 export default async function PersonnaliserPage() {
@@ -16,11 +16,11 @@ export default async function PersonnaliserPage() {
   return (
     <main className="min-h-screen px-4 py-12 sm:px-8 sm:py-20">
       <header className="mx-auto mb-12 max-w-3xl text-center">
-        <p className="text-xs uppercase tracking-[0.2em] text-lilas-deep">Sur mesure · Upcyclé</p>
-        <h1 className="mt-4 font-display text-4xl text-denim sm:text-5xl">Personnalisez votre sac</h1>
+        <p className="text-xs uppercase tracking-[0.2em] text-lilas-deep">Made to order · Upcycled</p>
+        <h1 className="mt-4 font-display text-4xl text-denim sm:text-5xl">Create your bag</h1>
         <p className="mt-4 text-base text-denim/70">
-          Offrez une seconde vie à un vêtement qui vous ressemble. Envoyez-nous une photo, notre IA analyse le
-          tissu, puis composez votre modèle et découvrez son aperçu avant de le commander.
+          Give a second life to a garment that feels like you. Send us a photo, our AI analyzes the fabric,
+          then build your model and see an instant preview before you order.
         </p>
       </header>
       <CustomizeWizard models={models} />

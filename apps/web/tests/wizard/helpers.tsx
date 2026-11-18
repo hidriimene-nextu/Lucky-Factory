@@ -44,7 +44,7 @@ export const IMAGE_URL = "data:image/webp;base64,AAAA";
 export const PREVIEW_URL = "https://cdn.test/preview-123.png";
 export const PREVIEW_PRICE = 19000;
 export const CUSTOM_ID = "c0000000-0000-4000-8000-000000000123";
-export const CUSTOM_NAME = "Sac personnalisé – Alpha Tote";
+export const CUSTOM_NAME = "Custom bag – Alpha Tote";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -107,7 +107,7 @@ export function callsTo(fn: ReturnType<typeof mockFetch>, part: string) {
 }
 
 export function photoInput(): HTMLInputElement {
-  return screen.getByLabelText(/Photo de votre vêtement/i) as HTMLInputElement;
+  return screen.getByLabelText(/Photo of your garment/i) as HTMLInputElement;
 }
 
 export const PHOTO = () => new File([new Uint8Array([1, 2, 3])], "jean.jpg", { type: "image/jpeg" });
@@ -125,30 +125,30 @@ export function bodyText(): string {
   return norm(document.body.textContent);
 }
 
-/** Étape 1 -> 2 : photo + analyse. */
+/** Step 1 -> 2: photo + analysis. */
 export async function goToAnalysis(): Promise<void> {
   choosePhoto();
-  fireEvent.click(screen.getByRole("button", { name: /Analyser mon vêtement/i }));
-  await screen.findByRole("button", { name: /Continuer/i });
+  fireEvent.click(screen.getByRole("button", { name: /Analyze my garment/i }));
+  await screen.findByRole("button", { name: /Continue/i });
 }
 
-/** Étape 1 -> 3. */
+/** Step 1 -> 3. */
 export async function goToModel(): Promise<void> {
   await goToAnalysis();
-  fireEvent.click(screen.getByRole("button", { name: /Continuer/i }));
-  await screen.findByRole("button", { name: /Voir l'aperçu/i });
+  fireEvent.click(screen.getByRole("button", { name: /Continue/i }));
+  await screen.findByRole("button", { name: /See preview/i });
 }
 
 function handleGroup(): HTMLElement {
   const g =
-    screen.queryByRole("radiogroup", { name: /Anses/i }) ?? screen.queryByRole("group", { name: /Anses/i });
-  if (!g) throw new Error("groupe « Anses » introuvable (select ou radios)");
+    screen.queryByRole("radiogroup", { name: /Handles/i }) ?? screen.queryByRole("group", { name: /Handles/i });
+  if (!g) throw new Error("'Handles' group not found (select or radios)");
   return g;
 }
 
-/** Valeurs d'anses proposées (select ou radios), sous le libellé « Anses ». */
+/** Handle values offered (select or radios), under the "Handles" label. */
 export function handleValues(): string[] {
-  const select = screen.queryByRole("combobox", { name: /Anses/i }) as HTMLSelectElement | null;
+  const select = screen.queryByRole("combobox", { name: /Handles/i }) as HTMLSelectElement | null;
   if (select) return Array.from(select.options).map((o) => o.value).filter(Boolean);
   const group = handleGroup();
   return within(group)
@@ -157,7 +157,7 @@ export function handleValues(): string[] {
 }
 
 export function chooseHandle(value: string): void {
-  const select = screen.queryByRole("combobox", { name: /Anses/i }) as HTMLSelectElement | null;
+  const select = screen.queryByRole("combobox", { name: /Handles/i }) as HTMLSelectElement | null;
   if (select) {
     fireEvent.change(select, { target: { value } });
     return;
@@ -166,32 +166,32 @@ export function chooseHandle(value: string): void {
   const radio = within(group)
     .getAllByRole("radio")
     .find((r) => (r as HTMLInputElement).value === value);
-  if (!radio) throw new Error(`anse ${value} introuvable`);
+  if (!radio) throw new Error(`handle ${value} not found`);
   fireEvent.click(radio);
 }
 
 export function detailCheckbox(key: string): HTMLInputElement {
   const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
   const box = boxes.find((b) => b.value === key) ?? boxes.find((b) => (b.name ?? "").includes(key));
-  if (!box) throw new Error(`détail ${key} introuvable`);
+  if (!box) throw new Error(`detail ${key} not found`);
   return box;
 }
 
-/** Étape 1 -> 4 avec Alpha Tote, anses « longue », détail « clous ». */
+/** Step 1 -> 4 with Alpha Tote, "longue" handles, "clous" detail. */
 export async function goToPreview(): Promise<void> {
   await goToModel();
   fireEvent.click(screen.getByRole("radio", { name: new RegExp(MODEL_A.name) }));
   chooseHandle("longue");
   fireEvent.click(detailCheckbox("clous"));
-  fireEvent.click(screen.getByRole("button", { name: /Voir l'aperçu/i }));
-  await screen.findByRole("button", { name: /Valider/i });
+  fireEvent.click(screen.getByRole("button", { name: /See preview/i }));
+  await screen.findByRole("button", { name: /Confirm/i });
 }
 
-/** Étape 1 -> 5. */
+/** Step 1 -> 5. */
 export async function goToSummary(): Promise<void> {
   await goToPreview();
-  fireEvent.click(screen.getByRole("button", { name: /Valider/i }));
-  await screen.findByRole("button", { name: /Ajouter au panier/i });
+  fireEvent.click(screen.getByRole("button", { name: /Confirm/i }));
+  await screen.findByRole("button", { name: /Add to cart/i });
 }
 
 export async function jsonBody(call: unknown[]): Promise<Record<string, unknown>> {

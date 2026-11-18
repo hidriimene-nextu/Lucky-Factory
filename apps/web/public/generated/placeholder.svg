@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" role="img" aria-label="Visuel Lucky Factory à venir">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" role="img" aria-label="Lucky Factory visual coming soon">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#F5F1EB"/>
@@ -17,6 +17,6 @@
   <path d="M500 240 Q535.2 364.8 660 400 Q535.2 435.2 500 560 Q464.8 435.2 340 400 Q464.8 364.8 500 240Z" fill="url(#chrome)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2"/>
   <path d="M740 211.2 Q749.856 246.144 784.8 256 Q749.856 265.856 740 300.8 Q730.144 265.856 695.2 256 Q730.144 246.144 740 211.2Z" fill="url(#chrome)" opacity="0.85"/>
   <path d="M276 467.2 Q282.336 489.664 304.8 496 Q282.336 502.336 276 524.8 Q269.664 502.336 247.2 496 Q269.664 489.664 276 467.2Z" fill="url(#chrome)" opacity="0.75"/>
-  <text x="500" y="659" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="45" fill="#122C40"><tspan x="500" dy="0">Visuel Lucky Factory à venir</tspan></text>
+  <text x="500" y="659" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="45" fill="#122C40"><tspan x="500" dy="0">Lucky Factory visual coming soon</tspan></text>
   <text x="500" y="955" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="25" letter-spacing="4" fill="#122C40" fill-opacity="0.7">LUCKY FACTORY</text>
 </svg>

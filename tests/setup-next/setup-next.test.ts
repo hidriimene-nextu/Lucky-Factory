@@ -91,8 +91,8 @@ describe("setup-next: tsconfig", () => {
 });
 
 describe("setup-next: layout.tsx", () => {
-  it('contains lang="fr"', () => {
-    expect(/lang\s*=\s*(?:"fr"|'fr'|\{\s*["']fr["']\s*\})/.test(readText("apps/web/app/layout.tsx"))).toBe(true);
+  it('contains lang="en"', () => {
+    expect(/lang\s*=\s*(?:"en"|'en'|\{\s*["']en["']\s*\})/.test(readText("apps/web/app/layout.tsx"))).toBe(true);
   });
 
   it("exports metadata", () => {

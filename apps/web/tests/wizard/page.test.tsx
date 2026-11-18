@@ -17,13 +17,13 @@ afterEach(async () => {
 });
 
 describe("page /personnaliser", () => {
-  it("est dynamique et rend un h1 « Personnalisez » avec les 4 modèles du catalogue", async () => {
+  it("is dynamic and renders a 'Create your bag' h1 with the 4 catalog models", async () => {
     const mod = await import("../../app/personnaliser/page");
     expect(mod.dynamic).toBe("force-dynamic");
     mockFetch();
     render(await mod.default());
     const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1.textContent ?? "").toMatch(/Personnalisez/);
+    expect(h1.textContent ?? "").toMatch(/Create your bag/i);
     await goToModel();
     const models = await listBagModels();
     expect(models.length).toBe(4);

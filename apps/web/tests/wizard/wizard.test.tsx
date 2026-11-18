@@ -55,10 +55,10 @@ function currentStep(): string {
   return norm(el?.textContent);
 }
 
-describe("CustomizeWizard — étape Photo", () => {
-  it("affiche les 5 étapes et marque « Photo » comme étape courante", () => {
+describe("CustomizeWizard — Photo step", () => {
+  it("shows the 5 steps and marks \"Photo\" as the current step", () => {
     setup();
-    for (const label of ["Photo", "Analyse", "Modèle", "Aperçu", "Récapitulatif"]) {
+    for (const label of ["Photo", "Analysis", "Model", "Preview", "Summary"]) {
       expect(bodyText()).toContain(label);
     }
     expect(document.querySelectorAll('[aria-current="step"]').length).toBe(1);
@@ -69,20 +69,20 @@ describe("CustomizeWizard — étape Photo", () => {
     for (const t of ["image/jpeg", "image/png", "image/webp"]) expect(accept).toContain(t);
   });
 
-  it("désactive « Analyser mon vêtement » tant qu'aucun fichier n'est choisi", () => {
+  it("disables \"Analyze my garment\" until a file is chosen", () => {
     setup();
-    const btn = screen.getByRole("button", { name: /Analyser mon vêtement/i }) as HTMLButtonElement;
+    const btn = screen.getByRole("button", { name: /Analyze my garment/i }) as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
     choosePhoto();
     expect(btn.disabled).toBe(false);
   });
 });
 
-describe("CustomizeWizard — étape Analyse", () => {
-  it("envoie la photo en FormData (champ « image ») à POST /api/analyze", async () => {
+describe("CustomizeWizard — Analysis step", () => {
+  it("sends the photo as FormData (\"image\" field) to POST /api/analyze", async () => {
     const fetchMock = setup();
     const file = choosePhoto();
-    fireEvent.click(screen.getByRole("button", { name: /Analyser mon vêtement/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Analyze my garment/i }));
     await waitFor(() => expect(callsTo(fetchMock, "/api/analyze").length).toBe(1));
     const [, init] = callsTo(fetchMock, "/api/analyze")[0]!;
     expect((init as RequestInit).method?.toUpperCase()).toBe("POST");
@@ -93,25 +93,25 @@ describe("CustomizeWizard — étape Analyse", () => {
     expect(sent.name).toBe(file.name);
   });
 
-  it("affiche un statut « Analyse… » pendant la requête", async () => {
+  it("shows an \"Analyzing…\" status while the request is in flight", async () => {
     setup({ analyze: () => new Promise<Response>(() => {}) });
     choosePhoto();
-    fireEvent.click(screen.getByRole("button", { name: /Analyser mon vêtement/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Analyze my garment/i }));
     const status = await screen.findByRole("status");
-    expect(norm(status.textContent)).toMatch(/Analyse/i);
+    expect(norm(status.textContent)).toMatch(/Analyz/i);
   });
 
-  it("affiche matière, état et raison puis propose « Continuer »", async () => {
+  it("shows material, condition and reason then offers \"Continue\"", async () => {
     setup();
     await goToAnalysis();
     const text = bodyText();
     expect(text).toMatch(/jean/i);
     expect(text).toMatch(/bon/i);
     expect(text).toContain(ANALYSIS.raison);
-    expect(currentStep()).toContain("Analyse");
+    expect(currentStep()).toContain("Analysis");
   });
 
-  it("tissu inadapté : alerte et pas de bouton « Continuer »", async () => {
+  it("unsuitable fabric: shows an alert and no \"Continue\" button", async () => {
     const raison = "Tissu trop fin et abîmé pour un sac.";
     setup({
       analyze: () =>
@@ -121,13 +121,13 @@ describe("CustomizeWizard — étape Analyse", () => {
         ),
     });
     choosePhoto();
-    fireEvent.click(screen.getByRole("button", { name: /Analyser mon vêtement/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Analyze my garment/i }));
     await screen.findByRole("alert");
     expect(bodyText()).toContain(raison);
-    expect(screen.queryByRole("button", { name: /Continuer/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Continue/i })).toBeNull();
   });
 
-  it("erreur 422 : affiche le message dans une alerte", async () => {
+  it("422 error: shows the message in an alert", async () => {
     const error = "L'analyse de l'image a échoué : réponse illisible";
     setup({
       analyze: () =>
@@ -137,18 +137,18 @@ describe("CustomizeWizard — étape Analyse", () => {
         }),
     });
     choosePhoto();
-    fireEvent.click(screen.getByRole("button", { name: /Analyser mon vêtement/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Analyze my garment/i }));
     const alert = await screen.findByRole("alert");
     expect(norm(alert.textContent)).toContain(error);
-    expect(screen.queryByRole("button", { name: /Continuer/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Continue/i })).toBeNull();
   });
 });
 
-describe("CustomizeWizard — étape Modèle", () => {
-  it("propose les modèles, les détails, et des anses qui suivent le modèle choisi", async () => {
+describe("CustomizeWizard — Model step", () => {
+  it("offers models, details, and handles that follow the chosen model", async () => {
     setup();
     await goToModel();
-    expect(currentStep()).toContain("Modèle");
+    expect(currentStep()).toContain("Model");
     const radioA = screen.getByRole("radio", { name: new RegExp(MODEL_A.name) });
     const radioB = screen.getByRole("radio", { name: new RegExp(MODEL_B.name) });
     expect(radioA).toBeTruthy();
@@ -165,15 +165,15 @@ describe("CustomizeWizard — étape Modèle", () => {
   });
 });
 
-describe("CustomizeWizard — étape Aperçu", () => {
-  it("envoie {imageUrl, bagModelId, options} à POST /api/preview", async () => {
+describe("CustomizeWizard — Preview step", () => {
+  it("sends {imageUrl, bagModelId, options} to POST /api/preview", async () => {
     const fetchMock = setup();
     await goToModel();
     fireEvent.click(screen.getByRole("radio", { name: new RegExp(MODEL_B.name) }));
     chooseHandle("chainette");
     fireEvent.click(detailCheckbox("doublure-satin"));
     fireEvent.click(detailCheckbox("clous"));
-    fireEvent.click(screen.getByRole("button", { name: /Voir l'aperçu/i }));
+    fireEvent.click(screen.getByRole("button", { name: /See preview/i }));
     await waitFor(() => expect(callsTo(fetchMock, "/api/preview").length).toBe(1));
     const call = callsTo(fetchMock, "/api/preview")[0]!;
     expect((call[1] as RequestInit).method?.toUpperCase()).toBe("POST");
@@ -185,32 +185,32 @@ describe("CustomizeWizard — étape Aperçu", () => {
     expect([...options.details].sort()).toEqual(["clous", "doublure-satin"]);
   });
 
-  it("affiche l'image d'aperçu et le prix formaté", async () => {
+  it("shows the preview image and the formatted price", async () => {
     setup();
     await goToPreview();
-    expect(currentStep()).toContain("Aperçu");
-    const img = screen.getByAltText(/Aperçu/i) as HTMLImageElement;
+    expect(currentStep()).toContain("Preview");
+    const img = screen.getByAltText(/Preview/i) as HTMLImageElement;
     expect(img.getAttribute("src")).toBe(PREVIEW_URL);
     expect(bodyText()).toContain("€190.00");
     expect(PREVIEW_PRICE).toBe(19000);
   });
 
-  it("« Modifier » ramène à l'étape Modèle", async () => {
+  it("\"Edit\" brings you back to the Model step", async () => {
     setup();
     await goToPreview();
-    fireEvent.click(screen.getByRole("button", { name: /Modifier/i }));
-    await screen.findByRole("button", { name: /Voir l'aperçu/i });
-    expect(currentStep()).toContain("Modèle");
+    fireEvent.click(screen.getByRole("button", { name: /Edit/i }));
+    await screen.findByRole("button", { name: /See preview/i });
+    expect(currentStep()).toContain("Model");
     expect(screen.getByRole("radio", { name: new RegExp(MODEL_A.name) })).toBeTruthy();
   });
 });
 
-describe("CustomizeWizard — étape Récapitulatif", () => {
-  it("envoie la demande complète à POST /api/customizations", async () => {
+describe("CustomizeWizard — Summary step", () => {
+  it("sends the complete request to POST /api/customizations", async () => {
     const fetchMock = setup();
     await goToSummary();
-    expect(currentStep()).toContain("Récapitulatif");
-    fireEvent.click(screen.getByRole("button", { name: /Ajouter au panier/i }));
+    expect(currentStep()).toContain("Summary");
+    fireEvent.click(screen.getByRole("button", { name: /Add to cart/i }));
     await waitFor(() => expect(callsTo(fetchMock, "/api/customizations").length).toBe(1));
     const call = callsTo(fetchMock, "/api/customizations")[0]!;
     expect((call[1] as RequestInit).method?.toUpperCase()).toBe("POST");
@@ -222,10 +222,10 @@ describe("CustomizeWizard — étape Récapitulatif", () => {
     expect(body.options).toEqual({ anses: "longue", details: ["clous"] });
   });
 
-  it("ajoute une ligne « customization » au panier localStorage", async () => {
+  it("adds a \"customization\" line to the localStorage cart", async () => {
     setup();
     await goToSummary();
-    fireEvent.click(screen.getByRole("button", { name: /Ajouter au panier/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Add to cart/i }));
     await waitFor(() => {
       const raw = localStorage.getItem(CART_STORAGE_KEY);
       expect(raw).toBeTruthy();
@@ -238,12 +238,12 @@ describe("CustomizeWizard — étape Récapitulatif", () => {
     });
   });
 
-  it("affiche un lien « Voir mon panier » vers /panier après l'ajout", async () => {
+  it("shows a \"View my cart\" link to /panier after adding", async () => {
     setup();
     await goToSummary();
-    expect(screen.queryByRole("link", { name: /Voir mon panier/i })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Ajouter au panier/i }));
-    const link = await screen.findByRole("link", { name: /Voir mon panier/i });
+    expect(screen.queryByRole("link", { name: /View my cart/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Add to cart/i }));
+    const link = await screen.findByRole("link", { name: /View my cart/i });
     expect(link.getAttribute("href")).toBe("/panier");
   });
 });

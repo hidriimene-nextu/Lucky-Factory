@@ -60,7 +60,7 @@ export function Hero() {
                 href="/boutique"
                 size="lg"
                 withIcon={false}
-                className="bg-ivoire text-denim hover:bg-white"
+                className="!bg-ivoire !text-denim hover:!bg-white"
               >
                 Shop the collection <span aria-hidden="true">→</span>
               </Button>
@@ -70,7 +70,7 @@ export function Hero() {
                 href="/personnaliser"
                 size="lg"
                 withIcon={false}
-                className="bg-lilas text-denim hover:bg-lilas-deep"
+                className="!bg-lilas !text-denim hover:!bg-lilas-deep"
               >
                 Create your bag <span aria-hidden="true">+</span>
               </Button>

@@ -25,42 +25,42 @@ import { PREVIEW_COLORS, type PreviewColor } from "@lf/ai/preview";
 import { getImage } from "../../lib/images";
 
 /* -------------------------------------------------------------------------- */
-/* Constantes et libellés                                                     */
+/* Constants and labels                                                       */
 /* -------------------------------------------------------------------------- */
 
-/** Libellés des étapes du parcours. */
-export const WIZARD_STEPS = ["Photo", "Analyse", "Modèle", "Aperçu", "Récapitulatif"] as const;
+/** Labels for the wizard's steps. */
+export const WIZARD_STEPS = ["Photo", "Analysis", "Model", "Preview", "Summary"] as const;
 
-/** Types de fichiers acceptés pour la photo. */
+/** Accepted file types for the photo. */
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
-/** Taille maximale de la photo (8 Mo, comme côté serveur). */
+/** Maximum photo size (8 MB, matching the server). */
 const MAX_BYTES = 8 * 1024 * 1024;
 
-/** Libellés français des détails de personnalisation. */
+/** Labels for the customization details/add-ons. */
 const DETAIL_LABELS: Record<string, string> = {
-  "doublure-satin": "Doublure en satin",
-  clous: "Clous décoratifs",
-  "broderie-initiales": "Broderie de vos initiales",
-  "chaine-argent": "Chaîne argentée",
-  "poche-interieure": "Poche intérieure",
+  "doublure-satin": "Satin lining",
+  clous: "Decorative studs",
+  "broderie-initiales": "Embroidered initials",
+  "chaine-argent": "Silver chain",
+  "poche-interieure": "Inner pocket",
 };
 
-/** Libellés français des types d'anses. */
+/** Labels for the handle types. */
 const HANDLE_LABELS: Record<string, string> = {
-  courte: "Anses courtes",
-  longue: "Anses longues",
-  bandouliere: "Bandoulière",
-  chaine: "Chaîne",
-  chainette: "Chaînette",
+  courte: "Short handles",
+  longue: "Long handles",
+  bandouliere: "Crossbody strap",
+  chaine: "Chain",
+  chainette: "Small chain",
 };
 
-/** Libellés français de l'état du tissu. */
+/** Labels for the fabric condition. */
 const ETAT_LABELS: Record<FabricAnalysis["etat"], string> = {
-  excellent: "Excellent état",
-  bon: "Bon état",
-  use: "Usé",
-  abime: "Abîmé",
+  excellent: "Excellent condition",
+  bon: "Good condition",
+  use: "Worn",
+  abime: "Damaged",
 };
 
 /** Brand-charter hex values for the AI Studio colour swatches. */
@@ -88,10 +88,10 @@ function detailLabel(key: string): string {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Utilitaires réseau                                                          */
+/* Network utilities                                                           */
 /* -------------------------------------------------------------------------- */
 
-/** Lit le corps JSON d'une réponse sans lever d'exception. */
+/** Reads a response's JSON body without throwing. */
 async function readJson(res: Response): Promise<Record<string, unknown> | null> {
   try {
     return (await res.json()) as Record<string, unknown>;
@@ -100,12 +100,12 @@ async function readJson(res: Response): Promise<Record<string, unknown> | null> 
   }
 }
 
-/** Message d'erreur lisible pour une réponse en échec. */
+/** Readable error message for a failed response. */
 function errorMessage(body: Record<string, unknown> | null, fallback: string): string {
   return body && typeof body.error === "string" && body.error.length > 0 ? body.error : fallback;
 }
 
-const NETWORK_ERROR = "Impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.";
+const NETWORK_ERROR = "Couldn't reach the server. Check your connection and try again.";
 
 /* -------------------------------------------------------------------------- */
 /* Petits composants                                                           */
@@ -141,7 +141,7 @@ function PendingStatus({ label, spin }: { label: string; spin: boolean }) {
 function StepIllustration({ step }: { step: number }) {
   const img = getImage(`step-${step + 1}`);
   return (
-    // Illustration décorative : texte alternatif vide.
+    // Decorative illustration: empty alt text.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={img.src}
@@ -247,7 +247,7 @@ function PreviewCarousel({
 /* -------------------------------------------------------------------------- */
 
 export interface CustomizeWizardProps {
-  /** Modèles de sacs disponibles. */
+  /** Available bag models. */
   models: BagModel[];
 }
 
@@ -269,42 +269,42 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
 
   const [step, setStep] = useState(0);
 
-  // Étape 1 : photo.
+  // Step 1: photo.
   const [file, setFile] = useState<File | null>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // Étape 2 : analyse.
+  // Step 2: analysis.
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<FabricAnalysis | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
-  // Étape 3 : modèle.
+  // Step 3: model.
   const [modelId, setModelId] = useState<string | null>(models[0]?.id ?? null);
   const [anses, setAnses] = useState<string>(models[0]?.handleOptions[0] ?? "");
   const [details, setDetails] = useState<string[]>([]);
 
-  // Étape 4 : aperçu.
+  // Step 4: preview.
   const [previewing, setPreviewing] = useState(false);
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
 
-  // AI Studio (screen 05) : couleur choisie, historique des aperçus générés.
+  // AI Studio (screen 05): chosen color, history of generated previews.
   const [selectedColor, setSelectedColor] = useState<PreviewColor>(PREVIEW_COLORS[0]);
   const [previewHistory, setPreviewHistory] = useState<PreviewResult[]>([]);
   const [carouselIndex, setCarouselIndex] = useState(0);
 
-  // Étape 5 : récapitulatif.
+  // Step 5: summary.
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<CreatedCustomization | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const model = models.find((m) => m.id === modelId) ?? null;
 
-  // Libère l'URL locale de prévisualisation.
+  // Releases the local preview URL.
   useEffect(() => {
     return () => {
       if (localPreview && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
@@ -313,7 +313,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     };
   }, [localPreview]);
 
-  /* ----------------------------- Étape 1 ---------------------------------- */
+  /* ----------------------------- Step 1 ------------------------------------ */
 
   const acceptFile = useCallback((f: File | null | undefined) => {
     setAnalysisError(null);
@@ -321,13 +321,13 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     if (!(ACCEPTED_TYPES as readonly string[]).includes(f.type)) {
       setFile(null);
       setLocalPreview(null);
-      setFileError("Format non pris en charge : choisissez une image JPEG, PNG ou WebP.");
+      setFileError("Unsupported format: choose a JPEG, PNG or WebP image.");
       return;
     }
     if (f.size > MAX_BYTES) {
       setFile(null);
       setLocalPreview(null);
-      setFileError("Image trop volumineuse : la taille maximale est de 8 Mo.");
+      setFileError("Image too large: the maximum size is 8 MB.");
       return;
     }
     setFileError(null);
@@ -362,7 +362,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     setStep(0);
   };
 
-  /* ----------------------------- Étape 2 ---------------------------------- */
+  /* ----------------------------- Step 2 ------------------------------------ */
 
   const analyze = async () => {
     if (!file) return;
@@ -377,13 +377,13 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
       const res = await fetch("/api/analyze", { method: "POST", body: form });
       const body = await readJson(res);
       if (!res.ok) {
-        setAnalysisError(errorMessage(body, "L'analyse de votre photo a échoué. Veuillez réessayer."));
+        setAnalysisError(errorMessage(body, "The analysis of your photo failed. Please try again."));
         return;
       }
       const result = body?.analysis as FabricAnalysis | undefined;
       const url = body?.imageUrl;
       if (!result || typeof url !== "string") {
-        setAnalysisError("Réponse inattendue du serveur. Veuillez réessayer.");
+        setAnalysisError("Unexpected response from the server. Please try again.");
         return;
       }
       setAnalysis(result);
@@ -395,7 +395,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     }
   };
 
-  /* ----------------------------- Étape 3 ---------------------------------- */
+  /* ----------------------------- Step 3 ------------------------------------ */
 
   const selectModel = (m: BagModel) => {
     setModelId(m.id);
@@ -410,13 +410,13 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     ? model.basePrice + details.reduce((sum, d) => sum + (DETAIL_PRICES[d] ?? 0), 0)
     : null;
 
-  /* ----------------------------- Étape 4 ---------------------------------- */
+  /* ----------------------------- Step 4 ------------------------------------ */
 
   /**
-   * Déclenche POST /api/preview. Utilisée à la fois par l'ancienne étape
-   * « Modèle → Aperçu » (avec `advance: true`) et par l'écran AI Studio
-   * (régénération manuelle ou automatique après analyse), qui accumule
-   * les versions générées dans `previewHistory` pour le carrousel.
+   * Triggers POST /api/preview. Used both by the original
+   * "Model → Preview" step (with `advance: true`) and by the AI Studio
+   * screen (manual or automatic regeneration after analysis), which
+   * accumulates generated versions in `previewHistory` for the carousel.
    */
   const runPreview = useCallback(
     async (opts: { color?: PreviewColor; advance?: boolean } = {}): Promise<PreviewResult | null> => {
@@ -438,11 +438,11 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
         });
         const body = await readJson(res);
         if (!res.ok) {
-          setPreviewError(errorMessage(body, "La génération de l'aperçu a échoué. Veuillez réessayer."));
+          setPreviewError(errorMessage(body, "Generating the preview failed. Please try again."));
           return null;
         }
         if (!body || typeof body.url !== "string" || typeof body.price !== "number") {
-          setPreviewError("Réponse inattendue du serveur. Veuillez réessayer.");
+          setPreviewError("Unexpected response from the server. Please try again.");
           return null;
         }
         const result: PreviewResult = { url: body.url, price: body.price };
@@ -463,7 +463,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     [model, imageUrl, anses, details, selectedColor],
   );
 
-  /* ----------------------------- Étape 5 ---------------------------------- */
+  /* ----------------------------- Step 5 ------------------------------------ */
 
   const addToCart = async (previewOverride?: PreviewResult) => {
     const current = previewOverride ?? preview;
@@ -484,14 +484,14 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
       });
       const body = await readJson(res);
       if (!res.ok) {
-        setSubmitError(errorMessage(body, "Votre demande n'a pas pu être enregistrée. Veuillez réessayer."));
+        setSubmitError(errorMessage(body, "Your request couldn't be saved. Please try again."));
         return;
       }
       if (!body || typeof body.id !== "string" || typeof body.price !== "number") {
-        setSubmitError("Réponse inattendue du serveur. Veuillez réessayer.");
+        setSubmitError("Unexpected response from the server. Please try again.");
         return;
       }
-      const name = typeof body.name === "string" ? body.name : `Sac personnalisé – ${model.name}`;
+      const name = typeof body.name === "string" ? body.name : `Custom bag – ${model.name}`;
       const item: CartItem = {
         key: `customization:${body.id}`,
         kind: "customization",
@@ -512,7 +512,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     }
   };
 
-  /** Génère un aperçu si besoin, puis l'ajoute au panier (bouton « Save design »). */
+  /** Generates a preview if needed, then adds it to the cart (the "Save design" button). */
   const saveDesign = async () => {
     const result = preview ?? (await runPreview());
     if (!result) return;
@@ -575,13 +575,13 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
               name="image"
               accept={ACCEPTED_TYPES.join(",")}
               onChange={onInputChange}
-              aria-label="Photo de votre vêtement"
+              aria-label="Photo of your garment"
               className="sr-only"
             />
           </div>
           {fileError && <ErrorAlert>{fileError}</ErrorAlert>}
           <div className="mt-8 flex justify-end">
-            <Button onClick={analyze} disabled={!file} aria-label="Analyser mon vêtement">
+            <Button onClick={analyze} disabled={!file} aria-label="Analyze my garment">
               Analyze my garment
             </Button>
           </div>
@@ -607,15 +607,15 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     content = (
       <div>
         <StepHeading
-          title="Analyse du tissu"
-          intro="Notre intelligence artificielle étudie la matière, l'état et les couleurs de votre vêtement."
+          title="Fabric analysis"
+          intro="Our AI studies the material, condition and colors of your garment."
         />
-        {analyzing && <PendingStatus label="Analyse de votre tissu…" spin={!reduced} />}
+        {analyzing && <PendingStatus label="Analyzing your fabric…" spin={!reduced} />}
         {analysisError && (
           <ErrorAlert
             action={
               <Button variant="outline" onClick={resetPhoto}>
-                Essayer une autre photo
+                Try another photo
               </Button>
             }
           >
@@ -626,20 +626,20 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
           <div className="grid gap-6 md:grid-cols-[12rem_1fr]">
             {localPreview && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={localPreview} alt="Votre vêtement" className="h-48 w-48 rounded-2xl object-cover shadow-card" />
+              <img src={localPreview} alt="Your garment" className="h-48 w-48 rounded-2xl object-cover shadow-card" />
             )}
             <Card>
               <dl className="grid gap-4 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Matière</dt>
+                  <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Fabric</dt>
                   <dd className="mt-1 font-display text-lg">{MATERIAL_LABELS[analysis.matiere] ?? analysis.matiere}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">État</dt>
+                  <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Condition</dt>
                   <dd className="mt-1 font-display text-lg">{ETAT_LABELS[analysis.etat] ?? analysis.etat}</dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Couleurs</dt>
+                  <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Colors</dt>
                   <dd className="mt-2 flex flex-wrap gap-2">
                     {analysis.couleurs.map((c) => (
                       <span key={c} className="rounded-full border border-argent bg-white px-3 py-1 text-xs">
@@ -650,7 +650,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
                 </div>
                 {analysis.adapte && (
                   <div className="sm:col-span-2">
-                    <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Notre avis</dt>
+                    <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Our take</dt>
                     <dd className="mt-1">{analysis.raison}</dd>
                   </div>
                 )}
@@ -764,21 +764,21 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
           <ErrorAlert
             action={
               <Button variant="outline" onClick={resetPhoto}>
-                Essayer une autre photo
+                Try another photo
               </Button>
             }
           >
-            Ce tissu ne convient malheureusement pas à la confection d&apos;un sac. {analysis.raison}
+            Unfortunately, this fabric isn&apos;t suitable for making a bag. {analysis.raison}
           </ErrorAlert>
         )}
         {!analyzing && (
           <div className="mt-8 flex flex-wrap justify-between gap-3">
             <Button variant="ghost" onClick={resetPhoto}>
-              Changer de photo
+              Change photo
             </Button>
             {analysis?.adapte && (
               <Button onClick={() => setStep(2)} disabled={!imageUrl}>
-                Continuer
+                Continue
               </Button>
             )}
           </div>
@@ -789,14 +789,14 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     content = (
       <div>
         <StepHeading
-          title="Choisissez votre modèle"
-          intro="Sélectionnez la forme de votre futur sac, ses anses et les finitions qui le rendront unique."
+          title="Choose your model"
+          intro="Select the shape of your future bag, its handles and the finishes that will make it unique."
         />
         {models.length === 0 ? (
-          <ErrorAlert>Aucun modèle n&apos;est disponible pour le moment. Revenez bientôt !</ErrorAlert>
+          <ErrorAlert>No models are available right now. Check back soon!</ErrorAlert>
         ) : (
           <fieldset>
-            <legend className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Modèle</legend>
+            <legend className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Model</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               {models.map((m) => {
                 const checked = m.id === modelId;
@@ -823,7 +823,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
                       <span className="text-xs text-denim/60">
                         {m.sizeCm.w} × {m.sizeCm.h} × {m.sizeCm.d} cm
                       </span>
-                      <span className="mt-auto text-sm font-medium">à partir de {formatPrice(m.basePrice)}</span>
+                      <span className="mt-auto text-sm font-medium">from {formatPrice(m.basePrice)}</span>
                     </span>
                   </label>
                 );
@@ -834,7 +834,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
 
         {model && (
           <fieldset className="mt-8">
-            <legend className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Anses</legend>
+            <legend className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Handles</legend>
             <div className="flex flex-wrap gap-3">
               {model.handleOptions.map((h) => (
                 <label
@@ -859,7 +859,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
         )}
 
         <fieldset className="mt-8">
-          <legend className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Détails</legend>
+          <legend className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Details</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {Object.entries(DETAIL_PRICES).map(([key, price]) => (
               <label
@@ -883,17 +883,17 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
 
         {estimate !== null && (
           <p className="mt-6 text-sm text-denim/70">
-            Estimation : <strong className="text-denim">{formatPrice(estimate)}</strong> (prix définitif calculé à
-            l&apos;aperçu)
+            Estimate: <strong className="text-denim">{formatPrice(estimate)}</strong> (final price calculated at
+            preview)
           </p>
         )}
 
         <div className="mt-8 flex flex-wrap justify-between gap-3">
           <Button variant="ghost" onClick={() => setStep(1)}>
-            Retour à l&apos;analyse
+            Back to analysis
           </Button>
           <Button onClick={() => runPreview({ advance: true })} disabled={!model || !anses || !imageUrl}>
-            Voir l&apos;aperçu
+            See preview
           </Button>
         </div>
       </div>
@@ -902,19 +902,19 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     content = (
       <div>
         <StepHeading
-          title="Votre aperçu"
-          intro="Voici à quoi pourrait ressembler votre sac. Ajustez vos choix ou validez pour continuer."
+          title="Your preview"
+          intro="Here's what your bag could look like. Adjust your choices or confirm to continue."
         />
-        {previewing && <PendingStatus label="Création de votre aperçu…" spin={!reduced} />}
+        {previewing && <PendingStatus label="Creating your preview…" spin={!reduced} />}
         {previewError && (
           <ErrorAlert
             action={
               <div className="flex flex-wrap gap-3">
                 <Button variant="outline" onClick={() => runPreview({ advance: true })}>
-                  Réessayer
+                  Try again
                 </Button>
                 <Button variant="ghost" onClick={() => setStep(2)}>
-                  Modifier
+                  Edit
                 </Button>
               </div>
             }
@@ -928,11 +928,11 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={preview.url}
-                alt={`Aperçu de votre sac ${model.name}`}
+                alt={`Preview of your ${model.name} bag`}
                 className="aspect-square w-full rounded-3xl object-cover shadow-card"
               />
               <div>
-                <Badge kind="upcycle">Pièce unique</Badge>
+                <Badge kind="upcycle">One of a kind</Badge>
                 <p className="mt-4 font-display text-2xl">{model.name}</p>
                 <p className="mt-1 text-sm text-denim/70">
                   {handleLabel(anses)}
@@ -943,9 +943,9 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
             </div>
             <div className="mt-8 flex flex-wrap justify-between gap-3">
               <Button variant="outline" onClick={() => setStep(2)}>
-                Modifier
+                Edit
               </Button>
-              <Button onClick={() => setStep(4)}>Valider</Button>
+              <Button onClick={() => setStep(4)}>Confirm</Button>
             </div>
           </>
         )}
@@ -955,8 +955,8 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     content = (
       <div>
         <StepHeading
-          title="Récapitulatif"
-          intro="Vérifiez votre création avant de l'ajouter au panier. Notre atelier la confectionnera à la main."
+          title="Summary"
+          intro="Check your creation before adding it to the cart. Our workshop will craft it by hand."
         />
         {model && preview && analysis ? (
           <Card className="grid gap-6 md:grid-cols-[10rem_1fr]">
@@ -964,51 +964,51 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
             <img src={preview.url} alt="" aria-hidden="true" className="h-40 w-40 rounded-2xl object-cover" />
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Modèle</dt>
+                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Model</dt>
                 <dd className="mt-1 font-display text-lg">{model.name}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Tissu</dt>
+                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Fabric</dt>
                 <dd className="mt-1">
                   {MATERIAL_LABELS[analysis.matiere] ?? analysis.matiere} · {ETAT_LABELS[analysis.etat]}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Anses</dt>
+                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Handles</dt>
                 <dd className="mt-1">{handleLabel(anses)}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Détails</dt>
-                <dd className="mt-1">{details.length > 0 ? details.map(detailLabel).join(", ") : "Aucun"}</dd>
+                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Details</dt>
+                <dd className="mt-1">{details.length > 0 ? details.map(detailLabel).join(", ") : "None"}</dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Prix</dt>
+                <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Price</dt>
                 <dd className="mt-1 font-display text-2xl">{formatPrice(created?.price ?? preview.price)}</dd>
               </div>
             </dl>
           </Card>
         ) : (
-          <ErrorAlert>Votre création est incomplète. Revenez à l&apos;étape précédente.</ErrorAlert>
+          <ErrorAlert>Your creation is incomplete. Go back to the previous step.</ErrorAlert>
         )}
         {submitting && (
           <p role="status" className="mt-4 text-sm text-denim/70">
-            Enregistrement de votre demande…
+            Saving your request…
           </p>
         )}
         {submitError && <ErrorAlert>{submitError}</ErrorAlert>}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
           {created ? (
             <>
-              <p className="text-sm text-denim">Votre sac a bien été ajouté au panier.</p>
-              <Button href="/panier">Voir mon panier</Button>
+              <p className="text-sm text-denim">Your bag has been added to the cart.</p>
+              <Button href="/panier">View my cart</Button>
             </>
           ) : (
             <>
               <Button variant="ghost" onClick={() => setStep(3)}>
-                Retour à l&apos;aperçu
+                Back to preview
               </Button>
               <Button onClick={() => addToCart()} disabled={submitting || !model || !preview || !analysis}>
-                Ajouter au panier
+                Add to cart
               </Button>
             </>
           )}
@@ -1018,7 +1018,7 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
   }
 
   return (
-    <section aria-label="Personnalisation de votre sac" className="mx-auto w-full max-w-4xl">
+    <section aria-label="Customize your bag" className="mx-auto w-full max-w-4xl">
       <style>{`
         @keyframes lf-wizard-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
         @keyframes lf-wizard-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

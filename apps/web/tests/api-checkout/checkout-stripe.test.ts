@@ -51,7 +51,7 @@ describe("POST /api/checkout (Stripe)", () => {
     expect(args.mode).toBe("payment");
     expect(args.line_items).toEqual([
       {
-        price_data: { currency: "eur", unit_amount: 18000, product_data: { name: "Lucky Tote Lin" } },
+        price_data: { currency: "eur", unit_amount: 18000, product_data: { name: "Lucky Tote Linen" } },
         quantity: 2,
       },
     ]);
