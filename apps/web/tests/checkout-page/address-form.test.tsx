@@ -2,12 +2,13 @@
  * Screen 06 ("Payment") of the UX mockup shows a shipping address form
  * (Full name, Address, City, Postal code, Country) plus a "Billing address
  * is the same as shipping" checkbox that reveals a second address form when
- * unchecked. These tests are RED until apps/web/components/cart/CartView is
- * redesigned accordingly.
+ * unchecked. Lives on the standalone /panier/commande checkout page since
+ * the cart/checkout split. RED until
+ * apps/web/components/cart/CheckoutView is implemented.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { CartView } from "../../components/cart/CartView";
+import { CheckoutView } from "../../components/cart/CheckoutView";
 import { installBrowserMocks, product, seed, teardownBrowserMocks, VALID_ADDRESS } from "./helpers";
 
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -22,7 +23,7 @@ afterEach(() => {
 });
 
 async function mount(): Promise<void> {
-  render(<CartView />);
+  render(<CheckoutView />);
   await waitFor(() => expect(screen.getByLabelText(/Full name/i)).toBeTruthy());
 }
 

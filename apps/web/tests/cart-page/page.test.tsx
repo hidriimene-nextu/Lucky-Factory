@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 describe("/panier page", () => {
-  it("renders the h1 'Cart' and the cart view", async () => {
+  it("renders the h1 'Cart' and the cart items list (empty state)", async () => {
     const Page = PageModule.default as unknown as () => ReactElement | Promise<ReactElement>;
     const out = Page();
     render(out instanceof Promise ? await out : out);

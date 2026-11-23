@@ -1,10 +1,15 @@
 "use client";
 
 /**
- * Cart / checkout view — screen 06 "Payment" of the UX mockup: a vertical
- * 3-step progress indicator, a shipping address form (with an optional
- * distinct billing address), a Standard/Express shipping method selector and
- * an order summary panel with the "Pay" button (POST /api/checkout).
+ * Checkout view — screen 06 "Payment" of the UX mockup: a vertical 2-step
+ * progress indicator, a shipping address form (with an optional distinct
+ * billing address), a Standard/Express shipping method selector and an
+ * order summary panel with the "Pay" button (POST /api/checkout).
+ *
+ * This is the former (pre-split) CartView, unchanged in logic: it used to
+ * also render the cart line list, which now lives on the standalone
+ * /panier page (see CartItemsList.tsx) and is reached from here via the
+ * Cart's read-only list in OrderSummary.
  */
 import { useMemo, useState, type FormEvent } from "react";
 import type { CartItem } from "@lf/core/cart";
@@ -33,7 +38,7 @@ function toCheckoutItem(item: CartItem): CheckoutItem {
   return out;
 }
 
-export function CartView() {
+export function CheckoutView() {
   const [email, setEmail] = useState("");
   const [shippingAddress, setShippingAddress] = useState<AddressValue>({ ...DEFAULT_ADDRESS });
   const [billingSame, setBillingSame] = useState(true);
@@ -73,7 +78,7 @@ export function CartView() {
         <p className="text-sm text-denim/70">
           Discover our upcycled pieces and made-to-order designs.
         </p>
-        <Button href="/boutique">Shop the collection</Button>
+        <Button href="/panier">Back to cart</Button>
       </Card>
     );
   }
@@ -191,4 +196,4 @@ export function CartView() {
   );
 }
 
-export default CartView;
+export default CheckoutView;
