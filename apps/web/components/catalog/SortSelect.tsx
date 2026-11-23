@@ -9,7 +9,7 @@ export interface SortSelectProps {
 /** "Sort by" control: Newest / Price: low to high / Price: high to low. */
 export function SortSelect({ sort, searchParams }: SortSelectProps) {
   return (
-    <div className="flex items-center gap-2 text-sm text-denim">
+    <div className="flex items-center gap-2 text-sm text-ivoire">
       <span className="font-medium">Sort by</span>
       <div className="flex flex-wrap gap-2">
         {SORTS.map((value) => (
@@ -18,7 +18,7 @@ export function SortSelect({ sort, searchParams }: SortSelectProps) {
             href={withParam(searchParams, "sort", value === "newest" ? undefined : value)}
             aria-current={sort === value ? "true" : undefined}
             className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs transition-colors ${
-              sort === value ? "border-denim bg-denim text-ivoire" : "border-argent/60 text-denim hover:border-denim"
+              sort === value ? "border-denim bg-denim text-ivoire" : "border-ivoire/25 text-ivoire/70 hover:border-ivoire"
             }`}
           >
             {SORT_LABELS[value]}{" "}

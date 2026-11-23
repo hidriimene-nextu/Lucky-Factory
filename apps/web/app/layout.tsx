@@ -18,7 +18,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-ivoire font-body text-denim antialiased">
+      <body className="min-h-screen bg-nuit font-body text-ivoire antialiased">
+        <div className="ambient-glow" aria-hidden="true">
+          <span />
+          <span />
+        </div>
         <SiteHeader />
         <main id="contenu">
           <PageTransition>{children}</PageTransition>
