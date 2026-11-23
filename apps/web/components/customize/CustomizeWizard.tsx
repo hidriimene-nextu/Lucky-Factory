@@ -63,13 +63,6 @@ const ETAT_LABELS: Record<FabricAnalysis["etat"], string> = {
   abime: "Damaged",
 };
 
-/** Labels for the "Create my bag" timeline (screen 04). */
-const TIMELINE_STEPS: Array<{ label: string }> = [
-  { label: "Drop your garment" },
-  { label: "Customize with AI" },
-  { label: "Receive your unique bag" },
-];
-
 function handleLabel(value: string): string {
   return HANDLE_LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1).replace(/-/g, " ");
 }
@@ -129,45 +122,12 @@ function PendingStatus({ label, spin }: { label: string; spin: boolean }) {
   );
 }
 
-function StepIllustration({ step }: { step: number }) {
-  const img = getImage(`step-${step + 1}`);
-  return (
-    // Decorative illustration: empty alt text.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={img.src}
-      alt=""
-      aria-hidden="true"
-      className="hidden h-40 w-full rounded-3xl object-cover shadow-soft md:block"
-    />
-  );
-}
-
 function StepHeading({ title, intro }: { title: string; intro: string }) {
   return (
     <header className="mb-6">
       <h2 className="font-display text-2xl text-denim sm:text-3xl">{title}</h2>
       <p className="mt-2 max-w-xl text-sm text-denim/70">{intro}</p>
     </header>
-  );
-}
-
-/** Screen 04 — 3-step "Drop / Customize with AI / Receive" timeline. */
-function WizardTimeline() {
-  return (
-    <ol
-      data-testid="wizard-timeline"
-      className="mt-10 grid grid-cols-3 gap-3 text-center font-body text-xs text-denim/80"
-    >
-      {TIMELINE_STEPS.map((s, i) => (
-        <li key={s.label} data-testid="timeline-step" className="flex flex-col items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-lilas-deep bg-lilas/40 font-display text-sm text-denim">
-            {i + 1}
-          </span>{" "}
-          <span className="leading-tight">{s.label}</span>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -447,69 +407,59 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
 
   if (step === 0) {
     content = (
-      <div className="grid gap-8 md:grid-cols-[1fr_16rem]">
-        <div>
-          <Badge kind="upcycle" className="mb-4">
-            CREATE MY BAG
-          </Badge>
-          <header className="mb-6">
-            <h2 className="font-display text-2xl text-denim sm:text-3xl">Drop your garment</h2>
-            <p className="mt-2 max-w-xl text-sm text-denim/70">
-              Give a second life to a piece of clothing you love and turn it into a unique bag. Accepted formats:
-              JPEG, PNG or WebP, 8 MB max.
-            </p>
-          </header>
-          <div
-            data-testid="drop-zone"
-            data-tone="lilac"
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={onDrop}
-            data-dragging={dragging ? "true" : undefined}
-            style={{ borderStyle: "dashed" }}
-            className={`relative flex flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed p-8 text-center transition-colors duration-300 ${
-              dragging ? "border-lilas-deep bg-lilas/30" : "border-lilas-deep/60 bg-white/60 hover:border-lilas"
-            }`}
-          >
-            {localPreview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={localPreview}
-                alt="Your garment"
-                className="h-48 w-48 rounded-2xl object-cover shadow-card"
-              />
-            ) : (
-              <span aria-hidden="true" className="text-4xl text-lilas-deep">
-                ✦
-              </span>
-            )}
-            <label htmlFor={inputId} className="cursor-pointer font-display text-lg text-denim underline-offset-4 hover:underline">
-              Drag &amp; drop your photo here or click to browse.
-            </label>
-            {file && <p className="text-xs text-denim/60">{file.name}</p>}
-            <input
-              ref={inputRef}
-              id={inputId}
-              type="file"
-              name="image"
-              accept={ACCEPTED_TYPES.join(",")}
-              onChange={onInputChange}
-              aria-label="Photo of your garment"
-              className="sr-only"
+      <div>
+        <StepHeading
+          title="Drop your garment"
+          intro="Give a second life to a piece of clothing you love and turn it into a unique bag. Accepted formats: JPEG, PNG or WebP, 8 MB max."
+        />
+        <div
+          data-testid="drop-zone"
+          data-tone="lilac"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+          data-dragging={dragging ? "true" : undefined}
+          style={{ borderStyle: "dashed" }}
+          className={`relative flex flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed p-10 text-center transition-colors duration-300 ${
+            dragging ? "border-lilas-deep bg-lilas/30" : "border-lilas-deep/60 bg-white/60 hover:border-lilas"
+          }`}
+        >
+          {localPreview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={localPreview}
+              alt="Your garment"
+              className="h-48 w-48 rounded-2xl object-cover shadow-card"
             />
-          </div>
-          {fileError && <ErrorAlert>{fileError}</ErrorAlert>}
-          <div className="mt-8 flex justify-end">
-            <Button onClick={analyze} disabled={!file} aria-label="Analyze my garment">
-              Analyze my garment
-            </Button>
-          </div>
-          <WizardTimeline />
+          ) : (
+            <span aria-hidden="true" className="text-4xl text-lilas-deep">
+              ✦
+            </span>
+          )}
+          <label htmlFor={inputId} className="cursor-pointer font-display text-lg text-denim underline-offset-4 hover:underline">
+            Drag &amp; drop your photo here or click to browse.
+          </label>
+          {file && <p className="text-xs text-denim/60">{file.name}</p>}
+          <input
+            ref={inputRef}
+            id={inputId}
+            type="file"
+            name="image"
+            accept={ACCEPTED_TYPES.join(",")}
+            onChange={onInputChange}
+            aria-label="Photo of your garment"
+            className="sr-only"
+          />
         </div>
-        <StepIllustration step={0} />
+        {fileError && <ErrorAlert>{fileError}</ErrorAlert>}
+        <div className="mt-8 flex justify-end">
+          <Button onClick={analyze} disabled={!file} aria-label="Analyze my garment">
+            Analyze my garment
+          </Button>
+        </div>
       </div>
     );
   } else if (step === 1) {
