@@ -71,6 +71,10 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ analysis, imageUrl }, { status: 200 });
   } catch (err) {
     if (err instanceof AnalysisError) {
+      // Journalisé même ici : le message et la cause ne contiennent jamais
+      // le jeton Replicate (ReplicateError l'assainit systématiquement), donc
+      // rien de sensible n'est exposé dans les logs serveur.
+      console.error("[api/analyze] échec de l'analyse", err.message, err.cause ?? "");
       return jsonError("Image analysis failed. Please try again with another photo.", 422);
     }
     // Erreur inattendue : on journalise côté serveur sans exposer de détails.
