@@ -3,14 +3,15 @@
  * with "Standard" and "Express" options, each displaying its price, which
  * must come from the shippingCost()/EXPRESS_RATES logic in
  * packages/core/src/pricing.ts. Selecting a method must update both the
- * displayed shipping line and the total. RED until
- * apps/web/components/cart/CartView implements this.
+ * displayed shipping line and the total. Lives on the standalone
+ * /panier/commande checkout page since the cart/checkout split. RED until
+ * apps/web/components/cart/CheckoutView implements this.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { shippingCost } from "@lf/core/pricing";
 import { formatPrice } from "@lf/ui/product/format";
-import { CartView } from "../../components/cart/CartView";
+import { CheckoutView } from "../../components/cart/CheckoutView";
 import { installBrowserMocks, product, seed, teardownBrowserMocks } from "./helpers";
 
 const norm = (s: string | null | undefined): string => (s ?? "").replace(/\s+/g, " ").trim();
@@ -25,7 +26,7 @@ afterEach(() => {
 });
 
 async function mount(): Promise<void> {
-  render(<CartView />);
+  render(<CheckoutView />);
   await waitFor(() => expect(screen.getByLabelText(/Full name/i)).toBeTruthy());
 }
 

@@ -1,11 +1,13 @@
 /**
- * Vertical 3-step checkout progress indicator (screen 06 "Payment" of the UX
- * mockup): "1 Shipping / 2 Payment / 3 Summary". The cart page itself *is*
- * the payment step, so "Payment" is always the current step.
+ * Vertical 2-step checkout progress indicator (screen 06 "Payment" of the UX
+ * mockup, adapted after the cart/checkout split): "1 Shipping / 2 Payment".
+ * The cart itself now lives on its own /panier page, so the checkout page
+ * (/panier/commande) only covers the shipping and payment steps, with
+ * "Payment" always the current step.
  */
 import { cx } from "@lf/ui/components/cx";
 
-const STEP_LABELS = ["Shipping", "Payment", "Summary"] as const;
+const STEP_LABELS = ["Shipping", "Payment"] as const;
 
 /** Index (0-based) of the step that is current on this page. */
 const CURRENT_STEP_INDEX = 1;

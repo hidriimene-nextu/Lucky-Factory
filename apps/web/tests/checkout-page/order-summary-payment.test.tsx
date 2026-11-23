@@ -3,14 +3,15 @@
  * (thumbnail, quantity, subtotal, shipping, total) and a "Pay" button with a
  * lock icon that POSTs to /api/checkout with shippingAddress + shippingMethod
  * matching the entered form (the route already accepts this shape, see
- * apps/web/app/api/checkout/route.ts). RED until
- * apps/web/components/cart/CartView implements this.
+ * apps/web/app/api/checkout/route.ts). Lives on the standalone
+ * /panier/commande checkout page since the cart/checkout split. RED until
+ * apps/web/components/cart/CheckoutView implements this.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { shippingCost } from "@lf/core/pricing";
 import { formatPrice } from "@lf/ui/product/format";
-import { CartView } from "../../components/cart/CartView";
+import { CheckoutView } from "../../components/cart/CheckoutView";
 import { CART_STORAGE_KEY } from "@lf/ui/cart/use-cart";
 import { emptyCart } from "@lf/core/cart";
 import { installBrowserMocks, okResponse, product, seed, teardownBrowserMocks, VALID_ADDRESS } from "./helpers";
@@ -32,7 +33,7 @@ afterEach(() => {
 });
 
 async function mount(): Promise<void> {
-  render(<CartView />);
+  render(<CheckoutView />);
   await waitFor(() => expect(screen.getByLabelText(/Full name/i)).toBeTruthy());
 }
 
@@ -134,5 +135,17 @@ describe("Pay button", () => {
 
     await waitFor(() => expect(assignSpy).toHaveBeenCalledWith("/commande/o1"));
     expect(JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) ?? "null")).toEqual(emptyCart());
+  });
+});
+
+describe("empty cart", () => {
+  it("shows the empty-cart message with a link back to /panier instead of the form", async () => {
+    seed([]);
+    render(<CheckoutView />);
+
+    await waitFor(() => expect(screen.getByText(/Your cart is empty/i)).toBeTruthy());
+    const links = screen.getAllByRole("link") as HTMLAnchorElement[];
+    expect(links.some((a) => a.getAttribute("href") === "/panier")).toBe(true);
+    expect(screen.queryByLabelText(/Full name/i)).toBeNull();
   });
 });

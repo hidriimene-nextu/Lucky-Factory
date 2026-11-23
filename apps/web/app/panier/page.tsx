@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CartView } from "../../components/cart/CartView";
+import { CartItemsList } from "../../components/cart/CartItemsList";
 
 export const metadata: Metadata = {
   title: "Cart",
@@ -13,7 +13,7 @@ export default function PanierPage() {
         <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-lilas-deep">Lucky Factory</p>
         <h1 className="font-display text-4xl text-denim sm:text-5xl">Cart</h1>
       </header>
-      <CartView />
+      <CartItemsList />
     </main>
   );
 }

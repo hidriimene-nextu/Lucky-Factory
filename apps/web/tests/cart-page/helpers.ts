@@ -1,7 +1,8 @@
 /**
- * Shared test fixtures for the redesigned checkout page (screen 06 "Payment"
- * of the UX mockup). Not a test file itself — imported by the `*.test.tsx`
- * files in this directory.
+ * Shared test fixtures for the standalone /panier cart page (post cart/
+ * checkout split): CartItemsList shows an editable line per cart item, a
+ * subtotal and a "Proceed to checkout" link to /panier/commande. Not a test
+ * file itself — imported by the `*.test.tsx` files in this directory.
  */
 import { vi } from "vitest";
 import { cleanup } from "@testing-library/react";
@@ -38,22 +39,7 @@ export const seed = (items: CartItem[]): void => {
   window.localStorage.setItem(CART_STORAGE_KEY, serializeCart({ items }));
 };
 
-export const okResponse = (body: unknown, status = 200): Response =>
-  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-
-/** A fully valid shipping address used across tests. */
-export const VALID_ADDRESS = {
-  fullName: "Emma Carter",
-  line1: "421 Commonwealth Ave",
-  city: "Boston",
-  postalCode: "02215",
-  country: "FR",
-};
-
-export function installBrowserMocks(): {
-  fetchMock: ReturnType<typeof vi.fn>;
-  assignSpy: ReturnType<typeof vi.fn>;
-} {
+export function installBrowserMocks(): void {
   window.matchMedia =
     window.matchMedia ||
     ((q: string) =>
@@ -75,29 +61,6 @@ export function installBrowserMocks(): {
       return [];
     }
   };
-  const fetchMock = vi.fn();
-  vi.stubGlobal("fetch", fetchMock);
-  const assignSpy = vi.fn();
-  const originalLocation = window.location;
-  Object.defineProperty(window, "location", {
-    configurable: true,
-    value: {
-      href: originalLocation.href,
-      origin: originalLocation.origin,
-      protocol: originalLocation.protocol,
-      host: originalLocation.host,
-      hostname: originalLocation.hostname,
-      port: originalLocation.port,
-      pathname: originalLocation.pathname,
-      search: originalLocation.search,
-      hash: originalLocation.hash,
-      assign: assignSpy,
-      replace: vi.fn(),
-      reload: vi.fn(),
-      toString: () => originalLocation.href,
-    },
-  });
-  return { fetchMock, assignSpy };
 }
 
 export function teardownBrowserMocks(): void {
