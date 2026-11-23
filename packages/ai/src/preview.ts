@@ -159,7 +159,9 @@ export async function generatePreview(
   try {
     output = await run(
       modelId,
-      { prompt, input_image: image, aspect_ratio: "4:5", output_format: "webp" },
+      // "webp" n'est pas accepté par flux-kontext-pro (422 : output_format
+      // doit être "jpg" ou "png").
+      { prompt, input_image: image, aspect_ratio: "4:5", output_format: "png" },
       { env },
     );
     url = outputToUrl(output);

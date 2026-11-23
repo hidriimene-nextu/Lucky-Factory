@@ -117,7 +117,7 @@ describe("generatePreview real mode input", () => {
       prompt: buildPreviewPrompt(MODEL, OPTS),
       input_image: IMG,
       aspect_ratio: "4:5",
-      output_format: "webp",
+      output_format: "png",
     });
     expect(ropts.env).toEqual(REAL);
   });
