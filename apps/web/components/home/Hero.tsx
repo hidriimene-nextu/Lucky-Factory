@@ -24,11 +24,16 @@ export function Hero() {
   const sideB = getImage("lifestyle-4");
 
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="relative mx-auto max-w-7xl px-5 pb-16 pt-8 md:pb-24 md:pt-14"
-    >
-      <div className="grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-16">
+    <div className="theme-dark relative overflow-hidden">
+      <div className="ambient-glow" aria-hidden="true">
+        <span />
+        <span />
+      </div>
+      <section
+        aria-labelledby="hero-title"
+        className="relative mx-auto max-w-7xl px-5 pb-16 pt-8 md:pb-24 md:pt-14"
+      >
+        <div className="grid gap-12 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-16">
         <div className="relative z-10 flex flex-col gap-6">
           <h1
             id="hero-title"
@@ -132,7 +137,8 @@ export function Hero() {
             <HeroObjects className="h-full w-full" />
           </div>
         </div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </div>
   );
 }

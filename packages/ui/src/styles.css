@@ -53,8 +53,8 @@
 
 @layer base {
   body {
-    background-color: var(--color-nuit);
-    color: var(--color-ivoire);
+    background-color: var(--color-ivoire);
+    color: var(--color-denim);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -89,6 +89,17 @@
   background-image: linear-gradient(180deg, #FFFFFF 0%, #D9D9DD 30%, #9A9AA3 50%, #F2F2F4 70%, #B5B5BC 100%);
   box-shadow: var(--shadow-chrome);
   border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/*
+ * Thème sombre "dark chrome Y2K" scopé (opt-in), à poser sur un conteneur de
+ * page/section précis (Hero, page boutique) plutôt que sur <body> : une
+ * section ailleurs sur le site qui n'a pas encore reçu ce traitement garde
+ * son fond clair d'origine.
+ */
+.theme-dark {
+  background-color: var(--color-nuit);
+  color: var(--color-ivoire);
 }
 
 /*

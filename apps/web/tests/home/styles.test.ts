@@ -44,16 +44,26 @@ describe("packages/ui/src/styles.css — dark Y2K tokens", () => {
     expect(css).toMatch(/--color-[a-z-]+:\s*#0[0-9a-fA-F]{5};/);
   });
 
-  it("switches the body to the new dark background and a light text color", () => {
+  it("keeps the body on its original light background (the dark theme is opt-in, not global)", () => {
+    // Le passage en sombre doit être scopé (classe .theme-dark posée sur une
+    // section/page précise), pas appliqué à <body> : sinon chaque page du
+    // site qui n'a pas encore reçu le traitement dark hérite du fond sombre
+    // sans que son propre texte (text-denim) ait été adapté, et devient
+    // illisible (cas vécu : /personnaliser, /panier, les pages légales...).
     const css = readStyles();
     const bodyBlock = css.match(/body\s*\{[^}]*\}/)?.[0] ?? "";
     expect(bodyBlock).not.toBe("");
-    expect(bodyBlock).toMatch(/background-color:\s*var\(--color-[a-z-]+\)/);
-    // La couleur de FOND ne doit plus être l'ivoire clair d'origine (seule la
-    // ligne background-color est concernée ici ; le texte, lui, doit au
-    // contraire devenir ivoire — vérifié par l'assertion suivante).
-    expect(bodyBlock).not.toMatch(/background-color:\s*var\(--color-ivoire\)/);
-    expect(bodyBlock).toMatch(/color:\s*var\(--color-ivoire\)/);
+    expect(bodyBlock).toMatch(/background-color:\s*var\(--color-ivoire\)/);
+    expect(bodyBlock).toMatch(/color:\s*var\(--color-denim\)/);
+  });
+
+  it("adds a scoped .theme-dark opt-in utility (dark background + light text) for individual sections/pages", () => {
+    const css = readStyles();
+    const block = css.match(/\.theme-dark\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(block, ".theme-dark rule not found").not.toBe("");
+    expect(block).toMatch(/background-color:\s*var\(--color-[a-z-]+\)/);
+    expect(block).not.toMatch(/background-color:\s*var\(--color-ivoire\)/);
+    expect(block).toMatch(/color:\s*var\(--color-ivoire\)/);
   });
 
   it("adds a reusable .glass utility (translucent surface + blur + thin border)", () => {
