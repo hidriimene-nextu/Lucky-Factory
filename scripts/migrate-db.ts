@@ -35,16 +35,36 @@ function readSqlFile(root: string, name: string): string {
   return fs.readFileSync(path.join(root, "db", name), "utf8");
 }
 
+/**
+ * Charge `.env.local` (puis `.env` en repli) dans `process.env`, comme le
+ * fait Next.js pour `next dev`/`next build`. Ce script est lancé en dehors de
+ * Next.js (`tsx scripts/migrate-db.ts`), donc rien ne le fait pour lui sans
+ * cet appel explicite. Les variables déjà présentes dans l'environnement
+ * (ex: exportées dans le shell, ou injectées par la plateforme d'hébergement
+ * en production) ne sont jamais écrasées.
+ */
+function loadEnvFile(root: string): void {
+  for (const name of [".env.local", ".env"]) {
+    const p = path.join(root, name);
+    if (fs.existsSync(p)) {
+      process.loadEnvFile(p);
+      return;
+    }
+  }
+}
+
 /** Exécution en ligne de commande. */
 async function main(): Promise<void> {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  loadEnvFile(root);
+
   const url = process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      "DATABASE_URL est absente de l'environnement. Renseignez-la (voir .env.example) avant de lancer la migration.",
+      "DATABASE_URL est absente de l'environnement. Renseignez-la dans .env.local à la racine du projet (voir .env.example) avant de lancer la migration.",
     );
   }
 
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const seed = process.argv.includes("--seed");
 
   const pool = new pg.Pool({
