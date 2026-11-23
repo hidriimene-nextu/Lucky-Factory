@@ -192,7 +192,8 @@ export async function checkFolder(dir: string, opts: CheckOptions = {}): Promise
   const mock = isMockMode(env);
   const run: RunFn = opts.run ?? ((model, input) => runModel(model, input, { env, timeoutMs: 180000 }));
   const download = opts.download ?? defaultDownload;
-  const model = opts.upscaleModel ?? env.REPLICATE_UPSCALE_MODEL ?? DEFAULT_UPSCALE_MODEL;
+  // `||` et non `??` : une variable d'env vide doit aussi retomber sur le défaut.
+  const model = opts.upscaleModel || env.REPLICATE_UPSCALE_MODEL || DEFAULT_UPSCALE_MODEL;
 
   const items: ImageAssessment[] = [];
   const toRegenerate: string[] = [];

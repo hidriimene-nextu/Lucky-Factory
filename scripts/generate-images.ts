@@ -249,7 +249,8 @@ export async function generateAll(opts: GenerateOptions): Promise<GenerateResult
   const mock = isMockMode(env);
   const run: RunFn = opts.run ?? ((model, input) => runModel(model, input, { env, timeoutMs: 180000 }));
   const download = opts.download ?? defaultDownload;
-  const model = env.REPLICATE_IMAGE_MODEL ?? DEFAULT_IMAGE_MODEL;
+  // `||` et non `??` : une variable d'env vide doit aussi retomber sur le défaut.
+  const model = env.REPLICATE_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
   const ext = mock ? "svg" : "webp";
 
   fs.mkdirSync(opts.outDir, { recursive: true });

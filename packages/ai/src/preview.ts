@@ -148,7 +148,10 @@ export async function generatePreview(
     return { url: `/generated/model-${model.slug}.webp`, prompt, mock: true };
   }
 
-  const modelId = opts.model ?? env.REPLICATE_IMAGE_MODEL ?? DEFAULT_IMAGE_MODEL;
+  // `||` et non `??` : une variable d'env vide ("REPLICATE_IMAGE_MODEL=" sans
+  // valeur) doit aussi retomber sur le défaut plutôt que d'être envoyée telle
+  // quelle à Replicate (404 garanti : URL avec un segment de modèle vide).
+  const modelId = opts.model || env.REPLICATE_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
   const run: RunFn = opts.run ?? ((m, input, o) => runModel(m, input, o));
 
   let output: unknown;

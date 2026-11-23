@@ -185,7 +185,10 @@ export async function analyzeFabric(
   const env = opts.env ?? process.env;
   if (isMockMode(env)) return mockAnalysis(image);
 
-  const model = opts.model ?? env.REPLICATE_VISION_MODEL ?? DEFAULT_VISION_MODEL;
+  // `||` et non `??` : une variable d'env définie mais vide (ex: ".env.example"
+  // copié sans être rempli, "REPLICATE_VISION_MODEL=") doit aussi retomber sur
+  // le défaut, pas être envoyée telle quelle à Replicate (404 garanti).
+  const model = opts.model || env.REPLICATE_VISION_MODEL || DEFAULT_VISION_MODEL;
   const run: RunFn = opts.run ?? ((m, input, o) => runModel(m, input, o));
   const input = { prompt: ANALYSIS_PROMPT, image, max_tokens: MAX_TOKENS };
 
