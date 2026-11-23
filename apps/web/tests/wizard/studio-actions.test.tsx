@@ -42,7 +42,7 @@ async function gotoAiStudio(): Promise<void> {
   choosePhoto();
   const maybeAdvance = screen.queryByRole("button", { name: /generate|continue|analy[sz]e/i });
   if (maybeAdvance) fireEvent.click(maybeAdvance);
-  await screen.findByText(/AI Studio/i, {}, { timeout: 10_000 });
+  await screen.findByText(/Bag shape/i, {}, { timeout: 10_000 });
 }
 
 describe("Screen 05 — Generate a new version", () => {

@@ -660,14 +660,6 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
         )}
         {analysis?.adapte && (
           <section className="mt-10 rounded-[1.75rem] border border-argent/60 bg-white/70 p-6 shadow-soft sm:p-8">
-            <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-2xl text-denim sm:text-3xl">AI Studio ✦</h2>
-              <Badge kind="edition-limitee">Preview only</Badge>
-            </header>
-            <p className="mb-6 max-w-xl text-sm text-denim/70">
-              Our AI transforms your garment into a unique bag and suggests the best styles, colors and
-              materials.
-            </p>
             <div className="grid gap-8 md:grid-cols-[1fr_16rem]">
               <PreviewCarousel
                 slides={studioSlides}

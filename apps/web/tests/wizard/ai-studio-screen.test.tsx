@@ -2,9 +2,14 @@
  * Screen 05 "AI Studio ✦" (mockup: /home/claude/lf/.graph/maquette.png, panel 05).
  *
  * Expected contract:
- * - A heading "AI Studio" (with the "✦" sparkle glyph alongside it).
  * - A carousel preview with prev/next arrow buttons and dot indicators.
  * - A "Bag shape" panel showing one selectable icon per available bag model.
+ *
+ * Note: the visible "AI Studio ✦ / Preview only" header + intro paragraph
+ * were removed at the user's request (redundant with the wizard's own step
+ * indicator, no functional value) — the screen itself and its carousel/panels
+ * are unchanged, so these tests now use the still-present "Bag shape" text as
+ * their navigation anchor instead of the removed heading.
  *
  * These tests drive the wizard to the point where the AI Studio screen should
  * appear (photo dropped, fabric analyzed) and are expected to fail (red)
@@ -29,18 +34,10 @@ async function gotoAiStudio(): Promise<void> {
   choosePhoto();
   const maybeAdvance = screen.queryByRole("button", { name: /generate|continue|analy[sz]e/i });
   if (maybeAdvance) fireEvent.click(maybeAdvance);
-  await screen.findByText(/AI Studio/i, {}, { timeout: 10_000 });
+  await screen.findByText(/Bag shape/i, {}, { timeout: 10_000 });
 }
 
 describe("Screen 05 — AI Studio", () => {
-  it("shows the « AI Studio ✦ » heading once a garment has been dropped", async () => {
-    mockFetch();
-    render(<CustomizeWizard models={MODELS} />);
-    await gotoAiStudio();
-    const heading = screen.getByRole("heading", { name: /AI Studio/i });
-    expect(heading.textContent ?? "").toContain("✦");
-  });
-
   it("renders a carousel with previous/next arrows and dot indicators", async () => {
     mockFetch();
     render(<CustomizeWizard models={MODELS} />);
