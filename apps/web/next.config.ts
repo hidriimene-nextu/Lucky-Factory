@@ -7,6 +7,26 @@ import type { NextConfig } from "next";
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url)).replace(/[\\/]$/, "");
 
 /**
+ * `next dev`/`next build` est lancé avec `apps/web` comme répertoire de
+ * projet (`next dev apps/web`), donc Next.js ne charge ses fichiers `.env*`
+ * QUE depuis `apps/web/`, jamais depuis la racine du monorepo. Comme toutes
+ * les variables (DATABASE_URL, REPLICATE_*, STRIPE_*...) sont documentées
+ * dans `.env.example` à la racine, on charge ici le `.env.local` (ou `.env`
+ * en repli) de la racine AVANT que Next.js construise sa config, pour que
+ * ces variables soient déjà dans `process.env` quand Next fait son propre
+ * chargement. `process.loadEnvFile` n'écrase jamais une variable déjà
+ * définie, donc un `apps/web/.env.local` (si quelqu'un en ajoute un un jour)
+ * resterait prioritaire, comme Next.js le fait nativement.
+ */
+for (const name of [".env.local", ".env"]) {
+  const p = join(repoRoot, name);
+  if (existsSync(p)) {
+    process.loadEnvFile(p);
+    break;
+  }
+}
+
+/**
  * node_modules at the repo root may be a symlink to a folder outside the repo
  * (shared deps between worktrees). Turbopack refuses to resolve files outside
  * its root, so use the closest common ancestor of the repo root and the real
