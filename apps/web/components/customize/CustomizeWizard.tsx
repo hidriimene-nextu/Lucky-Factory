@@ -63,15 +63,6 @@ const ETAT_LABELS: Record<FabricAnalysis["etat"], string> = {
   abime: "Damaged",
 };
 
-/** Brand-charter hex values for the AI Studio colour swatches. */
-const COLOR_HEX: Record<PreviewColor, string> = {
-  denim: "#122C40",
-  "powder-blue": "#C8D6EA",
-  ivory: "#F5F1EB",
-  lilac: "#C6B5E5",
-  silver: "#D9D9DD",
-};
-
 /** Labels for the "Create my bag" timeline (screen 04). */
 const TIMELINE_STEPS: Array<{ label: string }> = [
   { label: "Drop your garment" },
@@ -177,68 +168,6 @@ function WizardTimeline() {
         </li>
       ))}
     </ol>
-  );
-}
-
-/** Screen 05 — carousel of generated preview images, with prev/next arrows and dots. */
-function PreviewCarousel({
-  slides,
-  index,
-  onPrev,
-  onNext,
-  onSelect,
-  alt,
-}: {
-  slides: string[];
-  index: number;
-  onPrev: () => void;
-  onNext: () => void;
-  onSelect: (i: number) => void;
-  alt: string;
-}) {
-  const current = slides[index];
-  return (
-    <div className="relative">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          aria-label="Previous"
-          onClick={onPrev}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-argent bg-white/80 text-denim shadow-soft transition-colors duration-300 hover:border-lilas"
-        >
-          ‹
-        </button>
-        <div className="aspect-square w-full flex-1 overflow-hidden rounded-3xl bg-white/60 shadow-card">
-          {current && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={current} alt={alt} className="h-full w-full object-cover" />
-          )}
-        </div>
-        <button
-          type="button"
-          aria-label="Next"
-          onClick={onNext}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-argent bg-white/80 text-denim shadow-soft transition-colors duration-300 hover:border-lilas"
-        >
-          ›
-        </button>
-      </div>
-      <div className="mt-4 flex items-center justify-center gap-2">
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            data-testid="carousel-dot"
-            aria-label={`Image ${i + 1}`}
-            aria-current={i === index ? "true" : undefined}
-            onClick={() => onSelect(i)}
-            className={`h-2 w-2 rounded-full transition-colors duration-300 ${
-              i === index ? "bg-denim" : "bg-argent"
-            }`}
-          />
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -512,13 +441,6 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     }
   };
 
-  /** Generates a preview if needed, then adds it to the cart (the "Save design" button). */
-  const saveDesign = async () => {
-    const result = preview ?? (await runPreview());
-    if (!result) return;
-    await addToCart(result);
-  };
-
   /* ----------------------------- Rendu ------------------------------------ */
 
   let content: ReactNode;
@@ -591,19 +513,6 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
       </div>
     );
   } else if (step === 1) {
-    const studioSlides =
-      previewHistory.length > 0
-        ? previewHistory.map((p) => p.url)
-        : imageUrl
-          ? [imageUrl]
-          : localPreview
-            ? [localPreview]
-            : [];
-    const studioIndex = Math.min(carouselIndex, Math.max(studioSlides.length - 1, 0));
-    const moveSlide = (delta: number) => {
-      if (studioSlides.length === 0) return;
-      setCarouselIndex((i) => (i + delta + studioSlides.length) % studioSlides.length);
-    };
     content = (
       <div>
         <StepHeading
@@ -657,100 +566,6 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
               </dl>
             </Card>
           </div>
-        )}
-        {analysis?.adapte && (
-          <section className="mt-10 rounded-[1.75rem] border border-argent/60 bg-white/70 p-6 shadow-soft sm:p-8">
-            <div className="grid gap-8 md:grid-cols-[1fr_16rem]">
-              <PreviewCarousel
-                slides={studioSlides}
-                index={studioIndex}
-                onPrev={() => moveSlide(-1)}
-                onNext={() => moveSlide(1)}
-                onSelect={(i) => setCarouselIndex(i)}
-                alt={model ? `Preview of your ${model.name}` : "Preview of your bag"}
-              />
-              <div className="flex flex-col gap-6">
-                <div>
-                  <h3 className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Bag shape</h3>
-                  <div className="flex flex-wrap gap-3">
-                    {models.map((m) => {
-                      const selected = m.id === modelId;
-                      const img = getImage(m.imageKey);
-                      return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          data-testid={`bag-shape-${m.slug}`}
-                          aria-pressed={selected}
-                          onClick={() => selectModel(m)}
-                          title={m.name}
-                          className={`flex h-14 w-14 items-center justify-center rounded-2xl border bg-white transition-all duration-300 ${
-                            selected ? "border-lilas-deep ring-2 ring-lilas" : "border-argent/70 hover:border-lilas"
-                          }`}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={img.src} alt={m.name} className="h-10 w-10 rounded-xl object-cover" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Main color</h3>
-                  <div className="flex flex-wrap gap-3">
-                    {PREVIEW_COLORS.map((c) => {
-                      const selected = selectedColor === c;
-                      return (
-                        <button
-                          key={c}
-                          type="button"
-                          data-testid={`color-swatch-${c}`}
-                          aria-pressed={selected}
-                          aria-label={c}
-                          title={c}
-                          onClick={() => setSelectedColor(c)}
-                          style={{ backgroundColor: COLOR_HEX[c] }}
-                          className={`h-8 w-8 rounded-full border-2 transition-all duration-300 ${
-                            selected ? "border-denim ring-2 ring-lilas-deep" : "border-white shadow-soft"
-                          }`}
-                        />
-                      );
-                    })}
-                  </div>
-                  <span data-testid="selected-color" className="sr-only">
-                    {selectedColor}
-                  </span>
-                </div>
-
-                <div data-testid="material-panel">
-                  <h3 className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Material</h3>
-                  <span className="inline-flex items-center rounded-full border border-denim bg-denim/90 px-4 py-1.5 text-sm text-ivoire">
-                    {MATERIAL_LABELS[analysis.matiere] ?? analysis.matiere}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {previewError && <ErrorAlert>{previewError}</ErrorAlert>}
-
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-              <Button
-                variant="primary"
-                onClick={() => runPreview()}
-                disabled={previewing || !model || !imageUrl || !anses}
-              >
-                Generate a new version
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => saveDesign()}
-                disabled={submitting || previewing || !model || !imageUrl || !anses}
-              >
-                Save design
-              </Button>
-            </div>
-          </section>
         )}
         {analysis && !analysis.adapte && (
           <ErrorAlert
