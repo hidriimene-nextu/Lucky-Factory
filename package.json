@@ -8,7 +8,8 @@
     "build:web": "next build apps/web",
     "dev": "next dev apps/web",
     "images": "tsx scripts/generate-images.ts",
-    "images:check": "tsx scripts/check-images.ts"
+    "images:check": "tsx scripts/check-images.ts",
+    "db:migrate": "tsx scripts/migrate-db.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.16",

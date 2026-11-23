@@ -61,19 +61,49 @@ function defaultDataDir(): string {
   return path.join(findRepoRoot() ?? process.cwd(), ".data", "pglite");
 }
 
-/** Crée le schéma puis insère les données si la table `bag_models` n'existe pas encore. */
+/**
+ * Détecte si une connexion PostgreSQL doit activer TLS : vrai si l'URL
+ * demande explicitement `sslmode=require`, ou si l'hôte est un hôte Supabase
+ * (`*.supabase.com`). Faux sinon (ex: Postgres local sans TLS).
+ */
+export function needsSsl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.searchParams.get("sslmode") === "require") return true;
+    if (parsed.hostname.toLowerCase().endsWith(".supabase.com")) return true;
+    return false;
+  } catch {
+    // URL non standard (ex: sans schéma reconnu par `URL`) : on retombe sur
+    // une détection textuelle simple pour ne jamais planter ici.
+    if (/sslmode=require/i.test(url)) return true;
+    const hostMatch = /@([^/@:?]+)/.exec(url);
+    if (hostMatch && hostMatch[1]!.toLowerCase().endsWith(".supabase.com")) return true;
+    return false;
+  }
+}
+
+/**
+ * Crée le schéma s'il manque, puis n'insère les données de démonstration
+ * qu'en conditions sûres : toujours avec PGlite (dev/tests), et avec `pg`
+ * uniquement si `LF_SEED_DEMO_DATA=true` (jamais par défaut sur une vraie
+ * base, Supabase en production incluse).
+ */
 async function ensureInitialized(db: Db): Promise<void> {
   const { rows } = await db.query<{ to_regclass: string | null }>(
     "SELECT to_regclass('public.bag_models')::text AS to_regclass",
   );
   if (rows[0]?.to_regclass) return;
   await db.exec(readSqlFile("schema.sql"));
-  await db.exec(readSqlFile("seed.sql"));
+  const shouldSeed = db.kind === "pglite" || process.env.LF_SEED_DEMO_DATA === "true";
+  if (shouldSeed) await db.exec(readSqlFile("seed.sql"));
 }
 
 /** Ouvre un pool `pg`. */
 function createPgDb(url: string): Db {
-  const pool = new pg.Pool({ connectionString: url });
+  const pool = new pg.Pool({
+    connectionString: url,
+    ...(needsSsl(url) ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
   return {
     kind: "pg",
     async query<T>(sql: string, params?: unknown[]) {
