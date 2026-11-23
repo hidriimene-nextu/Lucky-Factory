@@ -27,9 +27,9 @@ function Option({ href, checked, label, count }: OptionProps) {
     <a
       href={href}
       aria-current={checked ? "true" : undefined}
-      className="flex items-center gap-2 py-1 text-sm text-denim/85 hover:text-denim"
+      className="flex items-center gap-2 py-1 text-sm text-ivoire/70 hover:text-ivoire"
     >
-      <input type="checkbox" checked={checked} readOnly tabIndex={-1} className="h-4 w-4 accent-denim" />
+      <input type="checkbox" checked={checked} readOnly tabIndex={-1} className="h-4 w-4 accent-lilas" />
       <span>
         {label} ({count}){" "}
       </span>
@@ -39,8 +39,8 @@ function Option({ href, checked, label, count }: OptionProps) {
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="border-t border-argent/40 py-5 first:border-t-0 first:pt-0">
-      <legend className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-denim">{title}</legend>
+    <fieldset className="border-t border-ivoire/15 py-5 first:border-t-0 first:pt-0">
+      <legend className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-ivoire">{title}</legend>
       <div className="flex flex-col gap-1">{children}</div>
     </fieldset>
   );
