@@ -86,7 +86,7 @@ INSERT INTO products (id, slug, name, description, story, price, material, fabri
    'A camel suede hobo that keeps the original fringing of the jacket.',
    'This fringed jacket toured the festivals of the 1970s. It slept in a trunk at the Marché des Capucins before being reborn.',
    24900, 'daim', 'c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000002', 1, true,
-   '{"edition-limitee","upcycle"}', '{"lucky-hobo-camel-1","lucky-hobo-camel-2"}', '2026-08-30 10:00:00+02'),
+   '{"edition-limitee","upcycle"}', '{"lucky-hobo-camel-1","lucky-hobo-camel-2","lucky-hobo-camel-3","lucky-hobo-camel-4","lucky-hobo-camel-5","lucky-hobo-camel-6"}', '2026-08-30 10:00:00+02'),
   ('d0000000-0000-4000-8000-000000000006', 'lucky-tote-lin', 'Lucky Tote Linen',
    'A generous ecru linen tote, made for long summer days.',
    'This linen shirt spent entire summers on the beaches of Cap Ferret. Its collar became the piping on the handles.',

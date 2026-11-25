@@ -1,7 +1,8 @@
 /**
- * Met à jour les `image_keys` de deux produits précis (Lucky Denim Rock et
- * Lucky Denim Indigo) sur la base Postgres réelle (ex: Supabase), pour
- * qu'ils utilisent le vrai reportage photo désormais présent dans
+ * Met à jour les `image_keys` de trois produits précis (Lucky Denim Rock,
+ * Lucky Denim Indigo et Lucky Hobo Camel) sur la base Postgres réelle
+ * (ex: Supabase), pour qu'ils utilisent le vrai reportage photo désormais
+ * présent dans
  * `apps/web/public/photos/` et référencé dans `manifest.json`, au lieu des
  * visuels de substitution partagés avec d'autres produits.
  *
@@ -59,6 +60,17 @@ const UPDATES: Array<{ slug: string; imageKeys: string[] }> = [
       "lucky-denim-indigo-3",
       "lucky-denim-indigo-4",
       "lucky-denim-indigo-5",
+    ],
+  },
+  {
+    slug: "lucky-hobo-camel",
+    imageKeys: [
+      "lucky-hobo-camel-1",
+      "lucky-hobo-camel-2",
+      "lucky-hobo-camel-3",
+      "lucky-hobo-camel-4",
+      "lucky-hobo-camel-5",
+      "lucky-hobo-camel-6",
     ],
   },
 ];

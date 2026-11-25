@@ -105,8 +105,8 @@
     "generated": false
   },
   "lucky-hobo-camel": {
-    "src": "/photos/velvet-pink-worn.webp",
-    "alt": "Lucky Hobo Camel: woman holding a studded pink velvet hobo bag on a light grey studio background",
+    "src": "/photos/velvet-pink-heart-packshot.webp",
+    "alt": "Lucky Hobo Camel: studded pink velvet ruched hobo bag with a heart patch on a light grey background",
     "generated": false
   },
   "lucky-tote-lin": {
@@ -187,6 +187,36 @@
   "lucky-denim-indigo-5": {
     "src": "/photos/denim-indigo-label.webp",
     "alt": "Lucky Denim Indigo: Lucky Factory label inside the indigo denim bag",
+    "generated": false
+  },
+  "lucky-hobo-camel-1": {
+    "src": "/photos/velvet-pink-heart-packshot.webp",
+    "alt": "Lucky Hobo Camel: studded pink velvet ruched hobo bag with a heart patch on a light grey background",
+    "generated": false
+  },
+  "lucky-hobo-camel-2": {
+    "src": "/photos/velvet-pink-heart-packshot-angle.webp",
+    "alt": "Lucky Hobo Camel: three-quarter view of the studded pink velvet hobo bag with a heart patch",
+    "generated": false
+  },
+  "lucky-hobo-camel-3": {
+    "src": "/photos/velvet-pink-heart-packshot-side.webp",
+    "alt": "Lucky Hobo Camel: side view of the studded pink velvet hobo bag hanging by its strap",
+    "generated": false
+  },
+  "lucky-hobo-camel-4": {
+    "src": "/photos/velvet-pink-heart-worn.webp",
+    "alt": "Lucky Hobo Camel: woman carrying the studded pink velvet hobo bag on her shoulder",
+    "generated": false
+  },
+  "lucky-hobo-camel-5": {
+    "src": "/photos/velvet-pink-heart-model.webp",
+    "alt": "Lucky Hobo Camel: seated woman holding the studded pink velvet hobo bag with a heart patch",
+    "generated": false
+  },
+  "lucky-hobo-camel-6": {
+    "src": "/photos/velvet-pink-heart-label.webp",
+    "alt": "Lucky Hobo Camel: Lucky Factory label inside the pink velvet hobo bag",
     "generated": false
   }
 }
