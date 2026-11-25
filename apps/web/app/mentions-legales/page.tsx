@@ -10,33 +10,33 @@ const TODO = "[To be completed]";
 /** "Legal notice" page (art. 6 of French law n° 2004-575 of 21 June 2004, LCEN). */
 export default function MentionsLegalesPage() {
   return (
-    <article className="mx-auto max-w-3xl px-5 pb-24 pt-16 text-denim md:pt-24">
-      <header className="mb-14 border-b border-denim/15 pb-10">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-denim/60">Legal information</p>
+    <article className="mx-auto max-w-3xl px-5 pb-24 pt-16 text-ivoire md:pt-24">
+      <header className="mb-14 border-b border-ivoire/15 pb-10">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ivoire/60">Legal information</p>
         <h1 className="mt-4 font-display text-5xl tracking-tight md:text-6xl">Legal notice</h1>
-        <p className="mt-6 leading-relaxed text-denim/80">
+        <p className="mt-6 leading-relaxed text-ivoire/80">
           In accordance with article 6 of French law n° 2004-575 of 21 June 2004 on confidence in the digital
           economy (LCEN), here is the information relating to the publisher and host of this website.
         </p>
       </header>
 
-      <div className="flex flex-col gap-12 leading-relaxed text-denim/85 [&_h2]:mb-4 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:tracking-tight [&_h2]:text-denim">
+      <div className="flex flex-col gap-12 leading-relaxed text-ivoire/85 [&_h2]:mb-4 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:tracking-tight [&_h2]:text-ivoire">
         <section aria-labelledby="editeur">
           <h2 id="editeur">Publisher</h2>
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">
-            <dt className="font-medium text-denim">Company name</dt>
+            <dt className="font-medium text-ivoire">Company name</dt>
             <dd>Lucky Factory, a simplified joint-stock company (SAS)</dd>
-            <dt className="font-medium text-denim">Share capital</dt>
+            <dt className="font-medium text-ivoire">Share capital</dt>
             <dd>{TODO}</dd>
-            <dt className="font-medium text-denim">Registered office</dt>
+            <dt className="font-medium text-ivoire">Registered office</dt>
             <dd>{TODO}, Bordeaux (Gironde), France</dd>
-            <dt className="font-medium text-denim">Trade register / SIRET</dt>
+            <dt className="font-medium text-ivoire">Trade register / SIRET</dt>
             <dd>RCS Bordeaux — SIRET {TODO}</dd>
-            <dt className="font-medium text-denim">Intra-EU VAT number</dt>
+            <dt className="font-medium text-ivoire">Intra-EU VAT number</dt>
             <dd>{TODO}</dd>
-            <dt className="font-medium text-denim">Publication directors</dt>
+            <dt className="font-medium text-ivoire">Publication directors</dt>
             <dd>Camille Daguin and Joséphine Saint Ygnan, co-founders</dd>
-            <dt className="font-medium text-denim">Contact</dt>
+            <dt className="font-medium text-ivoire">Contact</dt>
             <dd>{TODO} (contact e-mail address)</dd>
           </dl>
         </section>

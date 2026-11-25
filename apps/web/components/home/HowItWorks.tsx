@@ -22,14 +22,14 @@ const STEPS = [
 /** "How it works" section: the customization journey in three steps. */
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how-it-works-title" className="bg-poudre/30 py-20 md:py-28">
+    <section aria-labelledby="how-it-works-title" className="bg-brume/40 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-5">
         <div className="mb-12 flex max-w-2xl flex-col gap-3 md:mb-16">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas-deep">Customization</p>
-          <h2 id="how-it-works-title" className="font-display text-4xl tracking-tight text-denim md:text-5xl">
+          <h2 id="how-it-works-title" className="font-display text-4xl tracking-tight text-ivoire md:text-5xl">
             How it works
           </h2>
-          <p className="text-denim/75">From a forgotten garment to your signature bag, in three steps.</p>
+          <p className="text-ivoire/70">From a forgotten garment to your signature bag, in three steps.</p>
         </div>
         <ol className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {STEPS.map((step, i) => {
@@ -42,8 +42,8 @@ export function HowItWorks() {
                     {i + 1}
                   </span>
                 </div>
-                <h3 className="font-display text-2xl text-denim">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-denim/75">{step.text}</p>
+                <h3 className="font-display text-2xl text-ivoire">{step.title}</h3>
+                <p className="text-sm leading-relaxed text-ivoire/70">{step.text}</p>
               </Reveal>
             );
           })}

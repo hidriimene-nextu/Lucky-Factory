@@ -24,7 +24,7 @@ export function CheckoutSteps() {
             aria-current={isCurrent ? "step" : undefined}
             className={cx(
               "flex items-center gap-3",
-              isCurrent ? "text-denim font-semibold" : isDone ? "text-denim/80" : "text-denim/40",
+              isCurrent ? "text-ivoire font-semibold" : isDone ? "text-ivoire/80" : "text-ivoire/35",
             )}
           >
             <span
@@ -32,8 +32,8 @@ export function CheckoutSteps() {
               className={cx(
                 "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px]",
                 isCurrent && "border-lilas-deep bg-lilas text-denim shadow-soft",
-                isDone && "border-denim bg-denim text-ivoire",
-                !isCurrent && !isDone && "border-argent bg-white/70",
+                isDone && "border-lilas-deep bg-lilas-deep text-ivoire",
+                !isCurrent && !isDone && "border-ivoire/20 bg-transparent",
               )}
             >
               {i + 1}

@@ -58,7 +58,7 @@ export function VariantPicker({ current, currentFabric, siblings, className }: V
   return (
     <div className={cx("flex flex-col gap-5", className)}>
       <div role="group" aria-label="Material" className="flex flex-col gap-2">
-        <span className="font-body text-xs font-semibold uppercase tracking-[0.14em] text-denim/70">
+        <span className="font-body text-xs font-semibold uppercase tracking-[0.14em] text-ivoire/70">
           Material
         </span>
         <div className="flex flex-wrap gap-2">
@@ -69,7 +69,7 @@ export function VariantPicker({ current, currentFabric, siblings, className }: V
               <span
                 key={sibling.material}
                 aria-current="true"
-                className="rounded-full bg-denim px-4 py-2 font-body text-xs font-semibold uppercase tracking-[0.1em] text-ivoire"
+                className="rounded-full bg-lilas-deep px-4 py-2 font-body text-xs font-semibold uppercase tracking-[0.1em] text-ivoire"
               >
                 {label}
               </span>
@@ -77,7 +77,7 @@ export function VariantPicker({ current, currentFabric, siblings, className }: V
               <a
                 key={sibling.material}
                 href={`/boutique/${sibling.slug}`}
-                className="rounded-full border border-denim/30 px-4 py-2 font-body text-xs font-semibold uppercase tracking-[0.1em] text-denim transition hover:border-denim"
+                className="rounded-full border border-ivoire/25 px-4 py-2 font-body text-xs font-semibold uppercase tracking-[0.1em] text-ivoire/80 transition hover:border-ivoire"
               >
                 {label}
               </a>
@@ -87,7 +87,7 @@ export function VariantPicker({ current, currentFabric, siblings, className }: V
       </div>
 
       <div role="group" aria-label={`Color – ${colorLabel}`} className="flex flex-col gap-2">
-        <span className="font-body text-xs font-semibold uppercase tracking-[0.14em] text-denim/70">
+        <span className="font-body text-xs font-semibold uppercase tracking-[0.14em] text-ivoire/70">
           Color – {colorLabel}
         </span>
         <div className="flex flex-wrap gap-3">
@@ -101,7 +101,7 @@ export function VariantPicker({ current, currentFabric, siblings, className }: V
                 aria-current="true"
                 aria-label={`Color: ${capitalize(color)} (current)`}
                 style={swatchStyle(color)}
-                className="h-8 w-8 rounded-full bg-cover ring-2 ring-denim ring-offset-2 ring-offset-ivoire"
+                className="h-8 w-8 rounded-full bg-cover ring-2 ring-lilas ring-offset-2 ring-offset-nuit"
               />
             ) : (
               <a
@@ -109,7 +109,7 @@ export function VariantPicker({ current, currentFabric, siblings, className }: V
                 href={`/boutique/${sibling.slug}`}
                 aria-label={`Color: ${capitalize(color)}`}
                 style={swatchStyle(color)}
-                className="h-8 w-8 rounded-full bg-cover border border-denim/20 transition hover:scale-105"
+                className="h-8 w-8 rounded-full bg-cover border border-ivoire/20 transition hover:scale-105"
               />
             );
           })}

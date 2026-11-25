@@ -39,7 +39,7 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
       {paymentOk && (
         <div
           role="status"
-          className="mb-8 flex items-center gap-3 rounded-2xl border border-denim/20 bg-lilas/30 px-5 py-4 font-body text-sm text-denim shadow-soft"
+          className="mb-8 flex items-center gap-3 rounded-2xl border border-denim/20 bg-lilas/90 px-5 py-4 font-body text-sm text-denim shadow-soft"
         >
           <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-denim text-ivoire">
             ✓
@@ -51,13 +51,13 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
       )}
 
       <header className="mb-10 text-center">
-        <p className="font-body text-xs uppercase tracking-[0.28em] text-denim/60">
-          Order no. <span className="font-semibold text-denim">{reference}</span>
+        <p className="font-body text-xs uppercase tracking-[0.28em] text-ivoire/60">
+          Order no. <span className="font-semibold text-ivoire">{reference}</span>
         </p>
-        <h1 className="mt-3 font-display text-4xl leading-tight text-denim lg:text-5xl">
+        <h1 className="mt-3 font-display text-4xl leading-tight text-ivoire lg:text-5xl">
           {pending ? "Order awaiting payment" : "Thank you for your order!"}
         </h1>
-        <p className="mx-auto mt-4 max-w-xl font-body text-base leading-relaxed text-denim/80">
+        <p className="mx-auto mt-4 max-w-xl font-body text-base leading-relaxed text-ivoire/80">
           {pending
             ? "Your order will be confirmed as soon as your payment is received."
             : "Every Lucky Factory piece is carefully shaped in our workshop. Follow each step of its making here."}
@@ -80,20 +80,20 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
       {order.status === "awaiting_garment" && (
         <section
           aria-labelledby="garment-title"
-          className="mb-8 rounded-3xl border border-denim/20 bg-poudre/30 p-6 shadow-soft lg:p-8"
+          className="mb-8 rounded-3xl border border-ivoire/15 bg-brume/50 p-6 shadow-soft lg:p-8"
         >
-          <h2 id="garment-title" className="font-display text-xl text-denim">
+          <h2 id="garment-title" className="font-display text-xl text-ivoire">
             Send us your garment
           </h2>
-          <p className="mt-3 font-body text-sm leading-relaxed text-denim/85">
+          <p className="mt-3 font-body text-sm leading-relaxed text-ivoire/80">
             To bring your customised bag to life, ship your garment to the following address:
           </p>
           <address className="mt-4 rounded-2xl bg-white/80 px-5 py-4 font-body text-base not-italic text-denim">
             {ATELIER_ADDRESS}
           </address>
-          <p className="mt-4 font-body text-sm text-denim/85">
+          <p className="mt-4 font-body text-sm text-ivoire/80">
             Please write the reference{" "}
-            <span className="rounded-md bg-denim px-2 py-0.5 font-semibold tracking-wider text-ivoire">{reference}</span>{" "}
+            <span className="rounded-md bg-lilas-deep px-2 py-0.5 font-semibold tracking-wider text-ivoire">{reference}</span>{" "}
             on your parcel so we can match it to your order.
           </p>
         </section>
@@ -128,7 +128,7 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
       </Card>
 
       <div className="text-center">
-        <Button href="/boutique" variant="outline">
+        <Button href="/boutique" variant="outline" className="!border-ivoire/30 !bg-transparent !text-ivoire">
           Back to the shop
         </Button>
       </div>

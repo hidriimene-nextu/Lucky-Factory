@@ -44,11 +44,11 @@ export default function EngagementsPage() {
   const visual = getImage("lifestyle-3");
 
   return (
-    <article className="text-denim">
+    <article className="text-ivoire">
       <header className="mx-auto max-w-7xl px-5 pb-12 pt-16 md:pt-24">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-denim/60">Circular fashion</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ivoire/60">Circular fashion</p>
         <h1 className="mt-4 font-display text-5xl leading-[1.02] tracking-tight md:text-7xl">Our commitments</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-denim/80">
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivoire/80">
           Fashion has already produced enough. At Lucky Factory, we start from what already exists to create
           premium bags, and we're accountable for every choice we make.
         </p>
@@ -79,10 +79,10 @@ export default function EngagementsPage() {
         </h2>
         <ul className="grid gap-x-12 gap-y-14 md:grid-cols-2">
           {PILLARS.map((p, i) => (
-            <Reveal as="li" key={p.index} delay={(i % 2) * 0.1} className="flex flex-col gap-3 border-t border-denim/15 pt-6">
+            <Reveal as="li" key={p.index} delay={(i % 2) * 0.1} className="flex flex-col gap-3 border-t border-ivoire/15 pt-6">
               <span className="font-display text-sm text-lilas-deep">{p.index}</span>
               <h3 className="font-display text-2xl tracking-tight">{p.title}</h3>
-              <p className="leading-relaxed text-denim/80">{p.text}</p>
+              <p className="leading-relaxed text-ivoire/80">{p.text}</p>
             </Reveal>
           ))}
         </ul>
@@ -90,16 +90,16 @@ export default function EngagementsPage() {
 
       {/* Transparence */}
       <section aria-labelledby="transparence-title" className="mx-auto max-w-5xl px-5 pb-20">
-        <div className="rounded-[2rem] bg-poudre/40 px-6 py-12 md:px-12">
+        <div className="rounded-[2rem] bg-brume/50 px-6 py-12 md:px-12">
           <h2 id="transparence-title" className="font-display text-3xl tracking-tight">Transparency</h2>
-          <p className="mt-3 max-w-2xl leading-relaxed text-denim/80">
+          <p className="mt-3 max-w-2xl leading-relaxed text-ivoire/80">
             What we claim, we can prove. Here&apos;s what you&apos;ll find for every bag.
           </p>
-          <dl className="mt-8 divide-y divide-denim/10">
+          <dl className="mt-8 divide-y divide-ivoire/10">
             {TRANSPARENCY.map((t) => (
               <div key={t.label} className="grid gap-2 py-4 md:grid-cols-3">
                 <dt className="font-medium">{t.label}</dt>
-                <dd className="text-denim/80 md:col-span-2">{t.value}</dd>
+                <dd className="text-ivoire/80 md:col-span-2">{t.value}</dd>
               </div>
             ))}
           </dl>
@@ -108,7 +108,7 @@ export default function EngagementsPage() {
 
       <section className="mx-auto max-w-3xl px-5 pb-24 text-center">
         <h2 className="font-display text-3xl tracking-tight md:text-4xl">Bags that already have a story</h2>
-        <p className="mx-auto mt-4 max-w-xl leading-relaxed text-denim/80">
+        <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ivoire/80">
           Discover the collection: every piece is one of a kind, born from a garment we&apos;ve given a
           second life.
         </p>

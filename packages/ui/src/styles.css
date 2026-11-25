@@ -28,15 +28,15 @@
   --color-ink: #0A1824;
 
   /*
-   * Mode sombre "dark chrome Y2K" (étape 1/N de la refonte visuelle).
-   * --color-nuit : fond de page quasi noir, un peu plus neutre/graphite que
-   * --color-ink (qui tire trop vers le bleu nuit pour servir de fond pleine
-   * page). --color-brume : surface secondaire légèrement plus claire, pour
-   * distinguer des blocs posés sur le fond --color-nuit sans recourir au
-   * verre dépoli.
+   * Thème "dark chrome Y2K", fond par défaut de tout le site.
+   * --color-nuit : quasi noir avec une légère tonalité bleu foncé (plus
+   * accueillant qu'un noir neutre plat, sans virer franchement au bleu nuit
+   * comme --color-ink). --color-brume : surface secondaire légèrement plus
+   * claire, pour distinguer des blocs posés sur le fond --color-nuit sans
+   * recourir au verre dépoli.
    */
-  --color-nuit: #0B0B10;
-  --color-brume: #15151D;
+  --color-nuit: #0A0D16;
+  --color-brume: #161A26;
 
   --font-display: "Neue Haas Grotesk Display", "Inter Tight", system-ui, sans-serif;
   --font-body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -53,8 +53,17 @@
 
 @layer base {
   body {
-    background-color: var(--color-ivoire);
-    color: var(--color-denim);
+    /*
+     * Fond sombre "dark chrome Y2K" partout sur le site (plus un thème
+     * scopé à quelques pages : la demande couvre désormais l'ensemble).
+     * Un léger dégradé radial (bleu foncé -> --color-nuit) évite un à-plat
+     * trop neutre, sans jamais aller plus clair que --color-nuit sur les
+     * bords.
+     */
+    background-color: var(--color-nuit);
+    background-image: radial-gradient(ellipse 120% 70% at 50% -10%, #15203a 0%, var(--color-nuit) 60%);
+    background-attachment: fixed;
+    color: var(--color-ivoire);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -92,10 +101,9 @@
 }
 
 /*
- * Thème sombre "dark chrome Y2K" scopé (opt-in), à poser sur un conteneur de
- * page/section précis (Hero, page boutique) plutôt que sur <body> : une
- * section ailleurs sur le site qui n'a pas encore reçu ce traitement garde
- * son fond clair d'origine.
+ * .theme-dark : conservée pour compatibilité (usages existants), mais le
+ * thème sombre est désormais celui de <body> par défaut sur tout le site -
+ * cette classe n'a donc plus besoin d'être reposée container par container.
  */
 .theme-dark {
   background-color: var(--color-nuit);

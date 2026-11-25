@@ -11,11 +11,15 @@ export function NewArrivals({ products }: { products: Product[] }) {
       <div className="mb-10 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas-deep">Freshly stitched</p>
-          <h2 id="new-arrivals-title" className="font-display text-4xl tracking-tight text-denim md:text-5xl">
+          <h2 id="new-arrivals-title" className="font-display text-4xl tracking-tight text-ivoire md:text-5xl">
             New arrivals
           </h2>
         </div>
-        <Button href="/boutique" variant="ghost" className="self-start md:self-auto">
+        <Button
+          href="/boutique"
+          variant="ghost"
+          className="self-start !text-ivoire hover:!bg-ivoire/10 md:self-auto"
+        >
           Shop the whole collection
         </Button>
       </div>

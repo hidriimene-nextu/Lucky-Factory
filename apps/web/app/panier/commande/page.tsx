@@ -11,7 +11,7 @@ export default function PanierCommandePage() {
     <main className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 lg:py-20">
       <header className="mb-10 lg:mb-14">
         <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-lilas-deep">Lucky Factory</p>
-        <h1 className="font-display text-4xl text-denim sm:text-5xl">Checkout</h1>
+        <h1 className="font-display text-4xl text-ivoire sm:text-5xl">Checkout</h1>
       </header>
       <CheckoutView />
     </main>

@@ -22,11 +22,11 @@ const SECTIONS = [
 /** "Terms of Sale" page. */
 export default function CgvPage() {
   return (
-    <article className="mx-auto max-w-6xl px-5 pb-24 pt-16 text-denim md:pt-24">
-      <header className="mb-14 max-w-3xl border-b border-denim/15 pb-10">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-denim/60">In force as of 16 November 2026</p>
+    <article className="mx-auto max-w-6xl px-5 pb-24 pt-16 text-ivoire md:pt-24">
+      <header className="mb-14 max-w-3xl border-b border-ivoire/15 pb-10">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ivoire/60">In force as of 16 November 2026</p>
         <h1 className="mt-4 font-display text-5xl tracking-tight md:text-6xl">Terms of Sale</h1>
-        <p className="mt-6 leading-relaxed text-denim/80">
+        <p className="mt-6 leading-relaxed text-ivoire/80">
           These terms govern sales concluded on the Lucky Factory website between the company Lucky Factory,
           SAS established in Bordeaux (SIRET {TODO}), and any consumer customer.
         </p>
@@ -37,7 +37,7 @@ export default function CgvPage() {
           <ol className="flex flex-col gap-2 text-sm md:sticky md:top-28">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="text-denim/70 underline-offset-4 hover:text-denim hover:underline">
+                <a href={`#${s.id}`} className="text-ivoire/70 underline-offset-4 hover:text-ivoire hover:underline">
                   {s.title}
                 </a>
               </li>
@@ -45,7 +45,7 @@ export default function CgvPage() {
           </ol>
         </nav>
 
-        <div className="flex flex-col gap-12 leading-relaxed text-denim/85 md:col-span-8 [&_h2]:mb-4 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:tracking-tight [&_h2]:text-denim [&_p+p]:mt-4">
+        <div className="flex flex-col gap-12 leading-relaxed text-ivoire/85 md:col-span-8 [&_h2]:mb-4 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:tracking-tight [&_h2]:text-ivoire [&_p+p]:mt-4">
           <section>
             <h2 id="objet">1. Purpose</h2>
             <p>
@@ -88,12 +88,12 @@ export default function CgvPage() {
             <table className="my-2 w-full text-left text-sm">
               <caption className="sr-only">Delivery charges</caption>
               <thead>
-                <tr className="border-b border-denim/20 text-denim">
+                <tr className="border-b border-ivoire/20 text-ivoire">
                   <th scope="col" className="py-2 font-medium">Destination</th>
                   <th scope="col" className="py-2 font-medium">Rate</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-denim/10">
+              <tbody className="divide-y divide-ivoire/10">
                 <tr>
                   <td className="py-2">Mainland France</td>
                   <td className="py-2">€6.90</td>

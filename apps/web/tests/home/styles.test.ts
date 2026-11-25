@@ -44,25 +44,29 @@ describe("packages/ui/src/styles.css — dark Y2K tokens", () => {
     expect(css).toMatch(/--color-[a-z-]+:\s*#0[0-9a-fA-F]{5};/);
   });
 
-  it("keeps the body on its original light background (the dark theme is opt-in, not global)", () => {
-    // Le passage en sombre doit être scopé (classe .theme-dark posée sur une
-    // section/page précise), pas appliqué à <body> : sinon chaque page du
-    // site qui n'a pas encore reçu le traitement dark hérite du fond sombre
-    // sans que son propre texte (text-denim) ait été adapté, et devient
-    // illisible (cas vécu : /personnaliser, /panier, les pages légales...).
+  it("makes the dark theme the sitewide default on <body> (not an opt-in scoped to a few pages)", () => {
+    // Le site entier doit être sombre par défaut : <body> porte directement
+    // le fond --color-nuit et le texte --color-ivoire, sans passer par une
+    // classe à reposer page par page. Historique : la version précédente de
+    // ce test imposait l'inverse (body clair, .theme-dark en opt-in), ce qui
+    // correspondait à une demande antérieure ("juste quelques pages en
+    // sombre"). La demande a depuis changé : tout le site doit être sombre,
+    // donc <body> est la source de vérité unique.
     const css = readStyles();
     const bodyBlock = css.match(/body\s*\{[^}]*\}/)?.[0] ?? "";
     expect(bodyBlock).not.toBe("");
-    expect(bodyBlock).toMatch(/background-color:\s*var\(--color-ivoire\)/);
-    expect(bodyBlock).toMatch(/color:\s*var\(--color-denim\)/);
+    expect(bodyBlock).toMatch(/background-color:\s*var\(--color-nuit\)/);
+    expect(bodyBlock).toMatch(/color:\s*var\(--color-ivoire\)/);
   });
 
-  it("adds a scoped .theme-dark opt-in utility (dark background + light text) for individual sections/pages", () => {
+  it("keeps .theme-dark around for backward compatibility (dark background + light text)", () => {
+    // La classe n'a plus besoin d'être reposée container par container
+    // puisque <body> est sombre par défaut, mais on la garde pour les usages
+    // existants qui la référencent encore.
     const css = readStyles();
     const block = css.match(/\.theme-dark\s*\{[^}]*\}/)?.[0] ?? "";
     expect(block, ".theme-dark rule not found").not.toBe("");
-    expect(block).toMatch(/background-color:\s*var\(--color-[a-z-]+\)/);
-    expect(block).not.toMatch(/background-color:\s*var\(--color-ivoire\)/);
+    expect(block).toMatch(/background-color:\s*var\(--color-nuit\)/);
     expect(block).toMatch(/color:\s*var\(--color-ivoire\)/);
   });
 

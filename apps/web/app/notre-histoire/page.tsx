@@ -47,13 +47,13 @@ export default function NotreHistoirePage() {
   const atelier = getImage("lifestyle-2");
 
   return (
-    <article className="text-denim">
+    <article className="text-ivoire">
       {/* Ouverture */}
       <header className="mx-auto grid max-w-7xl gap-12 px-5 pb-16 pt-16 md:grid-cols-12 md:pt-24">
         <div className="flex flex-col gap-6 md:col-span-7">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-denim/60">Lucky Factory · Bordeaux</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ivoire/60">Lucky Factory · Bordeaux</p>
           <h1 className="font-display text-5xl leading-[1.02] tracking-tight md:text-7xl">Our story</h1>
-          <p className="max-w-xl text-lg leading-relaxed text-denim/80">
+          <p className="max-w-xl text-lg leading-relaxed text-ivoire/80">
             We believe the clothes that have been with us deserve better than the back of a wardrobe.
             Lucky Factory turns them into premium bags, each one unique and made in France — so your memories
             can keep following you.
@@ -75,11 +75,11 @@ export default function NotreHistoirePage() {
         </h2>
         <ol className="flex flex-col gap-12">
           {CHAPTERS.map((c, i) => (
-            <Reveal as="li" key={c.title} delay={i * 0.08} className="grid gap-4 border-t border-denim/15 pt-8 md:grid-cols-12">
+            <Reveal as="li" key={c.title} delay={i * 0.08} className="grid gap-4 border-t border-ivoire/15 pt-8 md:grid-cols-12">
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas-deep md:col-span-3">{c.year}</p>
               <div className="flex flex-col gap-3 md:col-span-9">
                 <h3 className="font-display text-2xl tracking-tight">{c.title}</h3>
-                <p className="leading-relaxed text-denim/80">{c.text}</p>
+                <p className="leading-relaxed text-ivoire/80">{c.text}</p>
               </div>
             </Reveal>
           ))}
@@ -117,8 +117,8 @@ export default function NotreHistoirePage() {
             {FOUNDERS.map((f) => (
               <li key={f.name} className="flex flex-col gap-1 border-l-2 border-lilas pl-5">
                 <p className="font-display text-xl">{f.name}</p>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-denim/60">{f.role}</p>
-                <p className="mt-2 leading-relaxed text-denim/80">{f.text}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ivoire/60">{f.role}</p>
+                <p className="mt-2 leading-relaxed text-ivoire/80">{f.text}</p>
               </li>
             ))}
           </ul>
@@ -128,11 +128,16 @@ export default function NotreHistoirePage() {
       {/* Appel à l'action */}
       <section className="mx-auto max-w-3xl px-5 pb-24 text-center">
         <h2 className="font-display text-3xl tracking-tight md:text-4xl">What&apos;s your story?</h2>
-        <p className="mx-auto mt-4 max-w-xl leading-relaxed text-denim/80">
+        <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ivoire/80">
           Send us the photo of a garment that matters to you: our AI analyses the fabric, you preview
           your future bag, and our workshop approves every project before it's made.
         </p>
-        <Button href="/personnaliser" variant="outline" size="lg" className="mt-8">
+        <Button
+          href="/personnaliser"
+          variant="outline"
+          size="lg"
+          className="mt-8 !border-ivoire/30 !bg-transparent !text-ivoire hover:!bg-ivoire/10"
+        >
           Customize my bag
         </Button>
       </section>

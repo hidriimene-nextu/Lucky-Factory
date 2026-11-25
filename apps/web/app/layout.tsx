@@ -6,6 +6,20 @@ import "./globals.css";
 import "../../../packages/ui/src/motion/motion.css";
 import { SiteHeader } from "../components/layout/SiteHeader";
 
+/**
+ * Halos d'ambiance "dark chrome Y2K" : posés une seule fois ici (plutôt que
+ * dupliqués par page) puisque .ambient-glow est en position:fixed - visible
+ * sur tout le site, quelle que soit la page.
+ */
+function AmbientGlow() {
+  return (
+    <div className="ambient-glow" aria-hidden="true">
+      <span />
+      <span />
+    </div>
+  );
+}
+
 export const metadata: Metadata = {
   title: {
     default: "Lucky Factory — premium upcycled bags",
@@ -18,7 +32,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-ivoire font-body text-denim antialiased">
+      <body className="min-h-screen bg-nuit font-body text-ivoire antialiased">
+        <AmbientGlow />
         <SiteHeader />
         <main id="contenu">
           <PageTransition>{children}</PageTransition>

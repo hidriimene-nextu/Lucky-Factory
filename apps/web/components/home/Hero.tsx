@@ -26,14 +26,9 @@ export function Hero() {
   const sideB = getImage("lifestyle-4");
 
   return (
-    // -mt/pt : le fond sombre remonte derrière le header (sticky, transparent
-    // en dehors de sa pastille) pour qu'il n'y ait plus de bande claire
-    // visible tout en haut de la page entre le header et le Hero.
-    <div className="theme-dark relative -mt-[76px] overflow-hidden pt-[76px]">
-      <div className="ambient-glow" aria-hidden="true">
-        <span />
-        <span />
-      </div>
+    // Le fond sombre vient désormais de <body> (thème par défaut sur tout
+    // le site) : plus besoin de reposer .theme-dark / .ambient-glow ici.
+    <div className="relative overflow-hidden">
       <section
         aria-labelledby="hero-title"
         className="relative mx-auto max-w-7xl px-5 pb-16 pt-8 md:pb-24 md:pt-14"

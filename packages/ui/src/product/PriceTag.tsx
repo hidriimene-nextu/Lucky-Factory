@@ -12,7 +12,7 @@ export function PriceTag({ cents, className }: PriceTagProps) {
   return (
     <span
       data-price={cents}
-      className={cx("font-body text-sm font-bold tabular-nums text-denim", className)}
+      className={cx("font-body text-sm font-bold tabular-nums text-ivoire", className)}
     >
       {formatPrice(cents)}
     </span>

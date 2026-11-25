@@ -61,15 +61,13 @@ describe("styles.css", () => {
     expect(imp || ff).toBe(true);
   });
 
-  it("sets body background to ivoire", () => {
+  it("sets body background to the dark theme's nuit token (sitewide default, not ivoire)", () => {
     const b = lc(bodyRules(css));
-    expect(b).toMatch(
-      /background(-color)?\s*:\s*[^;]*(var\(--color-ivoire\)|#f5f1eb)/,
-    );
+    expect(b).toMatch(/background(-color)?\s*:\s*[^;]*var\(--color-nuit\)/);
   });
 
-  it("sets body text color to denim", () => {
+  it("sets body text color to ivoire (readable against the dark nuit background)", () => {
     const b = lc(bodyRules(css));
-    expect(b).toMatch(/(^|[;\s])color\s*:\s*[^;]*(var\(--color-denim\)|#122c40)/);
+    expect(b).toMatch(/(^|[;\s])color\s*:\s*[^;]*var\(--color-ivoire\)/);
   });
 });

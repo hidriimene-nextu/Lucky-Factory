@@ -25,7 +25,13 @@ export function ProductActions({ product, className }: ProductActionsProps) {
   return (
     <div className={cx("flex items-center gap-4", className)}>
       {soldOut ? (
-        <Button size="lg" variant="outline" withIcon={false} disabled className="flex-1 sm:flex-none">
+        <Button
+          size="lg"
+          variant="outline"
+          withIcon={false}
+          disabled
+          className="flex-1 !border-ivoire/30 !bg-transparent !text-ivoire sm:flex-none"
+        >
           Sold out
         </Button>
       ) : (
@@ -44,7 +50,7 @@ export function ProductActions({ product, className }: ProductActionsProps) {
         aria-pressed={liked}
         onClick={() => setLiked((v) => !v)}
         className={cx(
-          "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-denim/20 text-denim transition-colors hover:bg-lilas/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-denim",
+          "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ivoire/25 text-ivoire transition-colors hover:bg-lilas/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lilas",
           liked && "border-lilas-deep",
         )}
       >

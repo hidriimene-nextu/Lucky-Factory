@@ -55,7 +55,7 @@ export function Header({ cartCount = 0, className }: HeaderProps) {
   return (
     <header className={cx("sticky top-0 z-40 pt-3", className)}>
       <div className="relative mx-[5%] sm:mx-[7%] lg:mx-[8%]">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-full border border-ivoire/10 bg-nuit/75 px-4 py-2.5 shadow-soft backdrop-blur-xl md:px-6 md:py-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-full border border-ivoire/10 bg-denim/80 px-4 py-2.5 shadow-soft backdrop-blur-xl md:px-6 md:py-3">
           <a href="/" aria-label="Lucky Factory — home" className="shrink-0">
             <Logo size="md" tone="ivoire" />
           </a>
@@ -65,7 +65,7 @@ export function Header({ cartCount = 0, className }: HeaderProps) {
             id={navId}
             aria-label="Main navigation"
             className={cx(
-              "absolute inset-x-3 top-full mt-2 rounded-3xl border border-ivoire/15 bg-nuit/90 shadow-card backdrop-blur-xl md:static md:mt-0 md:block md:rounded-none md:border-0 md:bg-transparent md:shadow-none md:backdrop-blur-none",
+              "absolute inset-x-3 top-full mt-2 rounded-3xl border border-ivoire/15 bg-denim/95 shadow-card backdrop-blur-xl md:static md:mt-0 md:block md:rounded-none md:border-0 md:bg-transparent md:shadow-none md:backdrop-blur-none",
               open ? "block" : "hidden",
             )}
           >

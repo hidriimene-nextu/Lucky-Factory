@@ -14,11 +14,7 @@ export const metadata: Metadata = {
 export default async function PersonnaliserPage() {
   const models = await listBagModels();
   return (
-    <main className="theme-dark relative -mt-[76px] min-h-screen px-4 pb-12 pt-[calc(76px+3rem)] sm:px-8 sm:pb-20 sm:pt-[calc(76px+5rem)]">
-      <div className="ambient-glow" aria-hidden="true">
-        <span />
-        <span />
-      </div>
+    <main className="relative min-h-screen px-4 py-12 sm:px-8 sm:py-20">
       <div className="relative">
         <header className="mx-auto mb-12 max-w-3xl text-center">
           <p className="text-xs uppercase tracking-[0.2em] text-lilas-deep">Made to order · Upcycled</p>

@@ -59,13 +59,13 @@ export default async function ProductPage({ params }: PageProps) {
         <ProductGallery images={images} productName={product.name} />
 
         <Reveal className="flex flex-col gap-6">
-          <h1 className="font-display text-4xl italic font-bold leading-tight text-denim lg:text-5xl">
+          <h1 className="font-display text-4xl italic font-bold leading-tight text-ivoire lg:text-5xl">
             {product.name}
           </h1>
 
           <PriceTag cents={product.price} className="text-2xl" />
 
-          <p className="font-body text-base leading-relaxed text-denim/90">{product.description}</p>
+          <p className="font-body text-base leading-relaxed text-ivoire/80">{product.description}</p>
 
           <VariantPicker current={product} currentFabric={fabric} siblings={siblings} />
 
@@ -73,7 +73,7 @@ export default async function ProductPage({ params }: PageProps) {
         </Reveal>
       </div>
 
-      <div className="mt-16 border-t border-denim/15 pt-8">
+      <div className="mt-16 border-t border-ivoire/15 pt-8">
         <TrustBadges />
       </div>
     </main>
