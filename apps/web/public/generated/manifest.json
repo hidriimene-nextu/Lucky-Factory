@@ -85,8 +85,8 @@
     "generated": false
   },
   "lucky-denim-indigo": {
-    "src": "/photos/denim-star-packshot.webp",
-    "alt": "Lucky Denim Indigo: denim ruched hobo bag with chrome star charms on a light grey background",
+    "src": "/photos/denim-indigo-packshot.webp",
+    "alt": "Lucky Denim Indigo: ruched indigo denim hobo bag with chrome star charms on a light grey background",
     "generated": false
   },
   "lucky-denim-glacier": {
@@ -120,8 +120,8 @@
     "generated": false
   },
   "lucky-denim-rock": {
-    "src": "/photos/silver-ruched-portrait.webp",
-    "alt": "Lucky Denim Rock: woman with a silver metallic studded hobo bag against a silver foil backdrop",
+    "src": "/photos/denim-rock-packshot.webp",
+    "alt": "Lucky Denim Rock: studded black faux leather hobo bag on a light grey background",
     "generated": false
   },
   "lucky-baguette-papillons": {
@@ -142,6 +142,51 @@
   "lucky-tote-velours": {
     "src": "/photos/velvet-pink-packshot.webp",
     "alt": "Lucky Tote Velvet: studded pink velvet hobo bag with a heart patch on a light grey background",
+    "generated": false
+  },
+  "lucky-denim-rock-1": {
+    "src": "/photos/denim-rock-packshot.webp",
+    "alt": "Lucky Denim Rock: studded black faux leather hobo bag on a light grey background",
+    "generated": false
+  },
+  "lucky-denim-rock-2": {
+    "src": "/photos/denim-rock-worn.webp",
+    "alt": "Lucky Denim Rock: woman crouching with a studded black faux leather hobo bag",
+    "generated": false
+  },
+  "lucky-denim-rock-3": {
+    "src": "/photos/denim-rock-detail.webp",
+    "alt": "Lucky Denim Rock: close-up of the studded black bag carried by hand",
+    "generated": false
+  },
+  "lucky-denim-rock-4": {
+    "src": "/photos/denim-rock-label.webp",
+    "alt": "Lucky Denim Rock: Lucky Factory label inside the black studded bag",
+    "generated": false
+  },
+  "lucky-denim-indigo-1": {
+    "src": "/photos/denim-indigo-packshot.webp",
+    "alt": "Lucky Denim Indigo: ruched indigo denim hobo bag with chrome star charms on a light grey background",
+    "generated": false
+  },
+  "lucky-denim-indigo-2": {
+    "src": "/photos/denim-indigo-packshot-angle.webp",
+    "alt": "Lucky Denim Indigo: three-quarter view of the indigo denim bag with star charms",
+    "generated": false
+  },
+  "lucky-denim-indigo-3": {
+    "src": "/photos/denim-indigo-worn.webp",
+    "alt": "Lucky Denim Indigo: woman carrying the indigo denim bag with star charms",
+    "generated": false
+  },
+  "lucky-denim-indigo-4": {
+    "src": "/photos/denim-indigo-model.webp",
+    "alt": "Lucky Denim Indigo: seated woman wearing the indigo denim bag with star charms",
+    "generated": false
+  },
+  "lucky-denim-indigo-5": {
+    "src": "/photos/denim-indigo-label.webp",
+    "alt": "Lucky Denim Indigo: Lucky Factory label inside the indigo denim bag",
     "generated": false
   }
 }
