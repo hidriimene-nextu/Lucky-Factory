@@ -788,7 +788,12 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
         key={step}
         data-wizard-panel=""
         data-step={WIZARD_STEPS[step]}
-        className="rounded-[2rem] border border-argent/60 bg-white/70 p-6 shadow-card backdrop-blur-sm sm:p-10"
+        // text-denim explicite : cette coquille garde sa propre surface
+        // claire (bg-white/70) sur un site désormais sombre par défaut ;
+        // sans ça, tout texte interne qui ne fixe pas sa propre couleur
+        // hérite de l'ivoire ambiant du body et devient illisible ici
+        // (ex : le prix du modèle, les pills "Handles" non cochées).
+        className="rounded-[2rem] border border-argent/60 bg-white/70 p-6 text-denim shadow-card backdrop-blur-sm sm:p-10"
         style={reduced ? undefined : { animation: "lf-wizard-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both" }}
       >
         {content}
