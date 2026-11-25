@@ -169,3 +169,74 @@
     animation: none;
   }
 }
+
+/*
+ * Scène 3D du Hero (reproduit docs/Lucky_Factory.html, #stage3d) : un
+ * conteneur en perspective dont l'inclinaison globale suit le pointeur
+ * (--px/--py écrites en JS par HeroStage.tsx), et des calques (.hero-layer)
+ * positionnés en absolu, chacun avec sa propre profondeur de parallaxe
+ * (--d, translate3d) et son propre plan de profondeur (--z, translateZ).
+ */
+.hero-stage-wrap {
+  position: relative;
+  perspective: 1300px;
+}
+
+.hero-stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 9deg));
+  transition: transform 300ms ease-out;
+}
+
+.hero-layer {
+  position: absolute;
+  transform-style: preserve-3d;
+  transform: translate3d(
+    calc(var(--px, 0) * var(--d, 0) * 1px),
+    calc(var(--py, 0) * var(--d, 0) * 1px),
+    var(--z, 0px)
+  );
+  transition: transform 300ms ease-out;
+}
+
+/* Léger flottement vertical continu, avec une rotation tenue (--r) et un délai propre à chaque calque (--dl). */
+.hero-float {
+  animation: hero-float 7s ease-in-out infinite;
+  animation-delay: var(--dl, 0s);
+}
+
+@keyframes hero-float {
+  50% {
+    transform: translateY(-14px) rotate(var(--r, 0deg));
+  }
+}
+
+/* Rotation 3D continue sur elles-mêmes, pour deux des breloques seulement (cf. maquette). */
+.hero-spin {
+  animation: hero-spin3d 9s linear infinite;
+  transform-style: preserve-3d;
+}
+
+.hero-spin-slow {
+  animation-duration: 12s;
+}
+
+@keyframes hero-spin3d {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage,
+  .hero-layer {
+    transform: none !important;
+    transition: none !important;
+  }
+  .hero-float,
+  .hero-spin {
+    animation: none;
+  }
+}

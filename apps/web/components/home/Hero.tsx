@@ -1,15 +1,17 @@
 import { Button } from "@lf/ui/components/Button";
-import { MagneticButton } from "@lf/ui/motion/MagneticButton";
 import { getImage } from "../../lib/images";
-import { HeroObjects } from "./HeroObjects";
+import { HeroStage } from "./HeroStage";
 
 /**
- * Home hero — "dark chrome Y2K" composition (step 1/N of the visual
- * refresh): text column on the left (unchanged headline/subtitle/CTAs, plus
- * a new social proof row) and, on the right, the main hero photo layered
- * with two overlapping lifestyle photos and the floating chrome charms
- * (HeroObjects), echoing the reference mockup's stacked photo cards without
- * a new color palette (same denim/lilas/ivoire tokens, glass surfaces).
+ * Home hero — "dark chrome Y2K" composition : colonne de texte à gauche
+ * (titre/sous-titre/CTA, puis une ligne de preuve sociale) et, à droite,
+ * la scène 3D (HeroStage) qui reproduit fidèlement le positionnement et le
+ * mouvement des calques de la maquette de référence (docs/Lucky_Factory.html) :
+ * trois photos en parallaxe à profondeur variable + quatre breloques
+ * chromées flottantes (deux d'entre elles tournant en continu), le tout
+ * inclinable au pointeur. Les CTA n'ont plus d'effet "magnétique" qui suit
+ * le curseur (jugé trop prononcé) : ils se contentent d'un léger
+ * soulèvement au survol, comme dans la maquette (transform:translateY(-2px)).
  */
 
 const PROOF_ITEMS = [
@@ -54,26 +56,22 @@ export function Hero() {
             Premium, sustainable and personalized upcycled handbags.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <MagneticButton>
-              <Button
-                href="/boutique"
-                size="lg"
-                withIcon={false}
-                className="!bg-ivoire !text-denim hover:!bg-white"
-              >
-                Shop the collection <span aria-hidden="true">→</span>
-              </Button>
-            </MagneticButton>
-            <MagneticButton>
-              <Button
-                href="/personnaliser"
-                size="lg"
-                withIcon={false}
-                className="!bg-lilas !text-denim hover:!bg-lilas-deep"
-              >
-                Create your bag <span aria-hidden="true">+</span>
-              </Button>
-            </MagneticButton>
+            <Button
+              href="/boutique"
+              size="lg"
+              withIcon={false}
+              className="!bg-ivoire !text-denim hover:!bg-white"
+            >
+              Shop the collection <span aria-hidden="true">→</span>
+            </Button>
+            <Button
+              href="/personnaliser"
+              size="lg"
+              withIcon={false}
+              className="!bg-lilas !text-denim hover:!bg-lilas-deep"
+            >
+              Create your bag <span aria-hidden="true">+</span>
+            </Button>
           </div>
 
           <ul
@@ -89,54 +87,7 @@ export function Hero() {
           </ul>
         </div>
 
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-sm md:max-w-none md:aspect-[5/6]">
-          <div
-            data-testid="hero-card"
-            className="glass absolute inset-0 z-0 overflow-hidden rounded-[2rem] shadow-card md:rounded-[2.75rem]"
-          >
-            <img
-              src={hero.src}
-              alt={hero.alt}
-              width={1200}
-              height={1500}
-              fetchPriority="high"
-              className="h-full w-full object-cover"
-            />
-          </div>
-
-          <div
-            data-testid="hero-lifestyle-1"
-            className="glass absolute -left-6 bottom-10 z-20 w-32 -rotate-6 overflow-hidden rounded-2xl shadow-card md:-left-14 md:bottom-14 md:w-44"
-          >
-            <img
-              src={sideA.src}
-              alt={sideA.alt}
-              width={400}
-              height={500}
-              className="h-40 w-full object-cover md:h-56"
-            />
-          </div>
-
-          <div
-            data-testid="hero-lifestyle-2"
-            className="glass absolute -right-4 top-8 z-20 w-28 rotate-6 overflow-hidden rounded-2xl shadow-card md:-right-10 md:top-10 md:w-40"
-          >
-            <img
-              src={sideB.src}
-              alt={sideB.alt}
-              width={400}
-              height={500}
-              className="h-36 w-full object-cover md:h-48"
-            />
-          </div>
-
-          <div
-            data-testid="hero-star"
-            className="pointer-events-none absolute -right-6 -top-10 z-30 h-20 w-20 opacity-90 md:-right-10 md:-top-14 md:h-28 md:w-28"
-          >
-            <HeroObjects className="h-full w-full" />
-          </div>
-        </div>
+        <HeroStage hero={hero} sideA={sideA} sideB={sideB} />
         </div>
       </section>
     </div>
