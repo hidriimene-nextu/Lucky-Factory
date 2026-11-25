@@ -7,7 +7,10 @@ import type { CSSProperties } from "react";
  * name.
  */
 export const SWATCH_COLORS: Record<string, string> = {
-  indigo: "#2f3f73",
+  // Aligné sur le bleu denim de la charte (--color-denim / tokens.denim),
+  // pour que la pastille de couleur "indigo" (jean brut) corresponde au
+  // vrai bleu denim utilisé partout ailleurs sur le site.
+  indigo: "#122C40",
   "glacier blue": "#a9cfe3",
   black: "#1c1c1f",
   burgundy: "#6d1b2c",
