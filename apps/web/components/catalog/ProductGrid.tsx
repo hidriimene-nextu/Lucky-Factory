@@ -11,14 +11,14 @@ export interface ProductGridProps {
 export function ProductGrid({ products }: ProductGridProps) {
   if (products.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-5 rounded-3xl border border-argent/40 bg-ivoire px-6 py-16 text-center">
-        <p className="font-display text-2xl text-denim">No products match these filters right now.</p>
-        <p className="max-w-md text-sm text-denim/70">
+      <div className="flex flex-col items-center gap-5 rounded-3xl border border-ivoire/15 bg-ivoire/[0.055] px-6 py-16 text-center backdrop-blur-sm">
+        <p className="font-display text-2xl text-ivoire">No products match these filters right now.</p>
+        <p className="max-w-md text-sm text-ivoire/70">
           Our bags are made in small batches: check back soon or browse the rest of the collection.
         </p>
         <a
           href="/boutique"
-          className="inline-flex items-center rounded-full bg-denim px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-ivoire transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-denim"
+          className="inline-flex items-center rounded-full bg-lilas-deep px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-ivoire transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilas"
         >
           Clear filters
         </a>

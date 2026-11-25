@@ -179,6 +179,43 @@
 }
 
 /*
+ * Micro-tilt 3D + reflet au pointeur, pour les cartes "verre" du catalogue
+ * (reproduit docs/Lucky_Factory.html, .card/[data-tilt]/.glare) : le
+ * composant pose lui-même --rx/--ry/--mx/--my via onPointerMove et ajoute
+ * .tilt-live au survol.
+ */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+[data-tilt].tilt-live {
+  transition: transform 0.06s linear;
+}
+
+.card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.22), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+[data-tilt].tilt-live .card-glare {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt] {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/*
  * Scène 3D du Hero (reproduit docs/Lucky_Factory.html, #stage3d) : un
  * conteneur en perspective dont l'inclinaison globale suit le pointeur
  * (--px/--py écrites en JS par HeroStage.tsx), et des calques (.hero-layer)

@@ -18,7 +18,9 @@ export function SortSelect({ sort, searchParams }: SortSelectProps) {
             href={withParam(searchParams, "sort", value === "newest" ? undefined : value)}
             aria-current={sort === value ? "true" : undefined}
             className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs transition-colors ${
-              sort === value ? "border-denim bg-denim text-ivoire" : "border-ivoire/25 text-ivoire/70 hover:border-ivoire"
+              sort === value
+                ? "border-lilas-deep bg-lilas-deep text-ivoire"
+                : "border-ivoire/25 text-ivoire/70 hover:border-ivoire"
             }`}
           >
             {SORT_LABELS[value]}{" "}

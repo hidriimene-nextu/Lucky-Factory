@@ -1,6 +1,6 @@
-import type { CSSProperties } from "react";
 import type { Fabric, Product } from "@lf/core/schemas";
 import { MATERIAL_LABELS } from "@lf/ui/product/format";
+import { swatchStyle } from "@lf/ui/product/swatchColors";
 import { cx } from "@lf/ui/components/cx";
 
 /** A sibling product (same bag model) together with its fabric. */
@@ -20,26 +20,6 @@ export interface VariantPickerProps {
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-/** Pale, readable swatch colors for the fabric colors seen in the catalogue. */
-const SWATCH_COLORS: Record<string, string> = {
-  indigo: "#2f3f73",
-  "glacier blue": "#a9cfe3",
-  black: "#1c1c1f",
-  burgundy: "#6d1b2c",
-  silver: "#c6c6cd",
-  lilac: "#c6b5e5",
-  camel: "#b98a52",
-  ecru: "#ece4d3",
-  "powder pink": "#eccfd6",
-  cream: "#f3ecd9",
-  multicolour: "linear-gradient(135deg,#c6b5e5,#a9cfe3,#eccfd6)",
-};
-
-function swatchStyle(color: string): CSSProperties {
-  const value = SWATCH_COLORS[color] ?? "#d9d9dd";
-  return value.startsWith("linear-gradient") ? { backgroundImage: value } : { backgroundColor: value };
 }
 
 /**
