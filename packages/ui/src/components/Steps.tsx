@@ -20,22 +20,22 @@ export function Steps({ steps, current, className, ...rest }: StepsProps) {
             data-state={state}
             className={cx(
               "flex items-center gap-2 uppercase tracking-[0.14em] transition-colors duration-300",
-              state === "todo" ? "text-denim/40" : "text-denim",
+              state === "todo" ? "text-ivoire/35" : "text-ivoire",
               isCurrent && "font-semibold",
             )}
           >
             <span
               className={cx(
                 "inline-flex h-7 w-7 items-center justify-center rounded-full border text-[11px] transition-all duration-300",
-                state === "done" && "border-denim bg-denim text-ivoire",
+                state === "done" && "border-lilas-deep bg-lilas-deep text-ivoire",
                 isCurrent && "border-lilas-deep bg-lilas text-denim shadow-soft",
-                state === "todo" && "border-argent bg-white/70",
+                state === "todo" && "border-ivoire/20 bg-transparent",
               )}
             >
               {state === "done" ? <span aria-hidden="true">✓</span> : i + 1}
             </span>
             <span>{step}</span>
-            {i < steps.length - 1 && <span aria-hidden="true" className="ml-1 h-px w-6 bg-argent sm:w-10" />}
+            {i < steps.length - 1 && <span aria-hidden="true" className="ml-1 h-px w-6 bg-ivoire/15 sm:w-10" />}
           </li>
         );
       })}

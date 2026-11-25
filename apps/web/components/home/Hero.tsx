@@ -26,7 +26,10 @@ export function Hero() {
   const sideB = getImage("lifestyle-4");
 
   return (
-    <div className="theme-dark relative overflow-hidden">
+    // -mt/pt : le fond sombre remonte derrière le header (sticky, transparent
+    // en dehors de sa pastille) pour qu'il n'y ait plus de bande claire
+    // visible tout en haut de la page entre le header et le Hero.
+    <div className="theme-dark relative -mt-[76px] overflow-hidden pt-[76px]">
       <div className="ambient-glow" aria-hidden="true">
         <span />
         <span />

@@ -48,7 +48,7 @@ export default async function Page({ searchParams }: PageProps) {
   const products = sortProducts(filtered, query.sort);
 
   return (
-    <main className="theme-dark relative w-full px-5 pb-24 pt-16 sm:px-8 lg:pt-24">
+    <main className="theme-dark relative -mt-[76px] w-full px-5 pb-24 pt-[calc(76px+4rem)] sm:px-8 lg:pt-[calc(76px+6rem)]">
       <div className="ambient-glow" aria-hidden="true">
         <span />
         <span />
