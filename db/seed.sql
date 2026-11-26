@@ -20,19 +20,22 @@ INSERT INTO users (id, email, name, role, created_at) VALUES
 -- -----------------------------------------------------------------------------
 -- Bag models (patterns)
 -- -----------------------------------------------------------------------------
+-- Prix de base à 250 € pour les quatre modèles : la personnalisation ("Create
+-- your bag") ne propose plus de choisir la forme (elle est désormais unique),
+-- seuls les détails (DETAIL_PRICES, @lf/core/pricing) s'ajoutent en supplément.
 INSERT INTO bag_models (id, slug, name, description, base_price, width_cm, height_cm, depth_cm, min_fabric_cm2, handle_options, image_key) VALUES
   ('b0000000-0000-4000-8000-000000000001', 'lucky-denim', 'Lucky Denim',
    'Our signature bag: a structured shoulder bag designed to showcase reclaimed denim at its best.',
-   14900, 30, 22, 10, 2400, '{"courte","longue","bandouliere"}', 'model-lucky-denim'),
+   25000, 30, 22, 10, 2400, '{"courte","longue","bandouliere"}', 'model-lucky-denim'),
   ('b0000000-0000-4000-8000-000000000002', 'lucky-hobo', 'Lucky Hobo',
    'A soft half-moon silhouette with a Y2K spirit, gathered and ruched, made to tuck neatly under the arm.',
-   13900, 34, 24, 8, 2600, '{"courte","chaine"}', 'model-lucky-hobo'),
+   25000, 34, 24, 8, 2600, '{"courte","chaine"}', 'model-lucky-hobo'),
   ('b0000000-0000-4000-8000-000000000003', 'lucky-baguette', 'Lucky Baguette',
    'The retro mini baguette, the perfect companion for evenings out in Bordeaux.',
-   12000, 26, 13, 6, 1300, '{"courte","chaine","bandouliere"}', 'model-lucky-baguette'),
+   25000, 26, 13, 6, 1300, '{"courte","chaine","bandouliere"}', 'model-lucky-baguette'),
   ('b0000000-0000-4000-8000-000000000004', 'lucky-tote', 'Lucky Tote',
    'The roomy everyday tote, large enough to carry a 14-inch laptop.',
-   18000, 40, 35, 12, 4200, '{"courte","longue"}', 'model-lucky-tote');
+   25000, 40, 35, 12, 4200, '{"courte","longue"}', 'model-lucky-tote');
 
 -- -----------------------------------------------------------------------------
 -- Upcycled fabrics: 9 fabrics covering the 8 materials other than "autre", 3 rarity tiers
