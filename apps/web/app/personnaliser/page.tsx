@@ -8,11 +8,20 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Customize my bag",
   description:
-    "Turn a garment you love into a one-of-a-kind bag: photo, fabric analysis, model choice and an instant preview.",
+    "Turn a garment you love into a one-of-a-kind bag: photo, fabric analysis, handles, finishes and an instant preview.",
 };
+
+/**
+ * Every bag Lucky Factory makes now shares the same signature shape, so the
+ * wizard no longer asks the customer to pick one — it always builds from
+ * this single model (falling back to whichever one exists, if the catalog
+ * is ever missing "lucky-hobo").
+ */
+const SHARED_MODEL_SLUG = "lucky-hobo";
 
 export default async function PersonnaliserPage() {
   const models = await listBagModels();
+  const model = models.find((m) => m.slug === SHARED_MODEL_SLUG) ?? models[0] ?? null;
   return (
     <main className="relative min-h-screen px-4 py-12 sm:px-8 sm:py-20">
       <div className="relative">
@@ -21,10 +30,10 @@ export default async function PersonnaliserPage() {
           <h1 className="mt-4 font-display text-4xl text-ivoire sm:text-5xl">Create your bag</h1>
           <p className="mt-4 text-base text-ivoire/70">
             Give a second life to a garment that feels like you. Send us a photo, our AI analyzes the fabric,
-            then build your model and see an instant preview before you order.
+            then pick your finishes and see an instant preview before you order.
           </p>
         </header>
-        <CustomizeWizard models={models} />
+        <CustomizeWizard model={model} />
       </div>
     </main>
   );

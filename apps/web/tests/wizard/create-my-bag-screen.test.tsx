@@ -17,7 +17,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { CustomizeWizard } from "../../components/customize/CustomizeWizard";
-import { MODELS, norm, stubBrowser } from "./helpers";
+import { MODEL, norm, stubBrowser } from "./helpers";
 
 beforeEach(() => {
   stubBrowser();
@@ -29,13 +29,13 @@ afterEach(() => {
 
 describe("Screen 04 — Create my bag", () => {
   it("shows the heading « Drop your garment »", () => {
-    render(<CustomizeWizard models={MODELS} />);
+    render(<CustomizeWizard model={MODEL} />);
     const heading = screen.getByRole("heading", { name: /Drop your garment/i });
     expect(heading).toBeTruthy();
   });
 
   it("renders a dashed lilac drag-and-drop zone with English upload copy", () => {
-    render(<CustomizeWizard models={MODELS} />);
+    render(<CustomizeWizard model={MODEL} />);
     const zone = screen.getByTestId("drop-zone");
     expect(zone.getAttribute("data-tone")).toBe("lilac");
     expect(getComputedStyle(zone).borderStyle).toBe("dashed");

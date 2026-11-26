@@ -5,15 +5,13 @@ import { CART_STORAGE_KEY } from "@lf/ui/cart/use-cart";
 import * as WizardModule from "../../components/customize/CustomizeWizard";
 
 const mod = WizardModule as unknown as Record<string, unknown>;
-const CustomizeWizard = (mod.CustomizeWizard ?? mod.default) as (p: { models: typeof MODELS }) => React.JSX.Element;
+const CustomizeWizard = (mod.CustomizeWizard ?? mod.default) as (p: { model: typeof MODEL }) => React.JSX.Element;
 import {
   ANALYSIS,
   CUSTOM_ID,
   CUSTOM_NAME,
   IMAGE_URL,
-  MODEL_A,
-  MODEL_B,
-  MODELS,
+  MODEL,
   PREVIEW_PRICE,
   PREVIEW_URL,
   bodyText,
@@ -22,7 +20,7 @@ import {
   choosePhoto,
   detailCheckbox,
   goToAnalysis,
-  goToModel,
+  goToOptions,
   goToPreview,
   goToSummary,
   handleValues,
@@ -46,7 +44,7 @@ afterEach(() => {
 
 function setup(overrides?: Parameters<typeof mockFetch>[0]) {
   const fetchMock = mockFetch(overrides);
-  render(<CustomizeWizard models={MODELS} />);
+  render(<CustomizeWizard model={MODEL} />);
   return fetchMock;
 }
 
@@ -58,7 +56,7 @@ function currentStep(): string {
 describe("CustomizeWizard — Photo step", () => {
   it("shows the 5 steps and marks \"Photo\" as the current step", () => {
     setup();
-    for (const label of ["Photo", "Analysis", "Model", "Preview", "Summary"]) {
+    for (const label of ["Photo", "Analysis", "Options", "Preview", "Summary"]) {
       expect(bodyText()).toContain(label);
     }
     expect(document.querySelectorAll('[aria-current="step"]').length).toBe(1);
@@ -144,32 +142,26 @@ describe("CustomizeWizard — Analysis step", () => {
   });
 });
 
-describe("CustomizeWizard — Model step", () => {
-  it("offers models, details, and handles that follow the chosen model", async () => {
+describe("CustomizeWizard — Options step", () => {
+  it("offers no model choice, only handles and details for the one shared shape", async () => {
     setup();
-    await goToModel();
-    expect(currentStep()).toContain("Model");
-    const radioA = screen.getByRole("radio", { name: new RegExp(MODEL_A.name) });
-    const radioB = screen.getByRole("radio", { name: new RegExp(MODEL_B.name) });
-    expect(radioA).toBeTruthy();
-    expect(radioB).toBeTruthy();
+    await goToOptions();
+    expect(currentStep()).toContain("Options");
+    // Every bag shares the same shape: no "pick a model" radios at all.
+    expect(screen.queryByRole("group", { name: /^model$/i })).toBeNull();
 
     const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
     expect(boxes.length).toBe(Object.keys(DETAIL_PRICES).length);
     for (const key of Object.keys(DETAIL_PRICES)) expect(detailCheckbox(key)).toBeTruthy();
 
-    fireEvent.click(radioA);
-    expect(handleValues().sort()).toEqual([...MODEL_A.handleOptions].sort());
-    fireEvent.click(radioB);
-    expect(handleValues().sort()).toEqual([...MODEL_B.handleOptions].sort());
+    expect(handleValues().sort()).toEqual([...MODEL.handleOptions].sort());
   });
 });
 
 describe("CustomizeWizard — Preview step", () => {
   it("sends {imageUrl, bagModelId, options} to POST /api/preview", async () => {
     const fetchMock = setup();
-    await goToModel();
-    fireEvent.click(screen.getByRole("radio", { name: new RegExp(MODEL_B.name) }));
+    await goToOptions();
     chooseHandle("chainette");
     fireEvent.click(detailCheckbox("doublure-satin"));
     fireEvent.click(detailCheckbox("clous"));
@@ -179,7 +171,7 @@ describe("CustomizeWizard — Preview step", () => {
     expect((call[1] as RequestInit).method?.toUpperCase()).toBe("POST");
     const body = await jsonBody(call);
     expect(body.imageUrl).toBe(IMAGE_URL);
-    expect(body.bagModelId).toBe(MODEL_B.id);
+    expect(body.bagModelId).toBe(MODEL.id);
     const options = body.options as { anses: string; details: string[] };
     expect(options.anses).toBe("chainette");
     expect([...options.details].sort()).toEqual(["clous", "doublure-satin"]);
@@ -195,13 +187,12 @@ describe("CustomizeWizard — Preview step", () => {
     expect(PREVIEW_PRICE).toBe(19000);
   });
 
-  it("\"Edit\" brings you back to the Model step", async () => {
+  it("\"Edit\" brings you back to the Options step", async () => {
     setup();
     await goToPreview();
     fireEvent.click(screen.getByRole("button", { name: /Edit/i }));
     await screen.findByRole("button", { name: /See preview/i });
-    expect(currentStep()).toContain("Model");
-    expect(screen.getByRole("radio", { name: new RegExp(MODEL_A.name) })).toBeTruthy();
+    expect(currentStep()).toContain("Options");
   });
 });
 
@@ -218,7 +209,7 @@ describe("CustomizeWizard — Summary step", () => {
     expect(body.imageUrl).toBe(IMAGE_URL);
     expect(body.analysis).toEqual(ANALYSIS);
     expect(body.previewUrl).toBe(PREVIEW_URL);
-    expect(body.bagModelId).toBe(MODEL_A.id);
+    expect(body.bagModelId).toBe(MODEL.id);
     expect(body.options).toEqual({ anses: "longue", details: ["clous"] });
   });
 

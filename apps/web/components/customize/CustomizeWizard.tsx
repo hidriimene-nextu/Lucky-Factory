@@ -22,14 +22,17 @@ import { formatPrice, MATERIAL_LABELS } from "@lf/ui/product/format";
 import { ChromeFallback } from "@lf/ui/three/ChromeFallback";
 import { usePrefersReducedMotion } from "@lf/ui/motion/reduced";
 import { PREVIEW_COLORS, type PreviewColor } from "@lf/ai/preview";
-import { getImage } from "../../lib/images";
 
 /* -------------------------------------------------------------------------- */
 /* Constants and labels                                                       */
 /* -------------------------------------------------------------------------- */
 
-/** Labels for the wizard's steps. */
-export const WIZARD_STEPS = ["Photo", "Analysis", "Model", "Preview", "Summary"] as const;
+/**
+ * Labels for the wizard's steps. Every bag we make shares the same shape, so
+ * there is no "pick a model" step anymore: step 3 only covers handles and
+ * optional details (the only things that add to the base price).
+ */
+export const WIZARD_STEPS = ["Photo", "Analysis", "Options", "Preview", "Summary"] as const;
 
 /** Accepted file types for the photo. */
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -136,8 +139,12 @@ function StepHeading({ title, intro }: { title: string; intro: string }) {
 /* -------------------------------------------------------------------------- */
 
 export interface CustomizeWizardProps {
-  /** Available bag models. */
-  models: BagModel[];
+  /**
+   * The single bag shape every custom order is made from (every bag we make
+   * shares the same shape, so the customer no longer picks a model).
+   * `null` only if no bag model exists in the catalog yet.
+   */
+  model: BagModel | null;
 }
 
 interface PreviewResult {
@@ -151,7 +158,7 @@ interface CreatedCustomization {
   name: string;
 }
 
-export function CustomizeWizard({ models }: CustomizeWizardProps) {
+export function CustomizeWizard({ model }: CustomizeWizardProps) {
   const reduced = usePrefersReducedMotion();
   const { add } = useCart();
   const inputId = useId();
@@ -171,9 +178,8 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
-  // Step 3: model.
-  const [modelId, setModelId] = useState<string | null>(models[0]?.id ?? null);
-  const [anses, setAnses] = useState<string>(models[0]?.handleOptions[0] ?? "");
+  // Step 3: options (handles + details; the shape itself is fixed).
+  const [anses, setAnses] = useState<string>(model?.handleOptions[0] ?? "");
   const [details, setDetails] = useState<string[]>([]);
 
   // Step 4: preview.
@@ -190,8 +196,6 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<CreatedCustomization | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-
-  const model = models.find((m) => m.id === modelId) ?? null;
 
   // Releases the local preview URL.
   useEffect(() => {
@@ -285,11 +289,6 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
   };
 
   /* ----------------------------- Step 3 ------------------------------------ */
-
-  const selectModel = (m: BagModel) => {
-    setModelId(m.id);
-    if (!m.handleOptions.includes(anses)) setAnses(m.handleOptions[0] ?? "");
-  };
 
   const toggleDetail = (key: string) => {
     setDetails((prev) => (prev.includes(key) ? prev.filter((d) => d !== key) : [...prev, key]));
@@ -546,48 +545,10 @@ export function CustomizeWizard({ models }: CustomizeWizardProps) {
     content = (
       <div>
         <StepHeading
-          title="Choose your model"
-          intro="Select the shape of your future bag, its handles and the finishes that will make it unique."
+          title="Pick your finishes"
+          intro="Every Lucky Factory bag shares the same signature shape. Choose your handles and the finishes that will make it unique."
         />
-        {models.length === 0 ? (
-          <ErrorAlert>No models are available right now. Check back soon!</ErrorAlert>
-        ) : (
-          <fieldset>
-            <legend className="mb-3 text-xs uppercase tracking-[0.14em] text-denim/60">Model</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {models.map((m) => {
-                const checked = m.id === modelId;
-                const img = getImage(m.imageKey);
-                return (
-                  <label
-                    key={m.id}
-                    className={`flex cursor-pointer gap-4 rounded-3xl border bg-white/80 p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card ${
-                      checked ? "border-lilas-deep ring-2 ring-lilas" : "border-argent/70"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="bag-model"
-                      value={m.id}
-                      checked={checked}
-                      onChange={() => selectModel(m)}
-                      className="sr-only"
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img.src} alt="" aria-hidden="true" className="h-20 w-20 rounded-2xl object-cover" />
-                    <span className="flex flex-col">
-                      <span className="font-display text-lg text-denim">{m.name}</span>
-                      <span className="text-xs text-denim/60">
-                        {m.sizeCm.w} × {m.sizeCm.h} × {m.sizeCm.d} cm
-                      </span>
-                      <span className="mt-auto text-sm font-medium">from {formatPrice(m.basePrice)}</span>
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        )}
+        {!model && <ErrorAlert>No bag model is available right now. Check back soon!</ErrorAlert>}
 
         {model && (
           <fieldset className="mt-8">

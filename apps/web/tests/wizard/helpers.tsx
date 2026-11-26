@@ -2,31 +2,19 @@ import { vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { BagModel, FabricAnalysis } from "@lf/core/schemas";
 
-export const MODEL_A: BagModel = {
+// Every bag Lucky Factory makes now shares this one signature shape — the
+// wizard no longer lets the customer pick between several models.
+export const MODEL: BagModel = {
   id: "b0000000-0000-4000-8000-0000000000a1",
-  slug: "alpha-tote",
-  name: "Alpha Tote",
-  description: "Un cabas spacieux.",
-  basePrice: 15000,
-  sizeCm: { w: 40, h: 35, d: 12 },
-  minFabricCm2: 3000,
-  handleOptions: ["courte", "longue"],
-  imageKey: "model-alpha-tote",
+  slug: "lucky-hobo",
+  name: "Lucky Hobo",
+  description: "Une silhouette demi-lune, froncée, à glisser sous le bras.",
+  basePrice: 25000,
+  sizeCm: { w: 34, h: 24, d: 8 },
+  minFabricCm2: 2600,
+  handleOptions: ["courte", "longue", "bandouliere", "chaine", "chainette"],
+  imageKey: "model-lucky-hobo",
 };
-
-export const MODEL_B: BagModel = {
-  id: "b0000000-0000-4000-8000-0000000000b2",
-  slug: "beta-pochette",
-  name: "Beta Pochette",
-  description: "Une petite pochette.",
-  basePrice: 9000,
-  sizeCm: { w: 22, h: 14, d: 4 },
-  minFabricCm2: 1200,
-  handleOptions: ["bandouliere", "chainette"],
-  imageKey: "model-beta-pochette",
-};
-
-export const MODELS: BagModel[] = [MODEL_A, MODEL_B];
 
 export const ANALYSIS: FabricAnalysis = {
   adapte: true,
@@ -35,7 +23,7 @@ export const ANALYSIS: FabricAnalysis = {
   etat: "bon",
   defauts: [],
   surface_cm2: 5000,
-  modeles_compatibles: ["alpha-tote"],
+  modeles_compatibles: ["lucky-hobo"],
   raison: "Toile de jean épaisse et en bon état.",
   confiance: 0.9,
 };
@@ -44,7 +32,7 @@ export const IMAGE_URL = "data:image/webp;base64,AAAA";
 export const PREVIEW_URL = "https://cdn.test/preview-123.png";
 export const PREVIEW_PRICE = 19000;
 export const CUSTOM_ID = "c0000000-0000-4000-8000-000000000123";
-export const CUSTOM_NAME = "Custom bag – Alpha Tote";
+export const CUSTOM_NAME = "Custom bag – Lucky Hobo";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -132,8 +120,8 @@ export async function goToAnalysis(): Promise<void> {
   await screen.findByRole("button", { name: /Continue/i });
 }
 
-/** Step 1 -> 3. */
-export async function goToModel(): Promise<void> {
+/** Step 1 -> 3 (Options: handles + details, no model to pick anymore). */
+export async function goToOptions(): Promise<void> {
   await goToAnalysis();
   fireEvent.click(screen.getByRole("button", { name: /Continue/i }));
   await screen.findByRole("button", { name: /See preview/i });
@@ -177,10 +165,9 @@ export function detailCheckbox(key: string): HTMLInputElement {
   return box;
 }
 
-/** Step 1 -> 4 with Alpha Tote, "longue" handles, "clous" detail. */
+/** Step 1 -> 4 with "longue" handles and the "clous" detail. */
 export async function goToPreview(): Promise<void> {
-  await goToModel();
-  fireEvent.click(screen.getByRole("radio", { name: new RegExp(MODEL_A.name) }));
+  await goToOptions();
   chooseHandle("longue");
   fireEvent.click(detailCheckbox("clous"));
   fireEvent.click(screen.getByRole("button", { name: /See preview/i }));
