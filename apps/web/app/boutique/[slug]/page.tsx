@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getFabricById, getProductBySlug, listProducts } from "@lf/db/catalog";
+import { getProductBySlug } from "@lf/db/catalog";
 import { PriceTag } from "@lf/ui/product/PriceTag";
 import { Reveal } from "@lf/ui/motion/Reveal";
 import { getImage } from "../../../lib/images";
 import { ProductActions } from "../../../components/product/ProductActions";
 import { ProductGallery } from "../../../components/product/ProductGallery";
 import { TrustBadges } from "../../../components/product/TrustBadges";
-import { VariantPicker, type SiblingWithFabric } from "../../../components/product/VariantPicker";
 
 export const dynamic = "force-dynamic";
 
@@ -34,20 +33,6 @@ export default async function ProductPage({ params }: PageProps) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [fabric, allProducts] = await Promise.all([
-    getFabricById(product.fabricId),
-    listProducts(),
-  ]);
-
-  // Sibling products of the same bag model, used to build the Material and
-  // Color rows (mockup screen 03).
-  const siblingProducts = allProducts.filter((p) => p.bagModelId === product.bagModelId);
-  const siblingFabrics = await Promise.all(siblingProducts.map((p) => getFabricById(p.fabricId)));
-  const siblings: SiblingWithFabric[] = siblingProducts.map((p, i) => ({
-    product: p,
-    fabric: siblingFabrics[i] ?? null,
-  }));
-
   const images = product.imageKeys.map((key) => ({
     src: getImage(key).src,
     alt: product.name,
@@ -66,8 +51,6 @@ export default async function ProductPage({ params }: PageProps) {
           <PriceTag cents={product.price} className="text-2xl" />
 
           <p className="font-body text-base leading-relaxed text-ivoire/80">{product.description}</p>
-
-          <VariantPicker current={product} currentFabric={fabric} siblings={siblings} />
 
           <ProductActions product={product} />
         </Reveal>
