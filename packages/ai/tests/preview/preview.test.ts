@@ -62,9 +62,16 @@ describe("buildPreviewPrompt", () => {
     expect(q).not.toContain("undefined");
   });
   it("references the input image", () => expect(p.toLowerCase()).toContain("input image"));
-  it("has a lilac + chrome style direction", () => {
-    expect(p.toLowerCase()).toContain("lilac");
-    expect(p.toLowerCase()).toContain("chrome");
+  it("always describes the same Y2K crescent hobo silhouette", () => {
+    // Every bag shares the same shape (no more model choice in the wizard),
+    // so this description must always be present, whatever the options.
+    expect(p.toLowerCase()).toContain("crescent hobo");
+    expect(p.toLowerCase()).toContain("croissant silhouette");
+    expect(p.toLowerCase()).toContain("scalloped ruffles");
+  });
+  it("has the grey-mauve studio backdrop style direction", () => {
+    expect(p.toLowerCase()).toContain("grey-mauve studio backdrop");
+    expect(p.toLowerCase()).toContain("luxury e-commerce photography");
   });
 });
 

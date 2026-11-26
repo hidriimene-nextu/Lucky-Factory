@@ -77,29 +77,53 @@ export interface PreviewResult {
 }
 
 /**
+ * Description invariante de la silhouette : tous les sacs Lucky Factory
+ * partagent cette même forme (voir la suppression du choix de modèle dans
+ * "Create your bag" — CustomizeWizard.tsx), donc chaque aperçu généré doit
+ * toujours représenter ce même style de base, seuls le tissu (depuis la
+ * photo du vêtement), les anses et les détails choisis changeant.
+ */
+const BAG_SHAPE_DESCRIPTION =
+  "Y2K-style crescent hobo shoulder bag, centered, front view. Half-moon / croissant silhouette with a " +
+  "deep U-shaped scooped top opening. Flat smooth central front panel in a soft trapezoid shape, framed " +
+  "by heavily ruched, gathered side panels that form thick scalloped ruffles along both curved edges. " +
+  "Scattered tiny metal micro-studs sprinkled randomly across the front panel and along the top seam. " +
+  "Visible fine topstitching and clean piping along the edges.";
+
+/** Rendu/mise en scène invariante (arrière-plan, lumière, cadrage). */
+const STUDIO_STYLE_DIRECTION =
+  "Plain seamless grey-mauve studio backdrop, soft diffused lighting, subtle reflective floor with a soft " +
+  "shadow beneath the bag, high detail, sharp focus, realistic textures, luxury e-commerce photography, " +
+  "4:5 aspect ratio.";
+
+/**
  * Construit la consigne (en anglais) de photographie produit envoyée
- * au modèle d'édition d'image.
+ * au modèle d'édition d'image. La silhouette et la mise en scène restent
+ * toujours identiques (BAG_SHAPE_DESCRIPTION / STUDIO_STYLE_DIRECTION) ;
+ * seuls le tissu, les anses, les détails et la couleur d'accent varient
+ * selon la personnalisation du client.
  */
 export function buildPreviewPrompt(
   model: PreviewBagModel,
   options: PreviewCustomization,
 ): string {
   const parts: string[] = [
-    `Professional product photography of a premium handbag "${model.name}" made entirely from the fabric shown in the input image.`,
+    `Studio product photo of the "${model.name}" bag, made entirely from the fabric shown in the input image.`,
+    BAG_SHAPE_DESCRIPTION,
   ];
   const label = options.fabricLabel?.trim();
-  if (label) parts.push(`The fabric comes from an upcycled ${label}; keep its exact texture, color and pattern.`);
-  else parts.push("Keep the exact texture, color and pattern of the fabric.");
-  parts.push(`Handle: ${options.anses}.`);
+  if (label) parts.push(`Material: an upcycled ${label}; keep its exact texture, color and pattern.`);
+  else parts.push("Material: keep the exact texture, color and pattern of the fabric shown in the input image.");
+  // Pas de champ "finition du métal" dans la personnalisation aujourd'hui :
+  // argenté par défaut (cohérent avec les anneaux/rivets décrits ci-dessus).
+  parts.push(`Handle: ${options.anses}, attached with round metal O-rings, in silver finish hardware.`);
   const details = options.details.map((d) => d.trim()).filter(Boolean);
   if (details.length > 0) parts.push(`Details: ${details.join(", ")}.`);
   if (options.color) {
     const colorName = PREVIEW_COLOR_NAMES[options.color] ?? options.color.replace(/-/g, " ");
     parts.push(`Main colour accent: ${colorName}.`);
   }
-  parts.push(
-    "Soft lilac studio background with chrome Y2K accents, realistic stitching and construction, sharp focus, high-end e-commerce look, 4:5 aspect ratio.",
-  );
+  parts.push(STUDIO_STYLE_DIRECTION);
   return parts.join(" ");
 }
 
