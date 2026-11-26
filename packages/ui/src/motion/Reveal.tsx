@@ -33,10 +33,12 @@ export function Reveal({
 }: RevealProps) {
   const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLElement | null>(null);
-  // Masqué au départ uniquement si l'on peut observer l'entrée dans le viewport.
-  const [visible, setVisible] = useState(
-    () => typeof IntersectionObserver === "undefined",
-  );
+  // Toujours masqué au rendu initial (serveur ET premier rendu client), pour
+  // que les deux soient identiques et que l'hydratation ne détecte aucune
+  // différence. L'effet ci-dessous décide ensuite, une fois monté côté
+  // client, s'il faut révéler tout de suite (pas d'IntersectionObserver) ou
+  // au passage dans le viewport.
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (reduced || visible) return;
