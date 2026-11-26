@@ -26,10 +26,10 @@ import { getProductBySlug } from "@lf/db/catalog";
 import { formatPrice } from "@lf/ui/product/format";
 import { getImage } from "../../lib/images";
 
-// Lucky Denim Indigo: stock 1, 2 image keys, shares bag model "lucky-denim"
-// with Lucky Denim Glacier and Lucky Denim Rock (see db/seed.sql).
-const AVAILABLE = "lucky-denim-indigo";
-const SOLD_OUT = "lucky-baguette-vichy"; // stock 0
+// Both among the products with a complete photoshoot (the only ones the
+// storefront shows — see PRODUCTS_WITH_COMPLETE_PHOTOS in @lf/db/catalog).
+const AVAILABLE = "lucky-denim-rock"; // stock 1
+const SOLD_OUT = "lucky-denim-indigo"; // stock 0
 
 const norm = (s: string | null | undefined): string => (s ?? "").replace(/\s+/g, " ").trim();
 const bodyText = () => norm(document.body.textContent);

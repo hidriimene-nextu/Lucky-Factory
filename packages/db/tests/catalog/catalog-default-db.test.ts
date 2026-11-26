@@ -13,7 +13,9 @@ afterAll(async () => {
 
 describe("catalog with default getDb()", () => {
   it("uses getDb() when no db is passed", async () => {
-    expect(await listProducts()).toHaveLength(12);
+    // Only the 5 products with a complete photoshoot are shown (see
+    // PRODUCTS_WITH_COMPLETE_PHOTOS in @lf/db/catalog).
+    expect(await listProducts()).toHaveLength(5);
     expect((await getBagModelBySlug("lucky-denim"))?.name).toBe("Lucky Denim");
   });
 });

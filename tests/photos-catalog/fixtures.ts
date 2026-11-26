@@ -14,6 +14,17 @@ export const TABLE_COUNTS: Record<string, number> = {
   order_status_history: 9,
 };
 
+// Products with a complete real photoshoot (see PRODUCTS_WITH_COMPLETE_PHOTOS
+// in packages/db/src/catalog.ts) carry their full set of image keys instead
+// of the generic 2-key placeholder pattern below.
+const COMPLETE_PHOTOSHOOT_IMAGE_KEY_COUNTS: Record<string, number> = {
+  "lucky-denim-indigo": 5,
+  "lucky-baguette-tweed": 6,
+  "lucky-hobo-camel": 5,
+  "lucky-denim-rock": 4,
+  "lucky-baguette-papillons": 5,
+};
+
 /** slug | price | stock | material | badges | is_unique | fabric_id | bag_model_id | image_keys */
 export const PRODUCTS = [
   ["d0000000-0000-4000-8000-000000000001", "lucky-denim-indigo", 14900, 0, "jean", ["upcycle"], true, "c0000000-0000-4000-8000-000000000001", "b0000000-0000-4000-8000-000000000001"],
@@ -30,7 +41,10 @@ export const PRODUCTS = [
   ["d0000000-0000-4000-8000-000000000012", "lucky-tote-velours", 21900, 1, "velours", ["upcycle"], true, "c0000000-0000-4000-8000-000000000003", "b0000000-0000-4000-8000-000000000004"],
 ].map(([id, slug, price, stock, material, badges, is_unique, fabric_id, bag_model_id]) => ({
   id, slug, price, stock, material, badges, is_unique, fabric_id, bag_model_id,
-  image_keys: [`${slug}-1`, `${slug}-2`],
+  image_keys: Array.from(
+    { length: COMPLETE_PHOTOSHOOT_IMAGE_KEY_COUNTS[slug as string] ?? 2 },
+    (_, i) => `${slug}-${i + 1}`,
+  ),
 }));
 
 export const PRODUCT_SLUGS = PRODUCTS.map((p) => p.slug as string);
@@ -59,11 +73,14 @@ export const FRENCH_FABRIC_NAME_WORDS =
   /\b(jean brut|délavé|delave|côtelé|cotele|lilas|bouclette|daim|lin|écru|coton|vichy|simili|cuir|noir|foulard|papillons|velours)\b/i;
 export const FRENCH_ORIGIN_WORDS = /\b(collecte|friperie|vide-grenier|don d'une|cliente)\b/i;
 
+// Les 4 modèles partagent désormais un prix de base unique de 250 € : seuls
+// les détails de personnalisation restent en supplément (voir
+// packages/core/src/pricing.ts et db/seed.sql).
 export const BAG_MODELS = [
-  ["b0000000-0000-4000-8000-000000000001", "lucky-denim", 14900, 30, 22, 10, 2400, ["courte", "longue", "bandouliere"], "model-lucky-denim"],
-  ["b0000000-0000-4000-8000-000000000002", "lucky-hobo", 13900, 34, 24, 8, 2600, ["courte", "chaine"], "model-lucky-hobo"],
-  ["b0000000-0000-4000-8000-000000000003", "lucky-baguette", 12000, 26, 13, 6, 1300, ["courte", "chaine", "bandouliere"], "model-lucky-baguette"],
-  ["b0000000-0000-4000-8000-000000000004", "lucky-tote", 18000, 40, 35, 12, 4200, ["courte", "longue"], "model-lucky-tote"],
+  ["b0000000-0000-4000-8000-000000000001", "lucky-denim", 25000, 30, 22, 10, 2400, ["courte", "longue", "bandouliere"], "model-lucky-denim"],
+  ["b0000000-0000-4000-8000-000000000002", "lucky-hobo", 25000, 34, 24, 8, 2600, ["courte", "chaine"], "model-lucky-hobo"],
+  ["b0000000-0000-4000-8000-000000000003", "lucky-baguette", 25000, 26, 13, 6, 1300, ["courte", "chaine", "bandouliere"], "model-lucky-baguette"],
+  ["b0000000-0000-4000-8000-000000000004", "lucky-tote", 25000, 40, 35, 12, 4200, ["courte", "longue"], "model-lucky-tote"],
 ].map(([id, slug, base_price, w, h, d, min_fabric_cm2, handle_options, image_key]) => ({
   id, slug, base_price, width_cm: String(w), height_cm: String(h), depth_cm: String(d),
   min_fabric_cm2, handle_options, image_key,

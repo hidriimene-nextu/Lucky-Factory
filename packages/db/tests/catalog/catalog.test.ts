@@ -24,8 +24,12 @@ afterAll(async () => {
 });
 
 describe("listProducts", () => {
-  it("returns all 12 seeded products without filter", async () => {
-    expect(await listProducts(undefined, db)).toHaveLength(12);
+  it("returns only the 5 products with a complete photoshoot (of 12 seeded)", async () => {
+    // listProducts/getProductBySlug only surface products listed in
+    // PRODUCTS_WITH_COMPLETE_PHOTOS (@lf/db/catalog): the storefront no
+    // longer shows a piece until its own real photoshoot replaces the
+    // generic stock visuals — see db/seed.sql for all 12 seeded rows.
+    expect(await listProducts(undefined, db)).toHaveLength(5);
   });
 
   it("returns products that all pass ProductSchema", async () => {
@@ -40,23 +44,27 @@ describe("listProducts", () => {
   });
 
   it("filters by material", async () => {
+    // Of the 4 seeded "jean" products, only lucky-denim-indigo has a complete
+    // photoshoot; the other 3 (glacier/hobo-glacier/tote-denim) stay hidden.
     const products = await listProducts({ material: "jean" }, db);
-    expect(products.map((p) => p.slug).sort()).toEqual(
-      ["lucky-denim-glacier", "lucky-denim-indigo", "lucky-hobo-glacier", "lucky-tote-denim"].sort(),
-    );
+    expect(products.map((p) => p.slug).sort()).toEqual(["lucky-denim-indigo"]);
     expect(products.every((p) => p.material === "jean")).toBe(true);
   });
 
   it("filters by badge", async () => {
+    // Of the 4 seeded "edition-limitee" products, lucky-hobo-lilas has no
+    // complete photoshoot yet and stays hidden; the other 3 remain.
     const products = await listProducts({ badge: "edition-limitee" }, db);
     expect(products.map((p) => p.slug).sort()).toEqual(
-      ["lucky-baguette-papillons", "lucky-baguette-tweed", "lucky-hobo-camel", "lucky-hobo-lilas"].sort(),
+      ["lucky-baguette-papillons", "lucky-baguette-tweed", "lucky-hobo-camel"].sort(),
     );
   });
 
   it("inStock filter excludes products with stock 0", async () => {
+    // lucky-denim-indigo is the only one of the 5 complete-photoshoot
+    // products with stock 0, so 4 remain in stock.
     const products = await listProducts({ inStock: true }, db);
-    expect(products).toHaveLength(9);
+    expect(products).toHaveLength(4);
     expect(products.every((p) => p.stock > 0)).toBe(true);
     expect(products.map((p) => p.slug)).not.toContain("lucky-denim-indigo");
   });
@@ -64,9 +72,9 @@ describe("listProducts", () => {
   it("orders by created_at desc", async () => {
     const products = await listProducts(undefined, db);
     expect(products.slice(0, 3).map((p) => p.slug)).toEqual([
-      "lucky-hobo-glacier",
       "lucky-baguette-papillons",
-      "lucky-baguette-vichy",
+      "lucky-baguette-tweed",
+      "lucky-hobo-camel",
     ]);
     const times = products.map((p) => p.createdAt.getTime());
     expect([...times].sort((a, b) => b - a)).toEqual(times);
@@ -89,9 +97,13 @@ describe("getProductBySlug", () => {
 });
 
 describe("bag models", () => {
-  it("lists models ordered by base price asc", async () => {
+  it("lists models ordered by base price asc, then name (all 4 share one flat base price)", async () => {
     const models = await listBagModels(db);
-    expect(models.map((m) => m.slug)).toEqual(["lucky-baguette", "lucky-hobo", "lucky-denim", "lucky-tote"]);
+    // Every bag model is now a flat 250 € base price (only the customization
+    // "details" add a supplement — see packages/core/src/pricing.ts), so the
+    // tie-break is alphabetical by name.
+    for (const m of models) expect(m.basePrice).toBe(25000);
+    expect(models.map((m) => m.slug)).toEqual(["lucky-baguette", "lucky-denim", "lucky-hobo", "lucky-tote"]);
     for (const m of models) expect(() => BagModelSchema.parse(m)).not.toThrow();
   });
 
@@ -100,7 +112,7 @@ describe("bag models", () => {
     expect(m.sizeCm).toEqual({ w: 30, h: 22, d: 10 });
     expect(typeof m.sizeCm.w).toBe("number");
     expect(typeof m.minFabricCm2).toBe("number");
-    expect(m.basePrice).toBe(14900);
+    expect(m.basePrice).toBe(25000);
   });
 
   it("gets model by slug", async () => {

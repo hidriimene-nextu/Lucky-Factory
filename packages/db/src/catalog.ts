@@ -19,6 +19,22 @@ import {
   type Product,
 } from "@lf/core/schemas";
 
+/**
+ * Slugs des produits dont la boutique a pris un reportage photo complet et
+ * vérifié (packshot, porté, détail intérieur), par opposition aux visuels
+ * de stock génériques encore utilisés pour les autres pièces du catalogue.
+ * Tant qu'une pièce n'a pas son propre reportage, elle reste masquée de
+ * {@link listProducts} et {@link getProductBySlug} plutôt que d'afficher
+ * des photos qui ne représentent pas vraiment l'article vendu.
+ */
+const PRODUCTS_WITH_COMPLETE_PHOTOS: ReadonlySet<string> = new Set([
+  "lucky-denim-rock",
+  "lucky-denim-indigo",
+  "lucky-hobo-camel",
+  "lucky-baguette-tweed",
+  "lucky-baguette-papillons",
+]);
+
 /** Filtres facultatifs de {@link listProducts}. */
 export interface ProductFilters {
   /** Ne garder que les produits de cette matière. */
@@ -161,7 +177,7 @@ export async function listProducts(filters: ProductFilters = {}, db?: Db): Promi
     (where.length ? ` WHERE ${where.join(" AND ")}` : "") +
     " ORDER BY created_at DESC, name ASC";
   const { rows } = await conn.query<ProductRow>(sql, params);
-  return rows.map(mapProduct);
+  return rows.map(mapProduct).filter((p) => PRODUCTS_WITH_COMPLETE_PHOTOS.has(p.slug));
 }
 
 /**
@@ -171,6 +187,7 @@ export async function listProducts(filters: ProductFilters = {}, db?: Db): Promi
  */
 export async function getProductBySlug(slug: string, db?: Db): Promise<Product | null> {
   const conn = db ?? (await getDb());
+  if (!PRODUCTS_WITH_COMPLETE_PHOTOS.has(slug)) return null;
   const { rows } = await conn.query<ProductRow>(
     `SELECT ${PRODUCT_COLUMNS} FROM products WHERE slug = $1`,
     [slug],

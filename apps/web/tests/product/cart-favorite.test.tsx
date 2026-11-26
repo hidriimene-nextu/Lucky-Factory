@@ -23,7 +23,11 @@ import { closeDb } from "@lf/db/connection";
 import { getProductBySlug } from "@lf/db/catalog";
 import { CART_STORAGE_KEY } from "@lf/ui/cart/use-cart";
 
-const AVAILABLE = "lucky-tote-lin"; // stock 2, is_unique=false — the only seeded product that supports qty > 1
+// In stock and among the products with a complete photoshoot (the only ones
+// the storefront shows — see PRODUCTS_WITH_COMPLETE_PHOTOS in @lf/db/catalog).
+// ProductActions doesn't cap cart quantity against `stock` (a demo-only
+// client cart, no live inventory check), so any in-stock product works here.
+const AVAILABLE = "lucky-denim-rock";
 
 async function loadPage() {
   return import("../../app/boutique/[slug]/page");
@@ -95,9 +99,13 @@ describe("Add to cart", () => {
     });
   });
 
-  it("clicking twice accumulates the quantity to 2", async () => {
+  it("clicking twice keeps the quantity at 1 (one-of-a-kind piece)", async () => {
+    // Every product the storefront shows now is a one-of-a-kind piece
+    // (is_unique=true), and the cart caps isUnique items at quantity 1
+    // (see capQty in @lf/core/cart) — clicking again can't add a second one.
     const p = await getProductBySlug(AVAILABLE);
     if (!p) throw new Error("seed product missing");
+    expect(p.isUnique).toBe(true);
     await renderPage(AVAILABLE);
     const btn = () => screen.getByRole("button", { name: /add to cart/i });
     fireEvent.click(btn());
@@ -108,7 +116,7 @@ describe("Add to cart", () => {
         items: Array<{ key: string; quantity: number }>;
       };
       const line = cart.items.find((i) => i.key === `product:${p.id}`);
-      expect(line!.quantity).toBe(2);
+      expect(line!.quantity).toBe(1);
     });
   });
 });

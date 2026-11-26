@@ -32,12 +32,12 @@ describe("app/sitemap.ts", () => {
     }
   });
 
-  it("includes one /boutique/<slug> URL per product (12)", async () => {
+  it("includes one /boutique/<slug> URL per product (5, the ones with a complete photoshoot)", async () => {
     const products = await listProducts();
-    expect(products).toHaveLength(12);
+    expect(products).toHaveLength(5);
     const got = await urls();
     const productUrls = got.filter((u) => /\/boutique\/[^/]+\/?$/.test(u));
-    expect(productUrls).toHaveLength(12);
+    expect(productUrls).toHaveLength(5);
     for (const p of products) {
       expect(got.map(norm)).toContain(`http://localhost:3000/boutique/${p.slug}`);
     }
