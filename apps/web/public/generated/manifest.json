@@ -100,13 +100,13 @@
     "generated": false
   },
   "lucky-baguette-tweed": {
-    "src": "/photos/velvet-pink-side.webp",
-    "alt": "Lucky Baguette Tweed: side view of a ruched pink velvet bag on a light grey background",
+    "src": "/photos/velvet-pink-heart-packshot.webp",
+    "alt": "Lucky Baguette Tweed: studded pink velvet ruched bag with a heart patch on a light grey background",
     "generated": false
   },
   "lucky-hobo-camel": {
-    "src": "/photos/velvet-pink-heart-packshot.webp",
-    "alt": "Lucky Hobo Camel: studded pink velvet ruched hobo bag with a heart patch on a light grey background",
+    "src": "/photos/suede-camel-charm-packshot.webp",
+    "alt": "Lucky Hobo Camel: fringed camel suede ruched hobo bag with gold charm chain on a light grey background",
     "generated": false
   },
   "lucky-tote-lin": {
@@ -125,8 +125,8 @@
     "generated": false
   },
   "lucky-baguette-papillons": {
-    "src": "/photos/silver-cargo-portrait.webp",
-    "alt": "Lucky Baguette Butterfly: crouching woman in cargo trousers with a lilac metallic hobo bag against silver foil",
+    "src": "/photos/metallic-silver-studded-packshot.webp",
+    "alt": "Lucky Baguette Butterfly: studded metallic silver ruched hobo bag with black handles on a light grey background",
     "generated": false
   },
   "lucky-tote-denim": {
@@ -190,33 +190,83 @@
     "generated": false
   },
   "lucky-hobo-camel-1": {
-    "src": "/photos/velvet-pink-heart-packshot.webp",
-    "alt": "Lucky Hobo Camel: studded pink velvet ruched hobo bag with a heart patch on a light grey background",
+    "src": "/photos/suede-camel-charm-packshot.webp",
+    "alt": "Lucky Hobo Camel: fringed camel suede ruched hobo bag with gold charm chain on a light grey background",
     "generated": false
   },
   "lucky-hobo-camel-2": {
-    "src": "/photos/velvet-pink-heart-packshot-angle.webp",
-    "alt": "Lucky Hobo Camel: three-quarter view of the studded pink velvet hobo bag with a heart patch",
+    "src": "/photos/suede-camel-charm-packshot-angle.webp",
+    "alt": "Lucky Hobo Camel: three-quarter view of the camel suede hobo bag with gold charms",
     "generated": false
   },
   "lucky-hobo-camel-3": {
-    "src": "/photos/velvet-pink-heart-packshot-side.webp",
-    "alt": "Lucky Hobo Camel: side view of the studded pink velvet hobo bag hanging by its strap",
+    "src": "/photos/suede-camel-charm-model.webp",
+    "alt": "Lucky Hobo Camel: seated woman wearing the camel suede hobo bag with gold charm chain",
     "generated": false
   },
   "lucky-hobo-camel-4": {
-    "src": "/photos/velvet-pink-heart-worn.webp",
-    "alt": "Lucky Hobo Camel: woman carrying the studded pink velvet hobo bag on her shoulder",
+    "src": "/photos/suede-camel-charm-worn.webp",
+    "alt": "Lucky Hobo Camel: woman crouching with the camel suede hobo bag on her shoulder",
     "generated": false
   },
   "lucky-hobo-camel-5": {
-    "src": "/photos/velvet-pink-heart-model.webp",
-    "alt": "Lucky Hobo Camel: seated woman holding the studded pink velvet hobo bag with a heart patch",
+    "src": "/photos/suede-camel-charm-label.webp",
+    "alt": "Lucky Hobo Camel: Lucky Factory label inside the camel suede hobo bag",
     "generated": false
   },
-  "lucky-hobo-camel-6": {
+  "lucky-baguette-tweed-1": {
+    "src": "/photos/velvet-pink-heart-packshot.webp",
+    "alt": "Lucky Baguette Tweed: studded pink velvet ruched bag with a heart patch on a light grey background",
+    "generated": false
+  },
+  "lucky-baguette-tweed-2": {
+    "src": "/photos/velvet-pink-heart-packshot-angle.webp",
+    "alt": "Lucky Baguette Tweed: three-quarter view of the pink velvet bag with a heart patch",
+    "generated": false
+  },
+  "lucky-baguette-tweed-3": {
+    "src": "/photos/velvet-pink-heart-packshot-side.webp",
+    "alt": "Lucky Baguette Tweed: side view of the pink velvet bag hanging by its strap",
+    "generated": false
+  },
+  "lucky-baguette-tweed-4": {
+    "src": "/photos/velvet-pink-heart-worn.webp",
+    "alt": "Lucky Baguette Tweed: woman carrying the pink velvet bag on her shoulder",
+    "generated": false
+  },
+  "lucky-baguette-tweed-5": {
+    "src": "/photos/velvet-pink-heart-model.webp",
+    "alt": "Lucky Baguette Tweed: seated woman holding the pink velvet bag with a heart patch",
+    "generated": false
+  },
+  "lucky-baguette-tweed-6": {
     "src": "/photos/velvet-pink-heart-label.webp",
-    "alt": "Lucky Hobo Camel: Lucky Factory label inside the pink velvet hobo bag",
+    "alt": "Lucky Baguette Tweed: Lucky Factory label inside the pink velvet bag",
+    "generated": false
+  },
+  "lucky-baguette-papillons-1": {
+    "src": "/photos/metallic-silver-studded-packshot.webp",
+    "alt": "Lucky Baguette Butterfly: studded metallic silver ruched hobo bag with black handles on a light grey background",
+    "generated": false
+  },
+  "lucky-baguette-papillons-2": {
+    "src": "/photos/metallic-silver-studded-packshot-side.webp",
+    "alt": "Lucky Baguette Butterfly: side view of the metallic silver bag hanging by its strap",
+    "generated": false
+  },
+  "lucky-baguette-papillons-3": {
+    "src": "/photos/metallic-silver-studded-model.webp",
+    "alt": "Lucky Baguette Butterfly: crouching woman in cargo trousers with the metallic silver bag",
+    "generated": false
+  },
+  "lucky-baguette-papillons-4": {
+    "src": "/photos/metallic-silver-studded-worn.webp",
+    "alt": "Lucky Baguette Butterfly: woman carrying the metallic silver bag on her shoulder",
+    "generated": false
+  },
+  "lucky-baguette-papillons-5": {
+    "src": "/photos/metallic-silver-studded-label.webp",
+    "alt": "Lucky Baguette Butterfly: Lucky Factory label inside the metallic silver bag",
     "generated": false
   }
 }
