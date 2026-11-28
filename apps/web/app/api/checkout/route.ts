@@ -9,6 +9,7 @@ import { z } from "zod";
 import { ShippingAddressSchema, ShippingMethodSchema } from "@lf/core/schemas";
 import { createOrder, OrderError, setStripeSession, updateOrderStatus } from "@lf/db/orders";
 import { getStripe } from "../../../lib/stripe";
+import { getSessionUserId } from "../../../lib/auth";
 
 export const runtime = "nodejs";
 
@@ -54,10 +55,13 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
+    // Rattache la commande au compte connecté, le cas échéant (commande invité sinon).
+    const userId = await getSessionUserId(request);
+
     // Création de la commande (prix et stocks relus en base)
     let order;
     try {
-      order = await createOrder(parsed.data);
+      order = await createOrder({ ...parsed.data, ...(userId ? { userId } : {}) });
     } catch (err) {
       if (err instanceof OrderError && ORDER_ERRORS[err.code]) {
         const { status, error } = ORDER_ERRORS[err.code];
@@ -77,12 +81,12 @@ export async function POST(request: Request): Promise<Response> {
     // Paiement réel : session Stripe Checkout
     const origin = new URL(request.url).origin;
     const lineItems = order.items.map((item) => ({
-      price_data: { currency: "eur", unit_amount: item.unitPrice, product_data: { name: item.name } },
+      price_data: { currency: "usd", unit_amount: item.unitPrice, product_data: { name: item.name } },
       quantity: item.quantity,
     }));
     if (order.shipping > 0) {
       lineItems.push({
-        price_data: { currency: "eur", unit_amount: order.shipping, product_data: { name: "Shipping" } },
+        price_data: { currency: "usd", unit_amount: order.shipping, product_data: { name: "Shipping" } },
         quantity: 1,
       });
     }

@@ -24,12 +24,13 @@ DROP TABLE IF EXISTS users CASCADE;
 -- users : comptes clients et administrateurs
 -- -----------------------------------------------------------------------------
 CREATE TABLE users (
-  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  email       text NOT NULL UNIQUE,                       -- identifiant de connexion
-  name        text,
-  role        text NOT NULL DEFAULT 'client'
-              CHECK (role IN ('client', 'admin')),        -- client ou administrateur
-  created_at  timestamptz NOT NULL DEFAULT now()
+  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email          text NOT NULL UNIQUE,                    -- identifiant de connexion
+  name           text,
+  role           text NOT NULL DEFAULT 'client'
+                 CHECK (role IN ('client', 'admin')),      -- client ou administrateur
+  password_hash  text,                                     -- scrypt "salt:hash" en hex ; NULL = pas de compte (commande invité historique)
+  created_at     timestamptz NOT NULL DEFAULT now()
 );
 
 -- -----------------------------------------------------------------------------

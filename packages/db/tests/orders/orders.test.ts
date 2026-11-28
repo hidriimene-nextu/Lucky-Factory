@@ -146,10 +146,11 @@ describe("createOrder", () => {
   });
 
   it("gives free shipping at or above the threshold", async () => {
+    await db.query("UPDATE products SET price = 29500 WHERE id = $1", [P_GLACIER]);
     const order = await productOrder(P_GLACIER, 1, "FR");
-    expect(order.subtotal).toBe(16900);
+    expect(order.subtotal).toBe(29500);
     expect(order.shipping).toBe(0);
-    expect(order.total).toBe(16900);
+    expect(order.total).toBe(29500);
   });
 
   it("persists the order so getOrder returns it with items", async () => {
@@ -276,6 +277,19 @@ describe("getOrder / listOrders", () => {
   it("listOrders filters by status", async () => {
     const list = await listOrders({ status: "paid" }, db);
     expect(list.map((o) => o.id)).toEqual([O_PAID_STANDARD]);
+  });
+
+  it("listOrders filters by userId: returns only that account's orders", async () => {
+    const list = await listOrders({ userId: "a0000000-0000-4000-8000-000000000002" }, db);
+    expect(new Set(list.map((o) => o.id))).toEqual(
+      new Set(["f0000000-0000-4000-8000-000000000001", "f0000000-0000-4000-8000-000000000003"]),
+    );
+    for (const o of list) expect(o.email).toBe("camille.dubois@example.fr");
+  });
+
+  it("listOrders returns an empty list for a guest order's absent userId / unknown account", async () => {
+    expect(await listOrders({ userId: "00000000-0000-4000-8000-000000000000" }, db)).toEqual([]);
+    expect(await listOrders({ userId: "not-a-uuid" }, db)).toEqual([]);
   });
 });
 

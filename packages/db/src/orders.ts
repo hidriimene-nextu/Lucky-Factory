@@ -72,6 +72,8 @@ export interface CreateOrderInput {
 export interface ListOrdersFilter {
   /** Ne garder que les commandes dans ce statut. */
   status?: OrderStatus;
+  /** Ne garder que les commandes rattachées à ce compte client. */
+  userId?: string;
 }
 
 /** Entrée de l'historique des statuts d'une commande. */
@@ -415,11 +417,17 @@ export async function getOrder(id: string, db?: Db): Promise<Order | null> {
 export async function listOrders(filter?: ListOrdersFilter, db?: Db): Promise<Order[]> {
   const conn = await resolveDb(db);
   const params: unknown[] = [];
-  let where = "";
+  const conditions: string[] = [];
   if (filter?.status) {
     params.push(filter.status);
-    where = "WHERE status = $1";
+    conditions.push(`status = $${params.length}`);
   }
+  if (filter?.userId) {
+    if (!isUuid(filter.userId)) return [];
+    params.push(filter.userId);
+    conditions.push(`user_id = $${params.length}::uuid`);
+  }
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const { rows } = await conn.query<OrderRow>(
     `SELECT ${ORDER_COLUMNS} FROM orders ${where} ORDER BY created_at DESC, id DESC`,
     params,

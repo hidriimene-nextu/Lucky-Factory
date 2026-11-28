@@ -8,6 +8,8 @@ import { cx } from "../components/cx";
 export interface HeaderProps {
   /** Number of items in the cart. */
   cartCount?: number;
+  /** Destination of the account icon: `/profil` when signed in, `/connexion` otherwise. */
+  accountHref?: string;
   className?: string;
 }
 
@@ -47,7 +49,7 @@ function Icon({ children }: { children: ReactNode }) {
  * sur tous les écrans du prototype. Composant auto-porteur (son propre
  * fond sombre), donc indépendant du thème de la page qu'il surplombe.
  */
-export function Header({ cartCount = 0, className }: HeaderProps) {
+export function Header({ cartCount = 0, accountHref = "/connexion", className }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const navId = `nav-${useId().replace(/:/g, "")}`;
   const hasItems = cartCount > 0;
@@ -91,7 +93,7 @@ export function Header({ cartCount = 0, className }: HeaderProps) {
                 <path d="m15.5 15.5 5 5" />
               </Icon>
             </a>
-            <a href="/admin" aria-label="Account" className={ICON_LINK}>
+            <a href={accountHref} aria-label="Account" className={ICON_LINK}>
               <Icon>
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4.5 20.5c.6-4 3.6-6 7.5-6s6.9 2 7.5 6Z" />

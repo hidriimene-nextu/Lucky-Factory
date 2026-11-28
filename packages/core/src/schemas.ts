@@ -192,3 +192,21 @@ export const OrderSchema = z
     path: ["total"],
   });
 export type Order = z.infer<typeof OrderSchema>;
+
+/** Rôles de compte utilisateur. */
+export const USER_ROLES = ["client", "admin"] as const;
+export const UserRoleSchema = z.enum(USER_ROLES);
+export type UserRole = z.infer<typeof UserRoleSchema>;
+
+/**
+ * Compte utilisateur, tel qu'exposé côté application (jamais le hash du mot
+ * de passe : voir `@lf/db/users` côté serveur pour l'accès brut en base).
+ */
+export const UserSchema = z.object({
+  id: z.string(),
+  email: z.email(),
+  name: z.string().nullable(),
+  role: UserRoleSchema,
+  createdAt: z.coerce.date(),
+});
+export type User = z.infer<typeof UserSchema>;

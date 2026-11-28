@@ -34,9 +34,13 @@ describe("Header", () => {
     render(<H cartCount={0} />);
     expect(hrefOf(screen.getByRole("link", { name: "Search" }))).toBe("/boutique");
   });
-  it("Account icon link goes to /admin", () => {
+  it("Account icon link goes to /connexion by default", () => {
     render(<H cartCount={0} />);
-    expect(hrefOf(screen.getByRole("link", { name: "Account" }))).toBe("/admin");
+    expect(hrefOf(screen.getByRole("link", { name: "Account" }))).toBe("/connexion");
+  });
+  it("Account icon link goes to accountHref when signed in", () => {
+    render(<H cartCount={0} accountHref="/profil" />);
+    expect(hrefOf(screen.getByRole("link", { name: "Account" }))).toBe("/profil");
   });
   it("Cart link goes to /panier", () => {
     render(<H cartCount={0} />);

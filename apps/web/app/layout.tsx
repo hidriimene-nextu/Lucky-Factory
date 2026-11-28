@@ -5,6 +5,7 @@ import { PageTransition } from "@lf/ui/motion/PageTransition";
 import "./globals.css";
 import "../../../packages/ui/src/motion/motion.css";
 import { SiteHeader } from "../components/layout/SiteHeader";
+import { getCurrentUser } from "../lib/auth";
 
 /**
  * Halos d'ambiance "dark chrome Y2K" : posés une seule fois ici (plutôt que
@@ -26,15 +27,16 @@ export const metadata: Metadata = {
     template: "%s · Lucky Factory",
   },
   description:
-    "Lucky Factory turns your forgotten clothes into unique, premium bags, hand-upcycled in Bordeaux. Personalize your own.",
+    "Lucky Factory turns your forgotten clothes into unique, premium bags, hand-upcycled in Boston. Personalize your own.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser();
   return (
     <html lang="en">
       <body className="min-h-screen bg-nuit font-body text-ivoire antialiased">
         <AmbientGlow />
-        <SiteHeader />
+        <SiteHeader accountHref={user ? "/profil" : "/connexion"} />
         <main id="contenu">
           <PageTransition>{children}</PageTransition>
         </main>
