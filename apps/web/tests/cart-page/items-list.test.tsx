@@ -98,4 +98,21 @@ describe("CartItemsList", () => {
     const link = screen.getByRole("link", { name: /Proceed to checkout/i }) as HTMLAnchorElement;
     expect(link.getAttribute("href")).toBe("/panier/commande");
   });
+
+  it("shows a 'log in to complete your order' note for a signed-out visitor", async () => {
+    seed([product()]);
+    render(<CartItemsList signedIn={false} />);
+    await waitFor(() => expect(screen.queryByText(/Proceed to checkout/i)).toBeTruthy());
+
+    const link = screen.getByRole("link", { name: /log in/i }) as HTMLAnchorElement;
+    expect(link.getAttribute("href")).toBe("/connexion?next=/panier/commande");
+  });
+
+  it("hides the log-in note when the visitor is signed in", async () => {
+    seed([product()]);
+    render(<CartItemsList signedIn />);
+    await waitFor(() => expect(screen.queryByText(/Proceed to checkout/i)).toBeTruthy());
+
+    expect(screen.queryByRole("link", { name: /log in/i })).toBeNull();
+  });
 });

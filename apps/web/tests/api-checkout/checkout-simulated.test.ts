@@ -5,15 +5,17 @@ import { closeDb } from "@lf/db/connection";
 import { getOrder } from "@lf/db/orders";
 import { POST } from "../../app/api/checkout/route";
 import { getStripe } from "../../lib/stripe";
-import { body, checkoutRequest, SOLD_OUT, TOTE_LIN, UNKNOWN } from "./helpers";
+import { body, checkoutRequest, SOLD_OUT, TEST_SESSION_SECRET, TOTE_LIN, UNKNOWN } from "./helpers";
 
 beforeEach(() => {
   delete process.env.DATABASE_URL;
   delete process.env.STRIPE_SECRET_KEY;
   process.env.LF_PGLITE_DIR = "memory://";
+  process.env.SESSION_SECRET = TEST_SESSION_SECRET;
 });
 
 afterEach(async () => {
+  delete process.env.SESSION_SECRET;
   await closeDb();
 });
 
@@ -64,6 +66,14 @@ describe("POST /api/checkout (simulated)", () => {
   it("returns 409 for an out-of-stock product", async () => {
     const res = await POST(checkoutRequest(body([{ kind: "product", productId: SOLD_OUT, quantity: 1 }])));
     expect(res.status).toBe(409);
+    expect(typeof (await res.json()).error).toBe("string");
+  });
+
+  it("returns 401 for a guest (no session cookie): checkout requires an account", async () => {
+    const res = await POST(
+      checkoutRequest(body([{ kind: "product", productId: TOTE_LIN, quantity: 1 }]), undefined, { signedIn: false }),
+    );
+    expect(res.status).toBe(401);
     expect(typeof (await res.json()).error).toBe("string");
   });
 });

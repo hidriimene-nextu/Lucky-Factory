@@ -54,14 +54,17 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: "Invalid checkout data." }, { status: 400 });
   }
 
-  try {
-    // Rattache la commande au compte connecté, le cas échéant (commande invité sinon).
-    const userId = await getSessionUserId(request);
+  // L'achat requiert un compte : la commande est toujours rattachée à son auteur.
+  const userId = await getSessionUserId(request);
+  if (!userId) {
+    return Response.json({ error: "Please log in to place an order." }, { status: 401 });
+  }
 
+  try {
     // Création de la commande (prix et stocks relus en base)
     let order;
     try {
-      order = await createOrder({ ...parsed.data, ...(userId ? { userId } : {}) });
+      order = await createOrder({ ...parsed.data, userId });
     } catch (err) {
       if (err instanceof OrderError && ORDER_ERRORS[err.code]) {
         const { status, error } = ORDER_ERRORS[err.code];

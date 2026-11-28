@@ -118,7 +118,14 @@ export async function getSessionUserId(req: Request): Promise<string | null> {
 export async function getSessionUserIdFromCookies(): Promise<string | null> {
   const secret = sessionSecret();
   if (!secret) return null;
-  const jar = await cookies();
+  // `cookies()` throws outside an actual request scope (e.g. a component rendered
+  // directly in a unit test, with no mock) — treat that the same as "no cookie".
+  let jar;
+  try {
+    jar = await cookies();
+  } catch {
+    return null;
+  }
   return verifySessionToken(jar.get(SESSION_COOKIE)?.value, secret);
 }
 

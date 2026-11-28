@@ -38,9 +38,16 @@ function toCheckoutItem(item: CartItem): CheckoutItem {
   return out;
 }
 
-export function CheckoutView() {
-  const [email, setEmail] = useState("");
-  const [shippingAddress, setShippingAddress] = useState<AddressValue>({ ...DEFAULT_ADDRESS });
+export interface CheckoutViewProps {
+  /** Signed-in customer's e-mail: prefills the order-confirmation field. */
+  accountEmail?: string;
+  /** Signed-in customer's name: prefills the shipping full name. */
+  accountName?: string;
+}
+
+export function CheckoutView({ accountEmail = "", accountName = "" }: CheckoutViewProps) {
+  const [email, setEmail] = useState(accountEmail);
+  const [shippingAddress, setShippingAddress] = useState<AddressValue>({ ...DEFAULT_ADDRESS, fullName: accountName });
   const [billingSame, setBillingSame] = useState(true);
   const [billingAddress, setBillingAddress] = useState<AddressValue>({ ...DEFAULT_ADDRESS });
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
@@ -142,7 +149,7 @@ export function CheckoutView() {
         <Card className="flex flex-col gap-6 p-6">
           <h2 className="font-display text-xl text-denim">Shipping address</h2>
           <label htmlFor="checkout-email" className="flex flex-col gap-1 text-sm text-denim">
-            Email (optional, for your order confirmation)
+            Email (for your order confirmation)
             <input
               id="checkout-email"
               type="email"

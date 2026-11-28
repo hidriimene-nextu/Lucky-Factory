@@ -16,7 +16,7 @@ import { closeDb, getDb } from "@lf/db/connection";
 import { getOrder } from "@lf/db/orders";
 import { POST } from "../../app/api/checkout/route";
 import { getStripe } from "../../lib/stripe";
-import { body, checkoutRequest, PAPILLONS, TOTE_LIN } from "./helpers";
+import { body, checkoutRequest, PAPILLONS, TEST_SESSION_SECRET, TOTE_LIN } from "./helpers";
 
 const ORIGIN = "https://shop.example.test";
 const URL_ = `${ORIGIN}/api/checkout`;
@@ -25,11 +25,13 @@ beforeEach(() => {
   delete process.env.DATABASE_URL;
   process.env.LF_PGLITE_DIR = "memory://";
   process.env.STRIPE_SECRET_KEY = "sk_test_x";
+  process.env.SESSION_SECRET = TEST_SESSION_SECRET;
   create.mockReset();
   create.mockResolvedValue({ id: "cs_test_1", url: "https://checkout.stripe.test/cs_test_1" });
 });
 
 afterEach(async () => {
+  delete process.env.SESSION_SECRET;
   await closeDb();
 });
 

@@ -18,7 +18,12 @@ function lineImage(item: CartItem): string {
   return item.imageKey.startsWith("custom:") ? getImage("placeholder").src : getImage(item.imageKey).src;
 }
 
-export function CartItemsList() {
+export interface CartItemsListProps {
+  /** Whether a customer is currently signed in (checkout requires it; the cart itself never does). */
+  signedIn?: boolean;
+}
+
+export function CartItemsList({ signedIn = false }: CartItemsListProps) {
   const { cart, ready, remove, setQty } = useCart();
 
   const subtotal = cart.items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
@@ -107,6 +112,15 @@ export function CartItemsList() {
           Proceed to checkout
         </Button>
       </Card>
+      {!signedIn && (
+        <p className="text-center text-sm text-ivoire/70">
+          You&apos;ll need to{" "}
+          <a href="/connexion?next=/panier/commande" className="font-semibold text-ivoire underline underline-offset-4">
+            log in
+          </a>{" "}
+          to complete your order — your cart will be waiting for you.
+        </p>
+      )}
     </div>
   );
 }

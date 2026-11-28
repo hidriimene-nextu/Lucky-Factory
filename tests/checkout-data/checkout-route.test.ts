@@ -49,4 +49,9 @@ describe("POST /api/checkout shipping data", () => {
     const res = await POST(checkoutRequest(checkoutBody({ shippingAddress })));
     expect(res.status).toBe(400);
   });
+
+  it("rejects a guest request (no session cookie) with 401", async () => {
+    const res = await POST(checkoutRequest(checkoutBody({ shippingAddress: ADDRESS }), { signedIn: false }));
+    expect(res.status).toBe(401);
+  });
 });
