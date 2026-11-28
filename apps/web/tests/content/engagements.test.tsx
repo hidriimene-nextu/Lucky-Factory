@@ -48,16 +48,16 @@ describe("/engagements", () => {
     await renderPage(await load());
     expect(headings("h1")).toEqual(["Our commitments"]);
   });
-  it("cites 700,000 tonnes", async () => {
-    expect(await renderPage(await load())).toMatch(/700,000 tonnes/);
+  it("cites 17.03 million US short tons", async () => {
+    expect(await renderPage(await load())).toMatch(/17\.03 million/);
   });
-  it("states Made in France", async () => {
-    expect(await renderPage(await load())).toMatch(/made in france/i);
+  it("states Made in the USA", async () => {
+    expect(await renderPage(await load())).toMatch(/made in the usa/i);
   });
-  it("names partners Croix-Rouge and Emmaüs", async () => {
+  it("names partners Goodwill and the Salvation Army", async () => {
     const text = await renderPage(await load());
-    expect(text).toMatch(/Croix-Rouge/);
-    expect(text).toMatch(/Emmaüs/);
+    expect(text).toMatch(/Goodwill/);
+    expect(text).toMatch(/Salvation Army/);
   });
   it("links to /boutique", async () => {
     await renderPage(await load());

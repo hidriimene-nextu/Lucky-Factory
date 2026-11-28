@@ -6,7 +6,7 @@ import { getImage } from "../../lib/images";
 export const metadata: Metadata = {
   title: "Our commitments",
   description:
-    "Upcycling, manufacturing in Bordeaux, partnerships with Croix-Rouge and Emmaüs: Lucky Factory's concrete commitments in the face of the 700,000 tonnes of textiles thrown away every year in France.",
+    "Upcycling, manufacturing in Boston, partnerships with local donation charities: Lucky Factory's concrete commitments in the face of the 17.03 million US short tons of textiles that entered municipal solid waste in 2018.",
 };
 
 const PILLARS = [
@@ -17,13 +17,13 @@ const PILLARS = [
   },
   {
     index: "02",
-    title: "Made in France, in Bordeaux",
-    text: "Cutting, assembly, finishing: everything is done by hand in our Bordeaux workshop. Short supply chains, suppliers chosen in France and Europe, and a craft we want to help grow locally.",
+    title: "Made in the USA, in Boston",
+    text: "Cutting, assembly, finishing: everything is done by hand in our Boston workshop. Short supply chains, suppliers chosen across the USA, and a craft we want to help grow locally.",
   },
   {
     index: "03",
     title: "Solidarity partners",
-    text: "Some of our textiles come from social and solidarity-economy organisations, including the French Croix-Rouge and Emmaüs. We take in pieces that don't find a buyer in their charity shops, helping fund their work.",
+    text: "Some of our textiles come from donation and thrift organisations, including Goodwill and the Salvation Army. We take in pieces that don't find a buyer in their charity shops, helping fund their work.",
   },
   {
     index: "04",
@@ -33,13 +33,13 @@ const PILLARS = [
 ] as const;
 
 const TRANSPARENCY = [
-  { label: "Fabric origin", value: "Shown on every product page: a customer's garment, Croix-Rouge, Emmaüs or a partner thrift shop." },
-  { label: "Place of manufacture", value: "Lucky Factory workshop, Bordeaux (Gironde)." },
+  { label: "Fabric origin", value: "Shown on every product page: a customer's garment, Goodwill, the Salvation Army or a partner thrift shop." },
+  { label: "Place of manufacture", value: "Lucky Factory workshop, Boston, Massachusetts." },
   { label: "AI preview", value: "Always indicative: a craftsperson approves every project before any cutting." },
   { label: "Price", value: "Material, labour time and finishes detailed on request." },
 ] as const;
 
-/** "Our commitments" page: textile impact, French manufacturing, partners, transparency. */
+/** "Our commitments" page: textile impact, US manufacturing, partners, transparency. */
 export default function EngagementsPage() {
   const visual = getImage("lifestyle-3");
 
@@ -61,8 +61,8 @@ export default function EngagementsPage() {
             <h2 id="impact-title" className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas">
               The facts
             </h2>
-            <p className="bg-holo bg-clip-text font-display text-6xl text-transparent md:text-7xl">700,000 tonnes</p>
-            <p className="text-lg">of textiles are thrown away every year in France.</p>
+            <p className="bg-holo bg-clip-text font-display text-6xl text-transparent md:text-7xl">17.03 million</p>
+            <p className="text-lg">US short tons of textiles entered municipal solid waste in 2018.</p>
             <p className="text-sm leading-relaxed text-ivoire/70">
               A large share of these clothes are still in good condition. We want to prove they can become
               desirable objects, rather than ending up buried or incinerated.
