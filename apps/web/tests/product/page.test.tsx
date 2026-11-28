@@ -1,7 +1,7 @@
 /**
  * Product detail page — redesign to match mockup screen 03 ("PRODUCT PAGE").
  *
- * All copy is English; prices are formatted en-IE euros (e.g. "€229.00").
+ * All copy is English; prices are formatted en-US dollars (e.g. "$229.00").
  * These tests describe the NEW layout (thumbnail column, large zoomable main
  * image, italic bold title, description, trust badges) and are expected to
  * fail (red) until apps/web/app/boutique/[slug]/page.tsx and
@@ -99,11 +99,11 @@ describe("product detail page — all copy in English", () => {
     expect(h1.className).toMatch(/font-(bold|semibold|black|extrabold)/);
   });
 
-  it("shows the price formatted en-IE in euros (e.g. €229.00)", async () => {
+  it("shows the price formatted en-US in dollars (e.g. $229.00)", async () => {
     const p = await product(AVAILABLE);
     await renderPage(AVAILABLE);
     const formatted = formatPrice(p.price);
-    expect(formatted).toMatch(/^€\d{1,3}(,\d{3})*\.\d{2}$/);
+    expect(formatted).toMatch(/^\$\d{1,3}(,\d{3})*\.\d{2}$/);
     expect(bodyText()).toContain(formatted);
   });
 
@@ -144,14 +144,13 @@ describe("product detail page — all copy in English", () => {
     expect(container.contains(zoomBtn)).toBe(true);
   });
 
-  it("renders the trust badges row: Made in France, Upcycled, Premium", async () => {
+  it("renders the trust badges row: Made in the USA, Premium", async () => {
     await renderPage(AVAILABLE);
     const text = bodyText();
-    expect(text).toContain("Made in France");
-    expect(text).toContain("Upcycled");
+    expect(text).toContain("Made in the USA");
     expect(text).toContain("Premium");
     // In the order shown on the mockup.
-    const idx = ["Made in France", "Upcycled", "Premium"].map((l) => text.indexOf(l));
+    const idx = ["Made in the USA", "Premium"].map((l) => text.indexOf(l));
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
   });

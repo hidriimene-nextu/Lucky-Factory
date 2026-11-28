@@ -5,10 +5,9 @@ export interface TrustBadgesProps {
   className?: string;
 }
 
-/** Mockup screen 03 bottom row, in this exact order: Made in France, Upcycled, Premium. */
+/** Mockup screen 03 bottom row: Made in the USA, Premium. */
 const ITEMS: ReassuranceItem[] = [
-  { label: "Made in France", icon: "heart" },
-  { label: "Upcycled", icon: "recycle" },
+  { label: "Made in the USA", icon: "heart" },
   { label: "Premium", icon: "diamond" },
 ];
 

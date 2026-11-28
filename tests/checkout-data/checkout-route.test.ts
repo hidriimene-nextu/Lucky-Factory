@@ -25,7 +25,7 @@ describe("POST /api/checkout shipping data", () => {
     expect(res.status).toBe(200);
     const order: any = await getOrder((await res.json()).orderId);
     expect(order.shippingMethod).toBe("standard");
-    expect(order.shipping).toBe(0);
+    expect(order.shipping).toBe(690);
   });
 
   it("stores the shipping address on the created order", async () => {

@@ -124,11 +124,11 @@ describe("Home hero (redesign, screen 01)", { timeout: 30_000 }, () => {
   it("renders the shared ReassuranceBar right below the hero", async () => {
     const c = await renderHome();
     const text = c.textContent ?? "";
-    for (const label of ["Upcycled materials", "Premium quality", "Made in France"]) {
+    for (const label of ["Premium quality", "Made in the USA", "Free shipping over $295"]) {
       expect(text).toContain(label);
     }
     const headlineIdx = text.indexOf("Turn your clothes into unique bags.");
-    const reassuranceIdx = text.indexOf("Upcycled materials");
+    const reassuranceIdx = text.indexOf("Premium quality");
     expect(headlineIdx).toBeGreaterThanOrEqual(0);
     expect(reassuranceIdx).toBeGreaterThan(headlineIdx);
   });

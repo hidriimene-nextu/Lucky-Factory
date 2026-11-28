@@ -19,7 +19,7 @@ interface PageProps {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Workshop address for sending in the customer's garment. */
-const ATELIER_ADDRESS = "Lucky Factory – Workshop, Bordeaux";
+const ATELIER_ADDRESS = "Lucky Factory – Workshop, Boston";
 
 export default async function OrderPage({ params, searchParams }: PageProps) {
   const [{ id }, search] = await Promise.all([params, searchParams]);

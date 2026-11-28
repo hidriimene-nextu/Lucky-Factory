@@ -272,11 +272,11 @@ describe("cartTotals", () => {
     expect(t.total).toBe(9690);
   });
 
-  it("contract: FR subtotal 10000 -> free shipping", () => {
-    const c: Cart = { items: [item({ unitPrice: 5000, quantity: 2 })] };
+  it("contract: FR subtotal 29500 -> free shipping", () => {
+    const c: Cart = { items: [item({ unitPrice: 14750, quantity: 2 })] };
     const t = cartTotals(c, "FR");
-    expect(t.subtotal).toBe(10000);
-    expect(t.shipping).toBe(shippingCost("FR", 10000));
+    expect(t.subtotal).toBe(29500);
+    expect(t.shipping).toBe(shippingCost("FR", 29500));
     expect(t.shipping).toBe(0);
   });
 

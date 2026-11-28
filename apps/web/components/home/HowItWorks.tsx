@@ -15,7 +15,7 @@ const STEPS = [
   {
     key: "step-3",
     title: "Receive your unique bag",
-    text: "Your one-of-a-kind bag is handcrafted in Bordeaux and shipped straight to your door.",
+    text: "Your one-of-a-kind bag is handcrafted in Boston and shipped straight to your door.",
   },
 ] as const;
 

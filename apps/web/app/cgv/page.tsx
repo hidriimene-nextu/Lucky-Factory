@@ -28,7 +28,7 @@ export default function CgvPage() {
         <h1 className="mt-4 font-display text-5xl tracking-tight md:text-6xl">Terms of Sale</h1>
         <p className="mt-6 leading-relaxed text-ivoire/80">
           These terms govern sales concluded on the Lucky Factory website between the company Lucky Factory,
-          SAS established in Bordeaux (SIRET {TODO}), and any consumer customer.
+          a company established in Boston (EIN {TODO}), and any consumer customer.
         </p>
       </header>
 
@@ -49,7 +49,7 @@ export default function CgvPage() {
           <section>
             <h2 id="objet">1. Purpose</h2>
             <p>
-              Lucky Factory designs and manufactures upcycled bags in Bordeaux: pieces from the collection, sold
+              Lucky Factory designs and manufactures upcycled bags in Boston: pieces from the collection, sold
               as one-of-a-kind items or in a limited edition, and customised bags made from a garment supplied
               by the customer. Placing an order implies unconditional acceptance of these terms.
             </p>
@@ -95,21 +95,21 @@ export default function CgvPage() {
               </thead>
               <tbody className="divide-y divide-ivoire/10">
                 <tr>
-                  <td className="py-2">Mainland France</td>
-                  <td className="py-2">€6.90</td>
+                  <td className="py-2">Contiguous United States</td>
+                  <td className="py-2">$6.90</td>
                 </tr>
                 <tr>
-                  <td className="py-2">European Union (EU)</td>
-                  <td className="py-2">€11.90</td>
+                  <td className="py-2">International</td>
+                  <td className="py-2">$11.90</td>
                 </tr>
                 <tr>
-                  <td className="py-2">Any order from €100</td>
+                  <td className="py-2">Any order from $295</td>
                   <td className="py-2">Free</td>
                 </tr>
               </tbody>
             </table>
             <p>
-              Delivery is free from €100 of purchases. Bags from the collection are shipped within 2 to 5
+              Delivery is free from $295 of purchases. Bags from the collection are shipped within 2 to 5
               business days. Customised bags are shipped after the garment is received and the bag is made,
               within a timeframe indicated when the order is placed. The customer is notified by e-mail at
               every step: garment received, in production, shipped.

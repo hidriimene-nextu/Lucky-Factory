@@ -16,7 +16,7 @@ import { HeroStage } from "./HeroStage";
 
 const PROOF_ITEMS = [
   { value: "100%", label: "upcycled textiles" },
-  { value: "FR", label: "made in Bordeaux" },
+  { value: "US", label: "made in Boston" },
   { value: "1-of-1", label: "unique pieces" },
 ] as const;
 

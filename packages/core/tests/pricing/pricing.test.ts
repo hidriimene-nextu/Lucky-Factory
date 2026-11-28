@@ -35,7 +35,7 @@ describe("constants", () => {
   });
 
   it("shipping constants match spec", () => {
-    expect(FREE_SHIPPING_THRESHOLD).toBe(10000);
+    expect(FREE_SHIPPING_THRESHOLD).toBe(29500);
     expect(SHIPPING_RATES).toEqual({ FR: 690, EU: 1190 });
   });
 });
@@ -125,11 +125,11 @@ describe("shippingCost", () => {
   });
 
   it("FR at threshold is free", () => {
-    expect(shippingCost("FR", 10000)).toBe(0);
+    expect(shippingCost("FR", 29500)).toBe(0);
   });
 
   it("FR above threshold is free", () => {
-    expect(shippingCost("FR", 25000)).toBe(0);
+    expect(shippingCost("FR", 35000)).toBe(0);
   });
 
   it("DE below threshold costs 1190", () => {
@@ -137,7 +137,7 @@ describe("shippingCost", () => {
   });
 
   it("other EU country at threshold is free", () => {
-    expect(shippingCost("DE", 10000)).toBe(0);
+    expect(shippingCost("DE", 29500)).toBe(0);
   });
 
   it("country code is case-insensitive", () => {

@@ -32,13 +32,13 @@ describe("shippingCost standard (default)", () => {
   it("defaults to standard rates when method omitted", () => {
     expect(shippingCost("FR", 5000)).toBe(690);
     expect(shippingCost("DE", 5000)).toBe(1190);
-    expect(shippingCost("FR", 10000)).toBe(0);
+    expect(shippingCost("FR", 29500)).toBe(0);
   });
 
   it("explicit standard matches unchanged rates", () => {
     expect(shippingCost("FR", 5000, "standard")).toBe(690);
     expect(shippingCost("BE", 9999, "standard")).toBe(1190);
-    expect(shippingCost("BE", 10000, "standard")).toBe(0);
+    expect(shippingCost("BE", 29500, "standard")).toBe(0);
     expect(() => shippingCost("CH", 5000, "standard")).toThrow();
   });
 });

@@ -3,13 +3,13 @@ import { Reveal } from "@lf/ui/motion/Reveal";
 
 const ITEMS = [
   {
-    figure: "700,000 tonnes",
-    title: "of textiles thrown away every year in France",
+    figure: "17.03 million tons",
+    title: "of US textiles entered municipal solid waste in 2018",
     text: "We give them a second life instead of a landfill.",
   },
   {
-    figure: "Made in France",
-    title: "Handcrafted in Bordeaux",
+    figure: "Made in the USA",
+    title: "Handcrafted in Boston",
     text: "A local workshop, short supply chains and genuine craftsmanship.",
   },
   {
@@ -19,7 +19,7 @@ const ITEMS = [
   },
 ] as const;
 
-/** Commitments block: textile impact, French craftsmanship, unique pieces. */
+/** Commitments block: textile impact, US craftsmanship, unique pieces. */
 export function Commitments() {
   return (
     <section aria-labelledby="commitments-title" className="mx-auto max-w-7xl px-5 py-20 md:py-28">

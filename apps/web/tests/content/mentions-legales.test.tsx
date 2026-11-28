@@ -52,10 +52,10 @@ describe("/mentions-legales", () => {
     await renderPage(await load());
     expect(headings("h2").some((t) => t.includes(h))).toBe(true);
   });
-  it("mentions SAS and Bordeaux", async () => {
+  it("mentions the company name and Boston", async () => {
     const text = await renderPage(await load());
-    expect(text).toMatch(/\bSAS\b/);
-    expect(text).toMatch(/Bordeaux/);
+    expect(text).toMatch(/Lucky Factory, Inc\./);
+    expect(text).toMatch(/Boston/);
   });
   it("shows the [To be completed] placeholder", async () => {
     expect(await renderPage(await load())).toContain("[To be completed]");

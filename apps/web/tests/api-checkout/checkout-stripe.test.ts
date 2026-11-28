@@ -42,7 +42,7 @@ describe("getStripe with key", () => {
 });
 
 describe("POST /api/checkout (Stripe)", () => {
-  it("creates a payment session with eur line items, metadata and urls", async () => {
+  it("creates a payment session with usd line items, metadata and urls", async () => {
     const res = await POST(checkoutRequest(body([{ kind: "product", productId: TOTE_LIN, quantity: 2 }]), URL_));
     expect(res.status).toBe(200);
     const { orderId } = await res.json();
@@ -51,7 +51,7 @@ describe("POST /api/checkout (Stripe)", () => {
     expect(args.mode).toBe("payment");
     expect(args.line_items).toEqual([
       {
-        price_data: { currency: "eur", unit_amount: 18000, product_data: { name: "Lucky Tote Linen" } },
+        price_data: { currency: "usd", unit_amount: 18000, product_data: { name: "Lucky Tote Linen" } },
         quantity: 2,
       },
     ]);
@@ -71,7 +71,7 @@ describe("POST /api/checkout (Stripe)", () => {
     expect(lines).toHaveLength(2);
     expect(lines[0].price_data.unit_amount).toBe(2000);
     expect(lines[1]).toEqual({
-      price_data: { currency: "eur", unit_amount: order!.shipping, product_data: { name: "Shipping" } },
+      price_data: { currency: "usd", unit_amount: order!.shipping, product_data: { name: "Shipping" } },
       quantity: 1,
     });
   });

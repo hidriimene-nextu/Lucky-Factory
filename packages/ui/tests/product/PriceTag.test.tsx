@@ -7,9 +7,9 @@ const P = PriceTag as any;
 afterEach(cleanup);
 
 describe("PriceTag", () => {
-  it("renders the formatted euro price", () => {
+  it("renders the formatted dollar price", () => {
     const { container } = render(<P cents={22900} />);
-    expect(norm(container.textContent)).toContain("€229.00");
+    expect(norm(container.textContent)).toContain("$229.00");
   });
   it("has an element with data-price equal to the cents", () => {
     const { container } = render(<P cents={12950} />);
@@ -17,6 +17,6 @@ describe("PriceTag", () => {
   });
   it("data-price element holds the formatted price", () => {
     const { container } = render(<P cents={12950} />);
-    expect(norm(container.querySelector("[data-price]")?.textContent)).toContain("€129.50");
+    expect(norm(container.querySelector("[data-price]")?.textContent)).toContain("$129.50");
   });
 });

@@ -1,6 +1,6 @@
 import { Marquee } from "@lf/ui/motion/Marquee";
 
-const TEXT = "UPCYCLED IN FRANCE ✦ ONE-OF-A-KIND ✦ SECOND LIFE ✦ MADE IN BORDEAUX ✦";
+const TEXT = "UPCYCLED IN THE USA ✦ ONE-OF-A-KIND ✦ SECOND LIFE ✦ MADE IN BOSTON ✦";
 
 /** Scrolling brand marquee banner. */
 export function HomeMarquee() {

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 const TODO = "[To be completed]";
 
-/** "Legal notice" page (art. 6 of French law n° 2004-575 of 21 June 2004, LCEN). */
+/** "Legal notice" page: publisher, hosting, intellectual property and personal data. */
 export default function MentionsLegalesPage() {
   return (
     <article className="mx-auto max-w-3xl px-5 pb-24 pt-16 text-ivoire md:pt-24">
@@ -15,8 +15,7 @@ export default function MentionsLegalesPage() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ivoire/60">Legal information</p>
         <h1 className="mt-4 font-display text-5xl tracking-tight md:text-6xl">Legal notice</h1>
         <p className="mt-6 leading-relaxed text-ivoire/80">
-          In accordance with article 6 of French law n° 2004-575 of 21 June 2004 on confidence in the digital
-          economy (LCEN), here is the information relating to the publisher and host of this website.
+          Here is the information relating to the publisher and host of this website.
         </p>
       </header>
 
@@ -25,14 +24,12 @@ export default function MentionsLegalesPage() {
           <h2 id="editeur">Publisher</h2>
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">
             <dt className="font-medium text-ivoire">Company name</dt>
-            <dd>Lucky Factory, a simplified joint-stock company (SAS)</dd>
-            <dt className="font-medium text-ivoire">Share capital</dt>
+            <dd>Lucky Factory, Inc.</dd>
+            <dt className="font-medium text-ivoire">State of incorporation</dt>
             <dd>{TODO}</dd>
             <dt className="font-medium text-ivoire">Registered office</dt>
-            <dd>{TODO}, Bordeaux (Gironde), France</dd>
-            <dt className="font-medium text-ivoire">Trade register / SIRET</dt>
-            <dd>RCS Bordeaux — SIRET {TODO}</dd>
-            <dt className="font-medium text-ivoire">Intra-EU VAT number</dt>
+            <dd>{TODO}, Boston, Massachusetts, USA</dd>
+            <dt className="font-medium text-ivoire">EIN</dt>
             <dd>{TODO}</dd>
             <dt className="font-medium text-ivoire">Publication directors</dt>
             <dd>Camille Daguin and Joséphine Saint Ygnan, co-founders</dd>

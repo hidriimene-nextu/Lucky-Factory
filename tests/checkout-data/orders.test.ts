@@ -93,6 +93,8 @@ describe("createOrder shipping data", () => {
       shippingMethod: "standard",
     } as any);
     expect(cheap.shipping).toBe(690);
+    const db = await getDb();
+    await db.query("UPDATE products SET price = 29500 WHERE id = $1::uuid", [TOTE_LIN]);
     const big = await createOrder({
       items: [{ kind: "product", productId: TOTE_LIN, quantity: 1 }],
       customer,

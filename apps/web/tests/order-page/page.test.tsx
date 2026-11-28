@@ -131,7 +131,7 @@ describe("order page /commande/[id]", () => {
     const heading = screen.getByText(/Send us your garment/);
     const block = (heading.closest("section, aside, div") ?? document.body) as HTMLElement;
     const blockText = norm(block.textContent);
-    expect(blockText).toContain("Lucky Factory – Workshop, Bordeaux");
+    expect(blockText).toContain("Lucky Factory – Workshop, Boston");
     expect(blockText).toContain(ref(CUSTOM));
   });
 

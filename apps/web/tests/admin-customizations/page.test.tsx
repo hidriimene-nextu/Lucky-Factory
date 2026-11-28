@@ -107,7 +107,7 @@ describe("admin personnalisations page", () => {
     expect(text).toMatch(/denim/i);
     expect(text).toMatch(/good/i);
     expect(text).toMatch(/Heavyweight denim in good condition/);
-    expect(text).toMatch(/€210\.00/);
+    expect(text).toMatch(/\$210\.00/);
     expect(text).toMatch(/Order/i);
     expect(text).not.toMatch(/pending_review|ordered/);
 
@@ -116,7 +116,7 @@ describe("admin personnalisations page", () => {
     const srcs = Array.from(velours.querySelectorAll("img")).map((i) => i.getAttribute("src"));
     expect(srcs).toContain("/demo/garments/robe-velours-lilas.jpg");
     expect(srcs).toContain("/demo/previews/robe-velours-lilas-hobo.jpg");
-    expect(norm(velours.textContent)).toMatch(/€179\.00/);
+    expect(norm(velours.textContent)).toMatch(/\$179\.00/);
     expect(norm(velours.textContent)).toMatch(/Approved/i);
 
     const rejected = articles.find((a) => /jersey is too thin/.test(a.textContent ?? ""))!;

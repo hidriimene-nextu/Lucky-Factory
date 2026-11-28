@@ -68,13 +68,13 @@ describe("/cgv", () => {
     expect(text).toMatch(/L\.? ?221-28/);
     expect(text).toMatch(/Consumer Code/i);
   });
-  it("lists shipping €6.90 for France", async () => {
-    expect(await renderPage(await load())).toMatch(/€\s?6\.90/);
+  it("lists shipping $6.90 for the contiguous US", async () => {
+    expect(await renderPage(await load())).toMatch(/\$\s?6\.90/);
   });
-  it("lists shipping €11.90 for the EU", async () => {
-    expect(await renderPage(await load())).toMatch(/€\s?11\.90/);
+  it("lists shipping $11.90 for international orders", async () => {
+    expect(await renderPage(await load())).toMatch(/\$\s?11\.90/);
   });
-  it("offers free shipping from €100", async () => {
-    expect(await renderPage(await load())).toMatch(/free[^.]*€\s?100/i);
+  it("offers free shipping from $295", async () => {
+    expect(await renderPage(await load())).toMatch(/free[^.]*\$\s?295/i);
   });
 });

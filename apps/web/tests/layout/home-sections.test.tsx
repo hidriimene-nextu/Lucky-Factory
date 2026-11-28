@@ -65,8 +65,8 @@ describe("Home sections below the hero (redesign)", { timeout: 30_000 }, () => {
 
     const text = section!.textContent ?? "";
     for (const p of products) {
-      const euros = (p.price / 100).toFixed(2);
-      expect(text).toContain(`€${euros}`);
+      const dollars = (p.price / 100).toFixed(2);
+      expect(text).toContain(`$${dollars}`);
     }
   });
 

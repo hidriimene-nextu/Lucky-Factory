@@ -62,7 +62,7 @@ export function computeCustomPrice(
 }
 
 /** Seuil de sous-total (en centimes) à partir duquel la livraison est offerte. */
-export const FREE_SHIPPING_THRESHOLD = 10000;
+export const FREE_SHIPPING_THRESHOLD = 29500;
 
 /** Tarifs de livraison (en centimes) : France et reste de l'UE. */
 export const SHIPPING_RATES = { FR: 690, EU: 1190 } as const;

@@ -7,7 +7,7 @@ const R = ReassuranceBar as any;
 beforeEach(stubMatchMedia);
 afterEach(cleanup);
 
-const DEFAULTS = ["Upcycled materials", "Premium quality", "Made in France", "Free shipping over €100"];
+const DEFAULTS = ["Premium quality", "Made in the USA", "Free shipping over $295"];
 
 describe("ReassuranceBar", () => {
   it.each(DEFAULTS)("shows default item '%s'", (label) => {
@@ -23,12 +23,12 @@ describe("ReassuranceBar", () => {
   });
   it("renders one aria-hidden svg icon per default item", () => {
     const { container } = render(<R />);
-    expect(container.querySelectorAll('svg[aria-hidden="true"]').length).toBe(4);
+    expect(container.querySelectorAll('svg[aria-hidden="true"]').length).toBe(3);
   });
   it("items prop overrides the defaults", () => {
     const { container } = render(<R items={[{ label: "Alpha" }, { label: "Beta" }]} />);
     const text = norm(container.textContent);
     expect(text).toContain("Alpha");
-    expect(text).not.toContain("Made in France");
+    expect(text).not.toContain("Made in the USA");
   });
 });

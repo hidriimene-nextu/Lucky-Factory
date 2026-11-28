@@ -45,7 +45,7 @@ function fillShippingAddress(): void {
 }
 
 describe("order summary panel", () => {
-  it("shows a thumbnail, quantity and correct subtotal/shipping/total in euros", async () => {
+  it("shows a thumbnail, quantity and correct subtotal/shipping/total in dollars", async () => {
     const unitPrice = 22900;
     seed([product({ unitPrice, quantity: 2 })]);
     await mount();
@@ -61,10 +61,10 @@ describe("order summary panel", () => {
     expect(norm(summary.textContent)).toContain(formatPrice(subtotal + shipping));
   });
 
-  it("formats all euro amounts en-IE style (symbol first, dot decimals)", async () => {
+  it("formats all dollar amounts en-US style (symbol first, dot decimals)", async () => {
     seed([product({ unitPrice: 22900 })]);
     await mount();
-    expect(bodyText()).toMatch(/€229\.00/);
+    expect(bodyText()).toMatch(/\$229\.00/);
   });
 });
 

@@ -183,7 +183,7 @@ describe("CustomizeWizard — Preview step", () => {
     expect(currentStep()).toContain("Preview");
     const img = screen.getByAltText(/Preview/i) as HTMLImageElement;
     expect(img.getAttribute("src")).toBe(PREVIEW_URL);
-    expect(bodyText()).toContain("€190.00");
+    expect(bodyText()).toContain("$190.00");
     expect(PREVIEW_PRICE).toBe(19000);
   });
 

@@ -37,11 +37,11 @@ describe("CartItemsList", () => {
     expect(bodyText()).toContain(formatPrice(22900 * 2));
   });
 
-  it("shows the subtotal in euros (en-IE format)", async () => {
+  it("shows the subtotal in dollars (en-US format)", async () => {
     seed([product({ unitPrice: 22900, quantity: 2 })]);
     await mount();
 
-    expect(bodyText()).toMatch(/€458\.00/);
+    expect(bodyText()).toMatch(/\$458\.00/);
   });
 
   it("increases the quantity and recalculates the subtotal when + is clicked", async () => {

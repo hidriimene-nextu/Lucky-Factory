@@ -72,7 +72,7 @@ describe("shipping method selector", () => {
   });
 
   it("always charges the Express rate even above the free-shipping threshold", async () => {
-    const unitPrice = 30000; // above FREE_SHIPPING_THRESHOLD (10000)
+    const unitPrice = 30000; // above FREE_SHIPPING_THRESHOLD (29500)
     seed([product({ unitPrice })]);
     await mount();
 

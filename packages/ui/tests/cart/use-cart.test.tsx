@@ -93,17 +93,17 @@ describe("useCart", () => {
     await waitFor(() => expect(stored().items).toEqual([]));
   });
 
-  it("totals (FR default): 690 shipping under 100€", async () => {
+  it("totals (FR default): 690 shipping under $295", async () => {
     const { result } = await mount();
     act(() => result.current.add(item({ unitPrice: 9999 })));
     expect(result.current.totals).toEqual({ count: 1, subtotal: 9999, shipping: 690, total: 10689 });
   });
 
-  it("totals (FR default): free shipping at 100€", async () => {
+  it("totals (FR default): free shipping at $295", async () => {
     const { result } = await mount();
-    act(() => result.current.add(item({ unitPrice: 10000 })));
+    act(() => result.current.add(item({ unitPrice: 29500 })));
     expect(result.current.totals.shipping).toBe(0);
-    expect(result.current.totals.total).toBe(10000);
+    expect(result.current.totals.total).toBe(29500);
   });
 
   it("syncs from a storage event for the same key", async () => {

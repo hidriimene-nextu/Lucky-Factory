@@ -36,7 +36,7 @@ describe("ProductCard", () => {
   });
   it("shows the euro price", () => {
     const { container } = render(<PC product={makeProduct()} />);
-    expect(norm(container.textContent)).toContain("€129.50");
+    expect(norm(container.textContent)).toContain("$129.50");
   });
   it("renders the price via PriceTag (data-price)", () => {
     const { container } = render(<PC product={makeProduct()} />);
