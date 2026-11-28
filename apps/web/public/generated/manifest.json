@@ -35,8 +35,8 @@
     "generated": false
   },
   "step-1": {
-    "src": "/generated/step-1.svg",
-    "alt": "Step 1: photograph the garment you want to transform",
+    "src": "/photos/step-1.webp",
+    "alt": "Photo of a real garment ready to be transformed into a bag",
     "generated": false
   },
   "step-2": {
@@ -45,8 +45,8 @@
     "generated": false
   },
   "step-3": {
-    "src": "/generated/step-3.svg",
-    "alt": "Step 3: choose your bag model",
+    "src": "/photos/step-3.webp",
+    "alt": "The finished, one-of-a-kind Lucky Factory bag",
     "generated": false
   },
   "step-4": {
@@ -267,6 +267,11 @@
   "lucky-baguette-papillons-5": {
     "src": "/photos/metallic-silver-studded-label.webp",
     "alt": "Lucky Baguette Butterfly: Lucky Factory label inside the metallic silver bag",
+    "generated": false
+  },
+  "team": {
+    "src": "/photos/team.webp",
+    "alt": "The three Lucky Factory co-founders",
     "generated": false
   }
 }
