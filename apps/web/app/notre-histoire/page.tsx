@@ -7,7 +7,7 @@ import { getImage } from "../../lib/images";
 export const metadata: Metadata = {
   title: "Our story",
   description:
-    "Lucky Factory was born in Bordeaux from a simple idea: turning forgotten, sentimental clothes into premium bags, each one unique and made in France.",
+    "Lucky Factory was born from a simple idea: turning forgotten, sentimental clothes into premium bags, each one unique and made in the USA, in Boston.",
 };
 
 const CHAPTERS = [
@@ -23,8 +23,8 @@ const CHAPTERS = [
   },
   {
     year: "The workshop",
-    title: "Bordeaux, our anchor",
-    text: "Lucky Factory sets up in Bordeaux. Every bag is designed, cut and hand-sewn there, in small batches or as a one-of-a-kind piece, with the rigour of a leather goods house and the freedom of a young brand.",
+    title: "Boston, our anchor",
+    text: "Lucky Factory sets up in Boston. Every bag is designed, cut and hand-sewn there, in small batches or as a one-of-a-kind piece, with the rigour of a leather goods house and the freedom of a young brand.",
   },
 ] as const;
 
@@ -39,23 +39,28 @@ const FOUNDERS = [
     role: "Co-founder — brand & customer experience",
     text: "She builds the Lucky Factory universe and guides every customer, from the garment photo to the bag's arrival.",
   },
+  {
+    name: "Imene Hidri",
+    role: "Co-founder — full-stack engineering",
+    text: "From Lyon, and trained at the same school, she builds and runs the Lucky Factory website end to end, from the AI preview to checkout.",
+  },
 ] as const;
 
-/** "Our story" page: brand genesis, founders, Bordeaux workshop. */
+/** "Our story" page: brand genesis, founders, Boston workshop. */
 export default function NotreHistoirePage() {
   const hero = getImage("lifestyle-1");
-  const atelier = getImage("lifestyle-2");
+  const atelier = getImage("team");
 
   return (
     <article className="text-ivoire">
       {/* Ouverture */}
       <header className="mx-auto grid max-w-7xl gap-12 px-5 pb-16 pt-16 md:grid-cols-12 md:pt-24">
         <div className="flex flex-col gap-6 md:col-span-7">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ivoire/60">Lucky Factory · Bordeaux</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ivoire/60">Lucky Factory · Boston</p>
           <h1 className="font-display text-5xl leading-[1.02] tracking-tight md:text-7xl">Our story</h1>
           <p className="max-w-xl text-lg leading-relaxed text-ivoire/80">
             We believe the clothes that have been with us deserve better than the back of a wardrobe.
-            Lucky Factory turns them into premium bags, each one unique and made in France — so your memories
+            Lucky Factory turns them into premium bags, each one unique and made in the USA — so your memories
             can keep following you.
           </p>
         </div>
@@ -93,7 +98,7 @@ export default function NotreHistoirePage() {
             <p className="font-display text-3xl leading-snug tracking-tight md:text-5xl">
               &ldquo;A forgotten garment isn&apos;t waste. It&apos;s a story waiting for its next chapter.&rdquo;
             </p>
-            <footer className="mt-6 text-sm uppercase tracking-[0.25em] text-lilas">Camille &amp; Joséphine</footer>
+            <footer className="mt-6 text-sm uppercase tracking-[0.25em] text-lilas">Camille, Joséphine &amp; Imene</footer>
           </blockquote>
         </div>
       </section>
@@ -111,7 +116,7 @@ export default function NotreHistoirePage() {
         <div className="flex flex-col gap-8 md:col-span-7">
           <Badge kind="upcycle" className="self-start">Founders</Badge>
           <h2 id="fondatrices-title" className="font-display text-3xl tracking-tight md:text-4xl">
-            Two Bordeaux natives, one shared conviction
+            Three students, one shared conviction
           </h2>
           <ul className="flex flex-col gap-8">
             {FOUNDERS.map((f) => (

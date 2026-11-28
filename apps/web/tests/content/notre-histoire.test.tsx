@@ -48,13 +48,14 @@ describe("/notre-histoire", () => {
     await renderPage(await load());
     expect(headings("h1")).toEqual(["Our story"]);
   });
-  it("mentions Bordeaux", async () => {
-    expect(await renderPage(await load())).toMatch(/Bordeaux/);
+  it("mentions Boston", async () => {
+    expect(await renderPage(await load())).toMatch(/Boston/);
   });
-  it("names both founders", async () => {
+  it("names all three founders", async () => {
     const text = await renderPage(await load());
     expect(text).toMatch(/Camille Daguin/);
     expect(text).toMatch(/Joséphine Saint Ygnan/);
+    expect(text).toMatch(/Imene Hidri/);
   });
   it("explains turning forgotten/sentimental clothes into premium bags", async () => {
     const text = await renderPage(await load());
