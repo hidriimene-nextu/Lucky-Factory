@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { getAccountProfile } from "@lf/db/users";
 import { DeleteAccount, PasswordForm, ProfileForm, SignOutEverywhere } from "../../../components/account/SettingsForms";
 import { PageTitle, Panel } from "../../../components/account/ui";
-import { getCurrentUser } from "../../../lib/auth";
+import { requireCurrentUser } from "../../../lib/auth";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Account settings" };
 
 /** Paramètres du compte : coordonnées, newsletter, mot de passe, suppression. */
 export default async function SettingsPage() {
-  const user = (await getCurrentUser())!;
+  const user = await requireCurrentUser("/profil/parametres");
   const profile = await getAccountProfile(user.id);
 
   return (

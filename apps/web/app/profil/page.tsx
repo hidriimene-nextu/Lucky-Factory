@@ -6,7 +6,7 @@ import { PriceTag } from "@lf/ui/product/PriceTag";
 import { FavoritesCount } from "../../components/account/FavoritesCount";
 import { OrderCard } from "../../components/account/OrderCard";
 import { GhostLink, Panel } from "../../components/account/ui";
-import { getCurrentUser } from "../../lib/auth";
+import { requireCurrentUser } from "../../lib/auth";
 import { ACTIVE_STATUSES, COUNTRY_LABELS, creationPhase } from "../../lib/account";
 import { getProductImagesById } from "../../lib/favorite-candidates";
 
@@ -34,7 +34,7 @@ function greeting(): string {
 
 /** Tableau de bord de l'espace client. */
 export default async function ProfilOverviewPage() {
-  const user = (await getCurrentUser())!;
+  const user = await requireCurrentUser("/profil");
   const [orders, creations, address, images] = await Promise.all([
     listOrders({ userId: user.id }),
     listCustomizationRequests({ userId: user.id }),

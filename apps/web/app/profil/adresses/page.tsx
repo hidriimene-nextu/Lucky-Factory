@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { listAddresses } from "@lf/db/addresses";
 import { AddressBook } from "../../../components/account/AddressBook";
 import { PageTitle } from "../../../components/account/ui";
-import { getCurrentUser } from "../../../lib/auth";
+import { requireCurrentUser } from "../../../lib/auth";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My addresses" };
 
 /** Carnet d'adresses du compte. */
 export default async function MyAddressesPage() {
-  const user = (await getCurrentUser())!;
+  const user = await requireCurrentUser("/profil/adresses");
   const addresses = await listAddresses(user.id);
   return (
     <div>

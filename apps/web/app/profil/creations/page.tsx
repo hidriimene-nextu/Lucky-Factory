@@ -4,7 +4,7 @@ import { getCustomizationOrderLinks, listCustomizationRequests } from "@lf/db/cu
 import { MATERIAL_LABELS } from "@lf/ui/product/format";
 import { PriceTag } from "@lf/ui/product/PriceTag";
 import { EmptyState, GhostLink, PageTitle, Panel, StatusPill } from "../../../components/account/ui";
-import { getCurrentUser } from "../../../lib/auth";
+import { requireCurrentUser } from "../../../lib/auth";
 import { creationPhase, formatDate } from "../../../lib/account";
 import { SavedCreationActions } from "../../../components/account/SavedCreationActions";
 
@@ -29,7 +29,7 @@ const DETAIL_LABELS: Record<string, string> = {
 
 /** Demandes de sac personnalisé du compte, avec aperçu, statut et réponse de l'atelier. */
 export default async function MyCreationsPage() {
-  const user = (await getCurrentUser())!;
+  const user = await requireCurrentUser("/profil/creations");
   const [creations, models] = await Promise.all([listCustomizationRequests({ userId: user.id }), listBagModels()]);
   const modelName = new Map(models.map((m) => [m.id, m.name]));
   const links = await getCustomizationOrderLinks(creations.map((c) => c.id));

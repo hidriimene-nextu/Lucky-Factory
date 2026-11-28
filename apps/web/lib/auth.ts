@@ -7,6 +7,7 @@
  * N'utilise que Web Crypto : fonctionne aussi bien sous Node que sur l'edge.
  */
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { getSessionVersion, getUserById } from "@lf/db/users";
 import type { User } from "@lf/core/schemas";
 
@@ -211,4 +212,15 @@ export async function getCurrentUser(): Promise<User | null> {
   const userId = await getSessionUserIdFromCookies();
   if (!userId) return null;
   return getUserById(userId);
+}
+
+/**
+ * Compte connecté, ou redirection vers la connexion (pages réservées aux
+ * comptes). À utiliser dans chaque page protégée : Next.js rend une page et
+ * son layout en parallèle, la vérification du layout ne suffit donc pas.
+ */
+export async function requireCurrentUser(next = "/profil"): Promise<User> {
+  const user = await getCurrentUser();
+  if (!user) redirect(`/connexion?next=${encodeURIComponent(next)}`);
+  return user;
 }

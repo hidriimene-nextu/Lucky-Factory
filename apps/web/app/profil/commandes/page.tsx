@@ -3,7 +3,7 @@ import { listOrders } from "@lf/db/orders";
 import { cx } from "@lf/ui/components/cx";
 import { OrderCard } from "../../../components/account/OrderCard";
 import { EmptyState, PageTitle } from "../../../components/account/ui";
-import { getCurrentUser } from "../../../lib/auth";
+import { requireCurrentUser } from "../../../lib/auth";
 import { ACTIVE_STATUSES } from "../../../lib/account";
 import { getProductImagesById } from "../../../lib/favorite-candidates";
 
@@ -20,7 +20,7 @@ type FilterKey = (typeof FILTERS)[number]["key"];
 
 /** Historique des commandes du compte, filtrable par état. */
 export default async function MyOrdersPage({ searchParams }: { searchParams: Promise<{ filtre?: string }> }) {
-  const user = (await getCurrentUser())!;
+  const user = await requireCurrentUser("/profil/commandes");
   const { filtre } = await searchParams;
   const current: FilterKey = FILTERS.some((f) => f.key === filtre) ? (filtre as FilterKey) : "toutes";
   const [orders, images] = await Promise.all([listOrders({ userId: user.id }), getProductImagesById()]);
