@@ -1,15 +1,12 @@
 import type { ReactNode } from "react";
 import type { Material } from "@lf/core/schemas";
 import { swatchStyle } from "@lf/ui/product/swatchColors";
-import type { CatalogCategory } from "./viewModel";
 import type { CatalogQuery, FacetCount } from "./filters";
 import { withParam } from "./url";
 
 export interface FilterSidebarProps {
   query: CatalogQuery;
   searchParams: Record<string, string | string[] | undefined>;
-  totalCount: number;
-  categories: FacetCount<CatalogCategory>[];
   materials: FacetCount<Material>[];
   colors: FacetCount<string>[];
   prices: FacetCount<string>[];
@@ -67,12 +64,10 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Left-hand catalog filters: Category, Material, Color, Price (per mockup screen 02). */
+/** Left-hand catalog filters: Material, Color, Price (per mockup screen 02; no Category — the bags share no category). */
 export function FilterSidebar({
   query,
   searchParams,
-  totalCount,
-  categories,
   materials,
   colors,
   prices,
@@ -82,24 +77,6 @@ export function FilterSidebar({
       className="w-full shrink-0 rounded-[20px] border border-ivoire/15 bg-ivoire/[0.055] p-5 backdrop-blur-sm md:w-56"
       aria-label="Filter products"
     >
-      <Group title="Category">
-        <Option
-          href={withParam(searchParams, "category", undefined)}
-          checked={!query.category}
-          label="All bags"
-          count={totalCount}
-        />
-        {categories.map((c) => (
-          <Option
-            key={c.value}
-            href={withParam(searchParams, "category", c.value)}
-            checked={query.category === c.value}
-            label={c.label}
-            count={c.count}
-          />
-        ))}
-      </Group>
-
       <Group title="Material">
         {materials.map((m) => (
           <Option
@@ -139,7 +116,7 @@ export function FilterSidebar({
         ))}
       </Group>
 
-      {(query.category || query.material || query.color || query.price) && (
+      {(query.material || query.color || query.price) && (
         <a
           href="/boutique"
           className="mt-1 inline-block text-left text-sm font-semibold text-lilas underline underline-offset-4 hover:text-lilas-deep"

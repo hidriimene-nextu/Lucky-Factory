@@ -3,7 +3,6 @@ import { listFabrics, listProducts } from "@lf/db/catalog";
 import { CatalogHeader } from "../../components/catalog/CatalogHeader";
 import { FilterSidebar } from "../../components/catalog/FilterSidebar";
 import {
-  categoryFacets,
   filterProducts,
   materialFacets,
   parseCatalogQuery,
@@ -26,8 +25,9 @@ interface PageProps {
 /**
  * /boutique catalog listing (mockup screen 02 "CATALOGUE"): an italic/bold
  * "Bags" title with the live product count, a Sort by control, a left filter
- * sidebar (Category / Material / Color / Price) and a product grid - all
- * driven by URL search params so the page stays a server component.
+ * sidebar (Material / Color / Price — no Category, the bags share no
+ * category) and a product grid - all driven by URL search params so the
+ * page stays a server component.
  */
 export default async function Page({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
@@ -59,8 +59,6 @@ export default async function Page({ searchParams }: PageProps) {
         <FilterSidebar
           query={query}
           searchParams={resolvedSearchParams}
-          totalCount={allProducts.length}
-          categories={categoryFacets(allProducts)}
           materials={materialFacets(allProducts)}
           colors={colorFacets(allProducts)}
           prices={priceFacets(allProducts)}

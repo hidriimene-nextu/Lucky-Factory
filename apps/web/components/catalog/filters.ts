@@ -4,7 +4,7 @@
  */
 import type { Material } from "@lf/core/schemas";
 import { MATERIAL_LABELS } from "@lf/ui/product/format";
-import { CATALOG_CATEGORIES, CATEGORY_LABELS, type CatalogCategory, type CatalogProduct } from "./viewModel";
+import type { CatalogProduct } from "./viewModel";
 
 export const SORTS = ["newest", "price-asc", "price-desc"] as const;
 export type Sort = (typeof SORTS)[number];
@@ -19,16 +19,15 @@ export const PRICE_BUCKETS = ["under-100", "100-200", "200-300", "over-300"] as 
 export type PriceBucket = (typeof PRICE_BUCKETS)[number];
 
 export const PRICE_BUCKET_LABELS: Record<PriceBucket, string> = {
-  "under-100": "Under €100",
-  "100-200": "€100 – €200",
-  "200-300": "€200 – €300",
-  "over-300": "Over €300",
+  "under-100": "Under $100",
+  "100-200": "$100 – $200",
+  "200-300": "$200 – $300",
+  "over-300": "Over $300",
 };
 
 /** Catalog query state, parsed from the page's `searchParams`. */
 export interface CatalogQuery {
   sort: Sort;
-  category?: CatalogCategory;
   material?: Material;
   color?: string;
   price?: PriceBucket;
@@ -36,10 +35,6 @@ export interface CatalogQuery {
 
 function parseSort(value: string | undefined): Sort {
   return (SORTS as readonly string[]).includes(value ?? "") ? (value as Sort) : "newest";
-}
-
-function parseCategory(value: string | undefined): CatalogCategory | undefined {
-  return (CATALOG_CATEGORIES as readonly string[]).includes(value ?? "") ? (value as CatalogCategory) : undefined;
 }
 
 function parsePriceBucket(value: string | undefined): PriceBucket | undefined {
@@ -59,7 +54,6 @@ export function parseCatalogQuery(
   const material = knownMaterials.includes(materialRaw as Material) ? (materialRaw as Material) : undefined;
   return {
     sort: parseSort(get("sort")),
-    category: parseCategory(get("category")),
     material,
     color: get("color") || undefined,
     price: parsePriceBucket(get("price")),
@@ -80,10 +74,9 @@ export function priceInBucket(cents: number, bucket: PriceBucket): boolean {
   }
 }
 
-/** Applies category/material/color/price filters. */
+/** Applies material/color/price filters. */
 export function filterProducts(products: readonly CatalogProduct[], query: CatalogQuery): CatalogProduct[] {
   return products.filter((p) => {
-    if (query.category && p.category !== query.category) return false;
     if (query.material && p.material !== query.material) return false;
     if (query.color && p.color !== query.color) return false;
     if (query.price && !priceInBucket(p.price, query.price)) return false;
@@ -109,15 +102,6 @@ export interface FacetCount<T extends string> {
   value: T;
   label: string;
   count: number;
-}
-
-/** Builds category facet counts (always over the full, unfiltered list). */
-export function categoryFacets(all: readonly CatalogProduct[]): FacetCount<CatalogCategory>[] {
-  return CATALOG_CATEGORIES.map((category) => ({
-    value: category,
-    label: CATEGORY_LABELS[category],
-    count: all.filter((p) => p.category === category).length,
-  }));
 }
 
 /** Builds material facet counts for materials actually present (full, unfiltered list). */

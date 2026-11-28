@@ -1,20 +1,18 @@
 /**
  * Tests for the redesigned /boutique catalog listing page (mockup screen 02 "CATALOGUE").
  *
- * All copy is English. Prices are euros formatted en-IE style ("€229.00").
+ * All copy is English. Prices are US dollars formatted en-US style ("$229.00").
  * Filters are driven by URL search params so the page is testable by
  * rendering with different `searchParams` and asserting the resulting
  * product list, sort order and checkbox states.
  *
  * Data-model assumption (for the implementation): since the current
- * `Product` schema has no `category`/`color` fields, this suite mocks
+ * `Product` schema has no `color` field, this suite mocks
  * `@lf/db/catalog#listProducts` directly with fixture products that carry
- * `category` ("signature" | "limited-edition" | "customizable") and `color`
- * alongside the existing fields. The page is expected to read those fields
- * off each product (e.g. once the schema/DB are extended) to power the
- * Category and Color filter groups; Material and Price already exist today.
- *
- * THIS SUITE IS EXPECTED TO FAIL (red) until the redesign is implemented.
+ * `color` alongside the existing fields. The page is expected to read that
+ * field off each product (e.g. once the schema/DB are extended) to power the
+ * Color filter group; Material and Price already exist today. There is no
+ * Category filter: the bags share no category.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
@@ -239,14 +237,14 @@ describe("catalog page /boutique (redesign)", () => {
     expect(text(container)).not.toMatch(/\b1 products\b/);
   });
 
-  it("shows a 3-column product grid of ProductCard with euro prices (en-IE)", async () => {
+  it("shows a 3-column product grid of ProductCard with US dollar prices (en-US)", async () => {
     const { container } = await renderPage();
     const grid = container.querySelector("ul, [role='list']");
     expect(grid, "expected a grid list of product cards").not.toBeNull();
     expect(grid!.className).toMatch(/grid-cols-3|md:grid-cols-3/);
     expect(cardSlugs(container)).toHaveLength(8);
-    expect(text(container)).toMatch(/€229\.00/);
-    expect(text(container)).toMatch(/€99\.00/);
+    expect(text(container)).toMatch(/\$229\.00/);
+    expect(text(container)).toMatch(/\$99\.00/);
   });
 
   describe("sort control", () => {
@@ -284,27 +282,12 @@ describe("catalog page /boutique (redesign)", () => {
     });
   });
 
-  describe("category filter (checkbox group with counts)", () => {
-    it("lists All bags / Signature / Limited edition / Customizable with item counts", async () => {
-      const { container } = await renderPage();
-      expect(text(container)).toMatch(/all bags\s*\(?8\)?/i);
-      expect(text(container)).toMatch(/signature\s*\(?4\)?/i);
-      expect(text(container)).toMatch(/limited edition\s*\(?2\)?/i);
-      expect(text(container)).toMatch(/customizable\s*\(?2\)?/i);
-    });
-
-    it("checks 'All bags' by default and filters by category via ?category=", async () => {
-      const unfiltered = await renderPage();
-      const allBox = checkbox(unfiltered.container, /all bags/i);
-      expect(allBox, "expected an 'All bags' checkbox").toBeDefined();
-      expect(allBox!.checked).toBe(true);
-
-      const { container } = await renderPage({ category: "limited-edition" });
-      expect(new Set(cardSlugs(container))).toEqual(new Set(["studded-bag-lilac", "linen-satchel-olive"]));
-      const limitedBox = checkbox(container, /limited edition/i);
-      expect(limitedBox?.checked).toBe(true);
-      expect(checkbox(container, /all bags/i)?.checked).toBe(false);
-    });
+  it("renders no Category filter group: the bags share no category", async () => {
+    const { container } = await renderPage();
+    expect(text(container)).not.toMatch(/all bags/i);
+    expect(checkbox(container, /signature/i)).toBeUndefined();
+    expect(checkbox(container, /limited edition/i)).toBeUndefined();
+    expect(checkbox(container, /customizable/i)).toBeUndefined();
   });
 
   describe("material filter", () => {
@@ -341,21 +324,21 @@ describe("catalog page /boutique (redesign)", () => {
       expect(text(container)).toMatch(/price/i);
     });
 
-    it("filters to the under-€100 bucket via ?price=under-100", async () => {
+    it("filters to the under-$100 bucket via ?price=under-100", async () => {
       const { container } = await renderPage({ price: "under-100" });
       expect(cardSlugs(container)).toEqual(["velvet-mini-bag-blue"]);
     });
   });
 
   describe("combined filters via searchParams", () => {
-    it("intersects category and material filters", async () => {
-      const { container } = await renderPage({ category: "signature", material: "simili-cuir" });
-      expect(new Set(cardSlugs(container))).toEqual(new Set(["studded-bag-burgundy", "studded-bag-silver"]));
-      expect(text(container)).toMatch(/\b2 products\b/);
+    it("intersects material and color filters", async () => {
+      const { container } = await renderPage({ material: "simili-cuir", color: "burgundy" });
+      expect(new Set(cardSlugs(container))).toEqual(new Set(["studded-bag-burgundy"]));
+      expect(text(container)).toMatch(/\b1 product\b/);
     });
 
     it("shows an empty state with a clear-filters link when nothing matches", async () => {
-      const { container } = await renderPage({ category: "signature", material: "lin" });
+      const { container } = await renderPage({ material: "lin", color: "burgundy" });
       expect(cardSlugs(container)).toHaveLength(0);
       expect(text(container)).toMatch(/no products|no results/i);
       const clearLink = Array.from(container.querySelectorAll("a[href='/boutique']"));
