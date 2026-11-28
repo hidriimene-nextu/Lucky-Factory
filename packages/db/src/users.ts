@@ -37,6 +37,9 @@ interface UserRow {
 
 const USER_COLUMNS = "id::text AS id, email, name, role, password_hash, created_at";
 
+/** Hash factice (calculé une fois) pour égaliser le temps de réponse d'une connexion. */
+const DUMMY_HASH = hashPassword("lucky-factory-timing-equalizer");
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Indique si la chaîne est un uuid syntaxiquement valide (évite une erreur SQL). */
@@ -102,7 +105,13 @@ export async function verifyUserPassword(email: string, password: string, db?: D
     [normalizeEmail(email)],
   );
   const row = rows[0];
-  if (!row || !row.password_hash || !verifyPassword(password, row.password_hash)) {
+  if (!row || !row.password_hash) {
+    // Même coût de calcul qu'une vraie vérification : on ne révèle pas, par le
+    // temps de réponse, si l'adresse correspond à un compte.
+    verifyPassword(password, DUMMY_HASH);
+    throw new UserError("invalid_credentials", "Adresse e-mail ou mot de passe incorrect.");
+  }
+  if (!verifyPassword(password, row.password_hash)) {
     throw new UserError("invalid_credentials", "Adresse e-mail ou mot de passe incorrect.");
   }
   return toUser(row);
@@ -240,7 +249,35 @@ export async function changeUserPassword(
   if (!(await checkPassword(conn, id, currentPassword))) {
     throw new AccountError("invalid_password", "Your current password is incorrect.");
   }
-  await conn.query("UPDATE users SET password_hash = $2 WHERE id = $1::uuid", [id, hashPassword(newPassword)]);
+  await conn.query(
+    "UPDATE users SET password_hash = $2, session_version = session_version + 1 WHERE id = $1::uuid",
+    [id, hashPassword(newPassword)],
+  );
+}
+
+/**
+ * Version de session courante du compte (`null` si le compte n'existe plus).
+ * Un jeton de session portant une autre version est refusé.
+ */
+export async function getSessionVersion(id: string, db?: Db): Promise<number | null> {
+  if (!isUuid(id)) return null;
+  const conn = await resolveDb(db);
+  const { rows } = await conn.query<{ v: number }>(
+    "SELECT session_version AS v FROM users WHERE id = $1::uuid",
+    [id],
+  );
+  return rows[0] ? Number(rows[0].v) : null;
+}
+
+/** Invalide toutes les sessions du compte (« se déconnecter partout »). Renvoie la nouvelle version. */
+export async function bumpSessionVersion(id: string, db?: Db): Promise<number | null> {
+  if (!isUuid(id)) return null;
+  const conn = await resolveDb(db);
+  const { rows } = await conn.query<{ v: number }>(
+    "UPDATE users SET session_version = session_version + 1 WHERE id = $1::uuid RETURNING session_version AS v",
+    [id],
+  );
+  return rows[0] ? Number(rows[0].v) : null;
 }
 
 /**

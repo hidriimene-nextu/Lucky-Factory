@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { syncFavoritesWithAccount } from "@lf/ui/favorites/use-favorites";
+import { safeNext } from "../../lib/safe-next";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@lf/ui/components/Button";
@@ -41,11 +42,12 @@ export default function InscriptionPage() {
       });
       if (res.ok) {
         await syncFavoritesWithAccount();
+        const next = safeNext(new URLSearchParams(window.location.search).get("next"));
         if (router) {
-          router.push("/profil");
+          router.push(next);
           router.refresh();
         } else {
-          window.location.assign("/profil");
+          window.location.assign(next);
         }
         return;
       }
@@ -88,11 +90,13 @@ export default function InscriptionPage() {
             name="password"
             autoComplete="new-password"
             required
-            minLength={8}
+            minLength={10}
+            maxLength={128}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={error}
           />
+          <p className="-mt-2 px-5 text-xs text-denim/60">At least 10 characters, with a letter and a number.</p>
           <Button type="submit" loading={loading} withIcon>
             Create account
           </Button>

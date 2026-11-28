@@ -1,6 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildRequest, makePng, pngFile } from "./helpers";
 
+// Ces routes sont réservées aux comptes connectés : on simule une session
+// valide (compte client du jeu de démo). Le cas « non connecté » est testé à part.
+const SIGNED_IN = vi.hoisted(() => {
+  process.env.LF_PGLITE_DIR ??= "memory://";
+  return { userId: "a0000000-0000-4000-8000-000000000002" as string | null };
+});
+vi.mock("../../lib/auth", async (orig) => ({
+  ...(await orig<typeof import("../../lib/auth")>()),
+  getSessionUserId: vi.fn(async () => SIGNED_IN.userId),
+}));
+
+
 delete process.env.REPLICATE_API_TOKEN;
 
 vi.mock("@lf/ai/analyze", async (importOriginal) => {

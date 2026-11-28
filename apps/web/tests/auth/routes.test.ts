@@ -30,7 +30,7 @@ describe("POST /api/auth/signup", () => {
     const req = new Request("http://localhost/api/auth/signup", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: "New User", email: "new.user@example.com", password: "password123" }),
+      body: JSON.stringify({ name: "New User", email: "new.user@example.com", password: "Lucky-Bag-2026x" }),
     });
     const res = await POST(req);
     expect(res.status).toBe(200);
@@ -44,7 +44,7 @@ describe("POST /api/auth/signup", () => {
 
   it("rejects a duplicate e-mail with 409", async () => {
     const { POST } = await import("../../app/api/auth/signup/route");
-    const body = JSON.stringify({ name: "Dup", email: "dup.signup@example.com", password: "password123" });
+    const body = JSON.stringify({ name: "Dup", email: "dup.signup@example.com", password: "Lucky-Bag-2026x" });
     await POST(new Request("http://localhost/api/auth/signup", { method: "POST", headers: { "content-type": "application/json" }, body }));
     const res = await POST(new Request("http://localhost/api/auth/signup", { method: "POST", headers: { "content-type": "application/json" }, body }));
     expect(res.status).toBe(409);
@@ -69,7 +69,7 @@ describe("POST /api/auth/signup", () => {
       new Request("http://localhost/api/auth/signup", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: "No Secret", email: "no.secret@example.com", password: "password123" }),
+        body: JSON.stringify({ name: "No Secret", email: "no.secret@example.com", password: "Lucky-Bag-2026x" }),
       }),
     );
     expect(res.status).toBe(503);
@@ -83,7 +83,7 @@ describe("POST /api/auth/login", () => {
       new Request("http://localhost/api/auth/signup", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: "Login Flow", email: "login.flow@example.com", password: "password123" }),
+        body: JSON.stringify({ name: "Login Flow", email: "login.flow@example.com", password: "Lucky-Bag-2026x" }),
       }),
     );
     const { POST: login } = await import("../../app/api/auth/login/route");
@@ -91,7 +91,7 @@ describe("POST /api/auth/login", () => {
       new Request("http://localhost/api/auth/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: "login.flow@example.com", password: "password123" }),
+        body: JSON.stringify({ email: "login.flow@example.com", password: "Lucky-Bag-2026x" }),
       }),
     );
     expect(res.status).toBe(200);

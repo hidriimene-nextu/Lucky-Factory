@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE } from "../../../../lib/auth";
+import { bumpSessionVersion } from "@lf/db/users";
+import { getSessionUserId, SESSION_COOKIE, sessionCookieOptions } from "../../../../lib/auth";
 
-const cookieOptions = () => ({
-  httpOnly: true,
-  sameSite: "lax" as const,
-  path: "/",
-  secure: process.env.NODE_ENV === "production",
-});
-
-/** Déconnexion : efface le cookie de session. */
-export async function POST(_req: Request) {
+/**
+ * Déconnexion : efface le cookie de session. Avec `?everywhere=1`, invalide
+ * aussi toutes les sessions du compte ouvertes sur d'autres appareils.
+ */
+export async function POST(req: Request) {
+  if (new URL(req.url).searchParams.get("everywhere") === "1") {
+    const userId = await getSessionUserId(req);
+    if (userId) await bumpSessionVersion(userId);
+  }
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(SESSION_COOKIE, "", { ...cookieOptions(), maxAge: 0 });
+  res.cookies.set(SESSION_COOKIE, "", { ...sessionCookieOptions(), maxAge: 0 });
   return res;
 }

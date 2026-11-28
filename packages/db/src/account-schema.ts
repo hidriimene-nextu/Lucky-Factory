@@ -17,6 +17,22 @@ export const ACCOUNT_SQL = `
 -- données.
 -- =============================================================================
 
+-- Authentification : hash du mot de passe (scrypt) et version de session
+-- (incrémentée au changement de mot de passe : toutes les sessions ouvertes
+-- ailleurs sont alors invalidées).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version integer NOT NULL DEFAULT 0;
+
+-- Journal des tentatives sensibles (connexion, inscription, aperçus IA) pour
+-- limiter les abus (force brute, création de comptes en masse, coûts IA).
+CREATE TABLE IF NOT EXISTS auth_attempts (
+  id          bigserial PRIMARY KEY,
+  kind        text NOT NULL,                           -- ex. login_email, login_ip, signup_ip, preview_user
+  key         text NOT NULL,                           -- e-mail, adresse IP ou identifiant de compte
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS auth_attempts_lookup_idx ON auth_attempts (kind, key, created_at);
+
 -- Préférences et coordonnées du compte
 ALTER TABLE users ADD COLUMN IF NOT EXISTS phone text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS newsletter boolean NOT NULL DEFAULT false;

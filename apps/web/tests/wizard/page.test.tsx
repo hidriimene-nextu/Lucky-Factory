@@ -3,6 +3,23 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { closeDb } from "@lf/db/connection";
 import { goToOptions, mockFetch, stubBrowser } from "./helpers";
 
+// La page est réservée aux comptes connectés.
+const SESSION = vi.hoisted(() => ({ signedIn: true }));
+vi.mock("../../lib/auth", async (orig) => ({
+  ...(await orig<typeof import("../../lib/auth")>()),
+  getCurrentUser: vi.fn(async () =>
+    SESSION.signedIn
+      ? { id: "a0000000-0000-4000-8000-000000000002", email: "camille.dubois@example.fr", name: "Camille", role: "client", createdAt: new Date() }
+      : null,
+  ),
+}));
+vi.mock("next/navigation", async (orig) => ({
+  ...(await orig<typeof import("next/navigation")>()),
+  redirect: vi.fn((url: string) => {
+    throw new Error(`NEXT_REDIRECT:${url}`);
+  }),
+}));
+
 beforeEach(() => {
   process.env.LF_PGLITE_DIR = "memory://";
   stubBrowser();
@@ -16,6 +33,16 @@ afterEach(async () => {
 });
 
 describe("page /personnaliser", () => {
+  it("sends signed-out visitors to the login page, then back to the studio", async () => {
+    SESSION.signedIn = false;
+    try {
+      const mod = await import("../../app/personnaliser/page");
+      await expect(mod.default()).rejects.toThrow("NEXT_REDIRECT:/connexion?next=/personnaliser&raison=creation");
+    } finally {
+      SESSION.signedIn = true;
+    }
+  });
+
   it("is dynamic and renders a 'Create your bag' h1, with Handles/Details but no model picker", async () => {
     const mod = await import("../../app/personnaliser/page");
     expect(mod.dynamic).toBe("force-dynamic");

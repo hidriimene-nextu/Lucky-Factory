@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { safeNext } from "../../lib/safe-next";
 import { syncFavoritesWithAccount } from "@lf/ui/favorites/use-favorites";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -20,12 +21,6 @@ function useOptionalRouter(): Router | null {
   }
 }
 
-// N'accepte qu'un chemin interne au site pour éviter les redirections ouvertes.
-function safeNext(raw: string | null): string {
-  if (raw && raw.startsWith("/") && !raw.startsWith("//")) return raw;
-  return "/profil";
-}
-
 /** Page de connexion client. */
 export default function ConnexionPage() {
   const router = useOptionalRouter();
@@ -33,6 +28,15 @@ export default function ConnexionPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [nextPath, setNextPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setCreating(params.get("raison") === "creation");
+    const n = params.get("next");
+    setNextPath(n ? safeNext(n) : null);
+  }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -69,6 +73,11 @@ export default function ConnexionPage() {
       <Card className="w-full max-w-sm p-8">
         <p className="font-body text-xs uppercase tracking-[0.2em] text-denim/60">Lucky Factory</p>
         <h1 className="mt-2 mb-6 font-display text-3xl text-denim">Log in</h1>
+        {creating && (
+          <p role="status" className="-mt-2 mb-5 rounded-2xl bg-lilas/30 px-4 py-3 text-sm text-denim">
+            Sign in or create a free account to design your bag: your creations are saved to it.
+          </p>
+        )}
         <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
           <Input
             label="E-mail"
@@ -95,7 +104,10 @@ export default function ConnexionPage() {
         </form>
         <p className="mt-6 text-center text-sm text-denim/70">
           No account yet?{" "}
-          <Link href="/inscription" className="font-semibold text-denim underline underline-offset-4">
+          <Link
+            href={nextPath ? `/inscription?next=${encodeURIComponent(nextPath)}` : "/inscription"}
+            className="font-semibold text-denim underline underline-offset-4"
+          >
             Sign up
           </Link>
         </p>

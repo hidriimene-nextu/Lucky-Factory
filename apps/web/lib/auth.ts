@@ -7,7 +7,7 @@
  * N'utilise que Web Crypto : fonctionne aussi bien sous Node que sur l'edge.
  */
 import { cookies } from "next/headers";
-import { getUserById } from "@lf/db/users";
+import { getSessionVersion, getUserById } from "@lf/db/users";
 import type { User } from "@lf/core/schemas";
 
 /** Nom du cookie de session client. */
@@ -55,21 +55,51 @@ async function sign(data: string, secret: string): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(data)));
 }
 
-/** La clé de signature des sessions : `SESSION_SECRET`, ou `ADMIN_PASSWORD` à défaut (dev only). */
-function sessionSecret(): string | undefined {
-  return process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || undefined;
+/** Longueur minimale du secret de session en production. */
+const MIN_PROD_SECRET = 32;
+
+/**
+ * Clé de signature des sessions : `SESSION_SECRET`. En production elle est
+ * obligatoire et doit faire au moins 32 caractères (sinon les comptes sont
+ * désactivés plutôt que protégés par un secret faible). En développement,
+ * `ADMIN_PASSWORD` sert de repli.
+ */
+export function sessionSecret(): string | undefined {
+  const secret = process.env.SESSION_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    if (!secret || secret.length < MIN_PROD_SECRET) {
+      console.error(
+        `[auth] SESSION_SECRET is missing or shorter than ${MIN_PROD_SECRET} characters: customer accounts are disabled.`,
+      );
+      return undefined;
+    }
+    return secret;
+  }
+  return secret || process.env.ADMIN_PASSWORD || undefined;
 }
 
 /** Crée un jeton de session `payload.signature` pour ce compte, valable `ttl` secondes. */
-export async function createSessionToken(userId: string, secret: string, ttl: number = SESSION_TTL): Promise<string> {
+export async function createSessionToken(
+  userId: string,
+  secret: string,
+  ttl: number = SESSION_TTL,
+  version: number = 0,
+): Promise<string> {
   const exp = Math.floor(Date.now() / 1000) + ttl;
-  const payload = toBase64Url(encoder.encode(JSON.stringify({ userId, exp })));
+  const payload = toBase64Url(encoder.encode(JSON.stringify({ userId, exp, v: version })));
   const signature = toBase64Url(await sign(payload, secret));
   return `${payload}.${signature}`;
 }
 
-/** Vérifie la signature (en temps constant) puis l'expiration du jeton ; renvoie l'identifiant du compte. */
-export async function verifySessionToken(token: string | undefined | null, secret: string): Promise<string | null> {
+/** Contenu d'un jeton valide (signature et expiration vérifiées). */
+interface SessionPayload {
+  userId: string;
+  /** Version de session du compte au moment de la connexion. */
+  v: number;
+}
+
+/** Vérifie la signature (en temps constant) et l'expiration ; renvoie le contenu du jeton. */
+async function verifySessionPayload(token: string | undefined | null, secret: string): Promise<SessionPayload | null> {
   if (!token || !secret) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
@@ -81,12 +111,59 @@ export async function verifySessionToken(token: string | undefined | null, secre
   const raw = fromBase64Url(payload);
   if (!raw) return null;
   try {
-    const { userId, exp } = JSON.parse(new TextDecoder().decode(raw)) as { userId?: unknown; exp?: unknown };
+    const { userId, exp, v } = JSON.parse(new TextDecoder().decode(raw)) as { userId?: unknown; exp?: unknown; v?: unknown };
     if (typeof userId !== "string" || typeof exp !== "number" || exp <= Date.now() / 1000) return null;
-    return userId;
+    return { userId, v: typeof v === "number" ? v : 0 };
   } catch {
     return null;
   }
+}
+
+/** Vérifie la signature (en temps constant) puis l'expiration du jeton ; renvoie l'identifiant du compte. */
+export async function verifySessionToken(token: string | undefined | null, secret: string): Promise<string | null> {
+  return (await verifySessionPayload(token, secret))?.userId ?? null;
+}
+
+/**
+ * Jeton valide ET toujours d'actualité : le compte existe encore et sa version
+ * de session n'a pas changé (un changement de mot de passe ou « se déconnecter
+ * partout » invalide les anciens jetons).
+ */
+async function resolveSession(token: string | undefined, secret: string): Promise<string | null> {
+  const payload = await verifySessionPayload(token, secret);
+  if (!payload) return null;
+  const current = await getSessionVersion(payload.userId).catch(() => null);
+  if (current === null || current !== payload.v) return null;
+  return payload.userId;
+}
+
+/** Options du cookie de session (HttpOnly, Secure en production, SameSite=Lax). */
+export function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+  };
+}
+
+/** Pose le cookie de session d'un compte sur une réponse. */
+export async function setSessionCookie(
+  res: { cookies: { set: (name: string, value: string, opts: object) => unknown } },
+  userId: string,
+  secret: string,
+  version: number,
+): Promise<void> {
+  res.cookies.set(SESSION_COOKIE, await createSessionToken(userId, secret, SESSION_TTL, version), {
+    ...sessionCookieOptions(),
+    maxAge: SESSION_TTL,
+  });
+}
+
+/** Adresse IP du client (en-têtes posés par l'hébergeur, ex. Vercel). */
+export function clientIp(req: Request): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  return (fwd?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown").slice(0, 64);
 }
 
 // Lit la valeur d'un cookie dans l'en-tête `cookie` d'une Request.
@@ -111,7 +188,7 @@ function readCookieHeader(header: string | null, name: string): string | undefin
 export async function getSessionUserId(req: Request): Promise<string | null> {
   const secret = sessionSecret();
   if (!secret) return null;
-  return verifySessionToken(readCookieHeader(req.headers.get("cookie"), SESSION_COOKIE), secret);
+  return resolveSession(readCookieHeader(req.headers.get("cookie"), SESSION_COOKIE), secret);
 }
 
 /** Identifiant du compte connecté (Server Components), lu via `next/headers`, ou `null`. */
@@ -126,7 +203,7 @@ export async function getSessionUserIdFromCookies(): Promise<string | null> {
   } catch {
     return null;
   }
-  return verifySessionToken(jar.get(SESSION_COOKIE)?.value, secret);
+  return resolveSession(jar.get(SESSION_COOKIE)?.value, secret);
 }
 
 /** Compte connecté (Server Components), ou `null` si absent/invalide/supprimé. */

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getAccountProfile } from "@lf/db/users";
-import { DeleteAccount, PasswordForm, ProfileForm } from "../../../components/account/SettingsForms";
+import { DeleteAccount, PasswordForm, ProfileForm, SignOutEverywhere } from "../../../components/account/SettingsForms";
 import { PageTitle, Panel } from "../../../components/account/ui";
 import { getCurrentUser } from "../../../lib/auth";
 
@@ -31,6 +31,14 @@ export default async function SettingsPage() {
       <Panel>
         <h3 className="mb-5 font-display text-lg font-bold">Password</h3>
         <PasswordForm />
+      </Panel>
+
+      <Panel>
+        <h3 className="font-display text-lg font-bold">Security</h3>
+        <p className="mb-4 mt-2 text-sm text-ivoire/65">
+          Lost a phone or used a shared computer? Sign out everywhere: every open session will have to sign in again.
+        </p>
+        <SignOutEverywhere />
       </Panel>
 
       <Panel>

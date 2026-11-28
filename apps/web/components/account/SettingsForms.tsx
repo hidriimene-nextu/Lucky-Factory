@@ -72,7 +72,10 @@ export function PasswordForm() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setMsg(null);
-    if (next.length < 8) return setMsg({ kind: "error", text: "Your new password must be at least 8 characters." });
+    if (next.length < 10) return setMsg({ kind: "error", text: "Your new password must be at least 10 characters." });
+    if (!/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) {
+      return setMsg({ kind: "error", text: "Your new password must contain at least one letter and one number." });
+    }
     if (next !== confirm) return setMsg({ kind: "error", text: "The two new passwords don't match." });
     setBusy(true);
     const r = await call("/api/account/password", "POST", { currentPassword: current, newPassword: next });
@@ -89,7 +92,7 @@ export function PasswordForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
       <div className="grid gap-4 md:grid-cols-3">
         <Field label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-        <Field label="New password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} hint="At least 8 characters." />
+        <Field label="New password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} hint="At least 10 characters, with a letter and a number. Other devices will be signed out." />
         <Field label="Confirm new password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </div>
       {msg && <FormMessage kind={msg.kind}>{msg.text}</FormMessage>}
@@ -146,5 +149,25 @@ export function DeleteAccount() {
         </SubmitButton>
       </div>
     </form>
+  );
+}
+
+/** Déconnexion de tous les appareils (invalide toutes les sessions du compte). */
+export function SignOutEverywhere() {
+  const [busy, setBusy] = useState(false);
+  async function onClick() {
+    if (!window.confirm("Sign out of Lucky Factory on all your devices, including this one?")) return;
+    setBusy(true);
+    try {
+      await fetch("/api/auth/logout?everywhere=1", { method: "POST" });
+    } finally {
+      clearLocalFavorites();
+      window.location.assign("/connexion");
+    }
+  }
+  return (
+    <SubmitButton type="button" variant="ghost" loading={busy} onClick={onClick}>
+      Sign out of all devices
+    </SubmitButton>
   );
 }

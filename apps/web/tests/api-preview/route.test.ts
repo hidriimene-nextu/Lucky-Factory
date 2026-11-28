@@ -1,11 +1,23 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeDb } from "@lf/db/connection";
 import { getBagModelById } from "@lf/db/catalog";
 import { computeCustomPrice } from "@lf/core/pricing";
 import { POST } from "../../app/api/preview/route";
 import { getImage } from "../../lib/images";
+
+// Ces routes sont réservées aux comptes connectés : on simule une session
+// valide (compte client du jeu de démo). Le cas « non connecté » est testé à part.
+const SIGNED_IN = vi.hoisted(() => {
+  process.env.LF_PGLITE_DIR ??= "memory://";
+  return { userId: "a0000000-0000-4000-8000-000000000002" as string | null };
+});
+vi.mock("../../lib/auth", async (orig) => ({
+  ...(await orig<typeof import("../../lib/auth")>()),
+  getSessionUserId: vi.fn(async () => SIGNED_IN.userId),
+}));
+
 
 const DENIM_ID = "b0000000-0000-4000-8000-000000000001"; // lucky-denim : courte, longue, bandouliere
 const HOBO_ID = "b0000000-0000-4000-8000-000000000002"; // lucky-hobo : courte, chaine
@@ -47,6 +59,16 @@ afterEach(async () => {
 });
 
 describe("POST /api/preview", () => {
+  it("refuses with 401 when nobody is signed in (no AI call)", async () => {
+    SIGNED_IN.userId = null;
+    try {
+      const res = await POST(makeRequest(validBody()));
+      expect(res.status).toBe(401);
+    } finally {
+      SIGNED_IN.userId = "a0000000-0000-4000-8000-000000000002";
+    }
+  });
+
   it("succès en mode mock : url = image statique du modèle, fichier existant, mock true", async () => {
     const res = await POST(makeRequest(validBody()));
     expect(res.status).toBe(200);

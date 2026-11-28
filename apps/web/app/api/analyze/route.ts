@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { analyzeFabric, AnalysisError } from "@lf/ai/analyze";
+import { requireUser } from "../../../lib/require-user";
 
 // sharp nécessite le runtime Node.js (pas l'Edge runtime).
 export const runtime = "nodejs";
@@ -27,6 +28,9 @@ function jsonError(error: string, status: number): Response {
  * puis lance l'analyse IA du tissu.
  */
 export async function POST(req: Request): Promise<Response> {
+  // Réservé aux comptes connectés ; analyses IA plafonnées par compte.
+  const auth = await requireUser(req, { kind: "analyze_user", perHour: 30 });
+  if ("response" in auth) return auth.response;
   try {
     // Lecture du formulaire multipart.
     let formData: FormData;

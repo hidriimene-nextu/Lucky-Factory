@@ -4,6 +4,7 @@ import { generatePreview, PREVIEW_COLORS } from "@lf/ai/preview";
 import { computeCustomPrice } from "@lf/core/pricing";
 import { FabricTierSchema } from "@lf/core/schemas";
 import { getImage } from "../../../lib/images";
+import { requireUser } from "../../../lib/require-user";
 
 // Exécution côté Node (accès base de données et appels Replicate).
 export const runtime = "nodejs";
@@ -50,6 +51,10 @@ function errorResponse(status: number, error: string): Response {
  * POST /api/preview : calcule le prix et génère l'aperçu du sac personnalisé.
  */
 export async function POST(request: Request): Promise<Response> {
+  // Réservé aux comptes connectés ; aperçus IA plafonnés par compte.
+  const auth = await requireUser(request, { kind: "preview_user", perHour: 40 });
+  if ("response" in auth) return auth.response;
+
   // Lecture du corps JSON.
   let raw: unknown;
   try {

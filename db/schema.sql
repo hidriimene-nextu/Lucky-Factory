@@ -11,6 +11,7 @@
 -- =============================================================================
 
 -- Suppression des tables existantes (CASCADE retire aussi clés étrangères et index)
+DROP TABLE IF EXISTS auth_attempts CASCADE;
 DROP TABLE IF EXISTS newsletter_subscribers CASCADE;
 DROP TABLE IF EXISTS favorites CASCADE;
 DROP TABLE IF EXISTS addresses CASCADE;

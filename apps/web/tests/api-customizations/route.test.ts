@@ -1,10 +1,22 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeDb, getDb } from "@lf/db/connection";
 import { getBagModelById } from "@lf/db/catalog";
 import { getCustomizationRequest } from "@lf/db/customizations";
 import { computeCustomPrice } from "@lf/core/pricing";
 import type { FabricAnalysis } from "@lf/core/schemas";
 import { POST } from "../../app/api/customizations/route";
+
+// Ces routes sont réservées aux comptes connectés : on simule une session
+// valide (compte client du jeu de démo). Le cas « non connecté » est testé à part.
+const SIGNED_IN = vi.hoisted(() => {
+  process.env.LF_PGLITE_DIR ??= "memory://";
+  return { userId: "a0000000-0000-4000-8000-000000000002" as string | null };
+});
+vi.mock("../../lib/auth", async (orig) => ({
+  ...(await orig<typeof import("../../lib/auth")>()),
+  getSessionUserId: vi.fn(async () => SIGNED_IN.userId),
+}));
+
 
 const LUCKY_DENIM = "b0000000-0000-4000-8000-000000000001"; // handles: courte, longue, bandouliere
 const UNKNOWN_MODEL = "b0000000-0000-4000-8000-0000000000ff";
@@ -77,6 +89,30 @@ afterEach(async () => {
 });
 
 describe("POST /api/customizations", () => {
+  it("refuses with 401 and saves nothing when nobody is signed in", async () => {
+    const before = await countRequests();
+    SIGNED_IN.userId = null;
+    try {
+      const res = await POST(req(body()));
+      expect(res.status).toBe(401);
+      expect(await countRequests()).toBe(before);
+    } finally {
+      SIGNED_IN.userId = "a0000000-0000-4000-8000-000000000002";
+    }
+  });
+
+  it("attaches the creation to the signed-in account", async () => {
+    const res = await POST(req(body()));
+    expect(res.status).toBe(201);
+    const { id } = (await res.json()) as { id: string };
+    const db = await getDb();
+    const { rows } = await db.query<{ user_id: string }>(
+      "SELECT user_id::text AS user_id FROM customization_requests WHERE id = $1::uuid",
+      [id],
+    );
+    expect(rows[0]?.user_id).toBe("a0000000-0000-4000-8000-000000000002");
+  });
+
   it("returns 201 with id, server price, name and pending_review status", async () => {
     const res = await POST(req(body()));
     expect(res.status).toBe(201);

@@ -1,6 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeDb } from "@lf/db/connection";
 import { POST } from "../../apps/web/app/api/preview/route";
+
+// /api/preview est réservé aux comptes connectés : session simulée (compte de démo).
+vi.mock("../../apps/web/lib/auth", async (orig) => ({
+  ...(await orig<typeof import("../../apps/web/lib/auth")>()),
+  getSessionUserId: vi.fn(async () => "a0000000-0000-4000-8000-000000000002"),
+}));
 
 const DENIM_ID = "b0000000-0000-4000-8000-000000000001"; // handles: courte, longue, bandouliere
 
