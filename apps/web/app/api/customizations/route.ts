@@ -9,6 +9,7 @@ import { getBagModelById } from "@lf/db/catalog";
 import { CustomizationError, createCustomizationRequest } from "@lf/db/customizations";
 import { computeCustomPrice } from "@lf/core/pricing";
 import { FabricAnalysisSchema, FabricTierSchema } from "@lf/core/schemas";
+import { getSessionUserId } from "../../../lib/auth";
 
 export const runtime = "nodejs";
 
@@ -81,6 +82,8 @@ export async function POST(request: Request): Promise<Response> {
       bagModelId: model.id,
       options: { anses: body.options.anses, details: body.options.details },
       price,
+      // Rattache la demande au compte connecté (affichée dans « My creations »).
+      userId: await getSessionUserId(request).catch(() => null),
     });
 
     return Response.json(

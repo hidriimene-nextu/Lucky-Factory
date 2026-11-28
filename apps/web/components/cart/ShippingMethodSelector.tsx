@@ -16,8 +16,8 @@ export interface ShippingMethodSelectorProps {
 }
 
 const OPTIONS: ReadonlyArray<{ method: ShippingMethod; label: string; hint: string }> = [
-  { method: "standard", label: "Standard", hint: "5–7 business days" },
-  { method: "express", label: "Express", hint: "2–3 business days" },
+  { method: "standard", label: "Standard", hint: "tracked delivery" },
+  { method: "express", label: "Express", hint: "faster carrier once shipped" },
 ];
 
 export function ShippingMethodSelector({ country, subtotal, value, onChange }: ShippingMethodSelectorProps) {
@@ -34,7 +34,7 @@ export function ShippingMethodSelector({ country, subtotal, value, onChange }: S
             key={opt.method}
             className={cx(
               "flex cursor-pointer items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-sm transition-colors duration-200",
-              checked ? "border-lilas-deep bg-lilas/25" : "border-argent bg-white/70 hover:border-lilas",
+              checked ? "border-lilas-deep bg-lilas/25" : "border-argent bg-white hover:border-lilas",
             )}
           >
             <span className="flex items-center gap-3">
@@ -55,6 +55,10 @@ export function ShippingMethodSelector({ country, subtotal, value, onChange }: S
           </label>
         );
       })}
+      <p className="px-1 text-xs leading-relaxed text-denim/60">
+        Every bag is handmade in our workshop, so we don&apos;t give a fixed shipping date: your bag ships as soon
+        as it&apos;s ready, and we e-mail you at each step.
+      </p>
     </fieldset>
   );
 }

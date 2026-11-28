@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
-import { Logo } from "@lf/ui/brand/Logo";
+import { Logo, LOGO_SRC } from "@lf/ui/brand/Logo";
 import { stubMatchMedia } from "./setup";
 
 const L = Logo as any;
@@ -8,20 +8,21 @@ beforeEach(stubMatchMedia);
 afterEach(cleanup);
 
 describe("Logo", () => {
-  it("root has aria-label 'Lucky Factory'", () => {
+  it("root has role img and aria-label 'Lucky Factory'", () => {
     const { container } = render(<L />);
-    expect((container.firstElementChild as Element).getAttribute("aria-label")).toBe("Lucky Factory");
+    const root = container.firstElementChild as Element;
+    expect(root.getAttribute("role")).toBe("img");
+    expect(root.getAttribute("aria-label")).toBe("Lucky Factory");
   });
-  it("renders the 'Lucky' wordmark", () => {
+  it("renders the official chrome logo image", () => {
     const { container } = render(<L />);
-    expect(container.textContent).toContain("Lucky");
+    const img = container.querySelector("img");
+    expect(img).not.toBeNull();
+    expect(img!.getAttribute("src")).toBe(LOGO_SRC);
+    expect(LOGO_SRC).toBe("/brand/logo.webp");
   });
-  it("renders 'FACTORY'", () => {
-    const { container } = render(<L />);
-    expect(container.textContent).toContain("FACTORY");
-  });
-  it("includes an inline svg star", () => {
-    const { container } = render(<L />);
-    expect(container.querySelector("svg")).not.toBeNull();
+  it("applies a height class per size", () => {
+    const { container } = render(<L size="lg" />);
+    expect(container.querySelector("img")!.className).toMatch(/h-16/);
   });
 });

@@ -23,7 +23,24 @@ const ITEMS = [
 export function Commitments() {
   return (
     <section aria-labelledby="commitments-title" className="mx-auto max-w-7xl px-5 py-20 md:py-28">
-      <div className="overflow-hidden rounded-[2.5rem] bg-denim px-6 py-14 text-ivoire md:px-14 md:py-20">
+      <div className="relative overflow-hidden rounded-[2.5rem] bg-denim px-6 py-14 text-ivoire md:px-14 md:py-20">
+        {/* Breloques chromées décoratives (coin supérieur droit) */}
+        <div aria-hidden="true" className="pointer-events-none absolute right-4 top-6 hidden sm:block md:right-12 md:top-10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/charm-fleur.webp"
+            alt=""
+            className="w-20 -rotate-12 md:w-28"
+            style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,.45))" }}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/charm-etoile.webp"
+            alt=""
+            className="absolute -left-16 top-14 w-16 md:-left-20 md:top-20 md:w-20"
+            style={{ filter: "drop-shadow(0 8px 12px rgba(0,0,0,.45))" }}
+          />
+        </div>
         <div className="mb-12 flex flex-col gap-3 md:max-w-2xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas">Our commitments</p>
           <h2 id="commitments-title" className="font-display text-4xl font-bold italic tracking-tight md:text-5xl">

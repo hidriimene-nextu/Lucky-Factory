@@ -29,7 +29,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={error ? true : undefined}
         aria-describedby={describedByIds}
         className={cx(
-          "h-12 rounded-full border bg-white/80 px-5 text-sm text-denim placeholder:text-denim/40 shadow-soft",
+          "h-12 rounded-full border bg-white px-5 text-sm text-denim placeholder:text-denim/40 shadow-soft",
           "transition-all duration-200 ease-out",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lilas-deep focus-visible:border-lilas-deep",
           error ? "border-red-500" : "border-argent hover:border-lilas",

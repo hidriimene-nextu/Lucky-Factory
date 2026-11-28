@@ -86,6 +86,10 @@ async function main(): Promise<void> {
       console.log("Schema created.");
     }
 
+    // Espace client (favoris, adresses, préférences) : additif et idempotent.
+    await pool.query(readSqlFile(root, "account.sql"));
+    console.log("Account tables up to date.");
+
     if (seed) {
       console.log("Seeding demo data...");
       await pool.query(readSqlFile(root, "seed.sql"));

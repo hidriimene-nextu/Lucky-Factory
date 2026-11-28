@@ -95,7 +95,7 @@ export function AddressFields({ idPrefix, value, onChange }: AddressFieldsProps)
           required
           value={value.country}
           onChange={(e) => set("country", e.target.value)}
-          className="h-12 rounded-full border border-argent bg-white/80 px-5 text-sm text-denim shadow-soft transition-all duration-200 hover:border-lilas focus-visible:border-lilas-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lilas-deep"
+          className="h-12 rounded-full border border-argent bg-white px-5 text-sm text-denim shadow-soft transition-all duration-200 hover:border-lilas focus-visible:border-lilas-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lilas-deep"
         >
           {SHIPPING_COUNTRIES.map((c) => (
             <option key={c.code} value={c.code}>

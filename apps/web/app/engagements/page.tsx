@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { Button } from "@lf/ui/components/Button";
 import { Reveal } from "@lf/ui/motion/Reveal";
-import { getImage } from "../../lib/images";
 
 export const metadata: Metadata = {
   title: "Our commitments",
   description:
     "Upcycling, manufacturing in Boston, partnerships with local donation charities: Lucky Factory's concrete commitments in the face of the 17.03 million US short tons of textiles that entered municipal solid waste in 2018.",
+};
+
+/** Photo de la section "The facts" : une pile de vêtements, les tonnes de textile jetées. */
+const TEXTILE_PILE = {
+  src: "/photos/textile-pile.webp",
+  alt: "A pile of discarded clothes: denim jackets, knitwear, satin and striped tops",
 };
 
 const PILLARS = [
@@ -41,8 +46,6 @@ const TRANSPARENCY = [
 
 /** "Our commitments" page: textile impact, US manufacturing, partners, transparency. */
 export default function EngagementsPage() {
-  const visual = getImage("lifestyle-3");
-
   return (
     <article className="text-ivoire">
       <header className="mx-auto max-w-7xl px-5 pb-12 pt-16 md:pt-24">
@@ -56,7 +59,7 @@ export default function EngagementsPage() {
 
       {/* Chiffre clé */}
       <section aria-labelledby="impact-title" className="mx-auto max-w-7xl px-5">
-        <div className="grid items-center gap-10 overflow-hidden rounded-[2.5rem] bg-denim px-6 py-14 text-ivoire md:grid-cols-2 md:px-14 md:py-20">
+        <div className="grid items-center gap-12 rounded-[2.5rem] bg-denim px-6 py-14 text-ivoire md:grid-cols-2 md:px-14 md:py-20">
           <div className="flex flex-col gap-4">
             <h2 id="impact-title" className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas">
               The facts
@@ -68,7 +71,38 @@ export default function EngagementsPage() {
               desirable objects, rather than ending up buried or incinerated.
             </p>
           </div>
-          <img src={visual.src} alt={visual.alt} loading="lazy" className="aspect-[4/3] w-full rounded-[2rem] object-cover" />
+          <figure className="relative mx-auto w-full max-w-md md:max-w-none">
+            <img
+              src={TEXTILE_PILE.src}
+              alt={TEXTILE_PILE.alt}
+              loading="lazy"
+              width={462}
+              height={462}
+              className="aspect-square w-full rounded-[2rem] object-cover shadow-card"
+            />
+            {/* Breloques chromées décoratives autour de la photo */}
+            <img
+              src="/brand/charm-etoile.webp"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-6 -top-8 w-24 md:-left-10 md:w-32"
+              style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,.45))" }}
+            />
+            <img
+              src="/brand/charm-coeur.webp"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-6 -right-4 w-20 rotate-12 md:-right-8 md:w-28"
+              style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,.45))" }}
+            />
+            <img
+              src="/brand/charm-fleur.webp"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-3 top-6 w-14 -rotate-12 md:-right-6 md:w-16"
+              style={{ filter: "drop-shadow(0 8px 12px rgba(0,0,0,.45))" }}
+            />
+          </figure>
         </div>
       </section>
 

@@ -58,7 +58,7 @@ export default function CgvPage() {
           <section>
             <h2 id="prix">2. Price</h2>
             <p>
-              Prices are shown in euros, inclusive of all taxes, exclusive of delivery charges. Delivery
+              Prices are shown in US dollars, inclusive of all taxes, exclusive of delivery charges. Delivery
               charges are shown before the order is confirmed. Lucky Factory reserves the right to change its
               prices at any time; the applicable price is the one displayed at the time of the order.
             </p>
@@ -109,10 +109,10 @@ export default function CgvPage() {
               </tbody>
             </table>
             <p>
-              Delivery is free from $295 of purchases. Bags from the collection are shipped within 2 to 5
-              business days. Customised bags are shipped after the garment is received and the bag is made,
-              within a timeframe indicated when the order is placed. The customer is notified by e-mail at
-              every step: garment received, in production, shipped.
+              Delivery is free from $295 of purchases. Every bag is handmade in our workshop, so Lucky Factory
+              does not commit to a fixed shipping date: bags are shipped as soon as they are ready. Customised
+              bags are shipped after the garment is received and the bag is made. The customer is notified by
+              e-mail at every step: garment received, in production, shipped.
             </p>
           </section>
 

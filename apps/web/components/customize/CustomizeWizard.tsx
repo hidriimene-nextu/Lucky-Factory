@@ -717,7 +717,11 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
           {created ? (
             <>
-              <p className="text-sm text-denim">Your bag has been added to the cart.</p>
+              <p className="text-sm text-denim">
+                Your bag has been added to the cart and saved in{" "}
+                <a href="/profil/creations" className="font-semibold underline underline-offset-4">My creations</a>. Our
+                workshop reviews it once you&apos;ve ordered.
+              </p>
               <Button href="/panier">View my cart</Button>
             </>
           ) : (
@@ -750,11 +754,11 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
         data-wizard-panel=""
         data-step={WIZARD_STEPS[step]}
         // text-denim explicite : cette coquille garde sa propre surface
-        // claire (bg-white/70) sur un site désormais sombre par défaut ;
+        // claire (ivoire opaque) sur un site désormais sombre par défaut ;
         // sans ça, tout texte interne qui ne fixe pas sa propre couleur
         // hérite de l'ivoire ambiant du body et devient illisible ici
         // (ex : le prix du modèle, les pills "Handles" non cochées).
-        className="rounded-[2rem] border border-argent/60 bg-white/70 p-6 text-denim shadow-card backdrop-blur-sm sm:p-10"
+        className="rounded-[2rem] border border-argent/60 bg-[#FBF8F3] p-6 text-denim shadow-card sm:p-10"
         style={reduced ? undefined : { animation: "lf-wizard-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both" }}
       >
         {content}

@@ -20,7 +20,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
         // text-denim explicite : la carte garde sa propre surface claire
         // partout sur le site désormais sombre par défaut, donc son texte
         // ne doit jamais hériter de la couleur ivoire ambiante du body.
-        "rounded-3xl border border-argent/70 bg-white/80 p-5 text-denim shadow-soft backdrop-blur-sm",
+        // Surface OPAQUE (ivoire clair) : une surface blanche translucide
+        // posée sur le fond sombre donnait un gris terne.
+        "rounded-3xl border border-argent/70 bg-[#FBF8F3] p-5 text-denim shadow-card",
         interactive &&
           "cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-card hover:border-lilas " +
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lilas-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivoire",

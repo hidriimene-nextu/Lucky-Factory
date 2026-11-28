@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import type { PointerEvent } from "react";
 import type { Product } from "@lf/core/schemas";
 import { Badge } from "../components/Badge";
 import type { BadgeKind } from "../components/Badge";
 import { cx } from "../components/cx";
+import { FavoriteButton } from "../favorites/FavoriteButton";
 import { MATERIAL_LABELS } from "./format";
 import { PriceTag } from "./PriceTag";
 
@@ -34,7 +35,6 @@ const BADGE_LABELS: Record<BadgeKind, string> = {
  * (name, material, price) with a circular "go" arrow button.
  */
 export function ProductCard({ product, href, imageSrc, className }: ProductCardProps) {
-  const [liked, setLiked] = useState(false);
   const articleRef = useRef<HTMLElement>(null);
   const link = href ?? `/boutique/${product.slug}`;
   const firstKey = product.imageKeys[0];
@@ -142,25 +142,7 @@ export function ProductCard({ product, href, imageSrc, className }: ProductCardP
       </a>
 
       {/* Outside the link so a tap never navigates */}
-      <button
-        type="button"
-        aria-label="Add to favourites"
-        aria-pressed={liked}
-        onClick={() => setLiked((v) => !v)}
-        className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-ivoire/15 bg-nuit/60 text-ivoire backdrop-blur-sm transition-colors hover:bg-nuit/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lilas"
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className={cx("h-4 w-4", liked && "text-lilas-deep")}
-          fill={liked ? "currentColor" : "none"}
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        >
-          <path d="M12 20.3s-8-4.7-8-10.6A4.4 4.4 0 0 1 8.4 5.2c1.5 0 2.8.7 3.6 1.9.8-1.2 2.1-1.9 3.6-1.9A4.4 4.4 0 0 1 20 9.7c0 5.9-8 10.6-8 10.6Z" />
-        </svg>
-      </button>
+      <FavoriteButton slug={product.slug} productName={product.name} className="absolute right-2.5 top-2.5" />
     </article>
   );
 }

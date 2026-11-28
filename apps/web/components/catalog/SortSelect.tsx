@@ -9,8 +9,8 @@ export interface SortSelectProps {
 /** "Sort by" control: Newest / Price: low to high / Price: high to low. */
 export function SortSelect({ sort, searchParams }: SortSelectProps) {
   return (
-    <div className="flex items-center gap-2 text-sm text-ivoire">
-      <span className="font-medium">Sort by</span>
+    <div className="flex items-start gap-2 text-sm text-ivoire sm:items-center">
+      <span className="whitespace-nowrap font-medium">Sort by</span>
       <div className="flex flex-wrap gap-2">
         {SORTS.map((value) => (
           <a

@@ -318,15 +318,51 @@ describe("catalog page /boutique (redesign)", () => {
     });
   });
 
-  describe("price filter", () => {
-    it("renders a Price filter group", async () => {
+  describe("price filter (tiers start at the $250 brand minimum)", () => {
+    it("offers no tier below $250", async () => {
       const { container } = await renderPage();
-      expect(text(container)).toMatch(/price/i);
+      expect(text(container)).not.toMatch(/under \$100|\$100 – \$200/i);
+      expect(checkbox(container, /\$250 – \$299/)).toBeDefined();
+      expect(checkbox(container, /\$300 – \$399/)).toBeDefined();
     });
 
-    it("filters to the under-$100 bucket via ?price=under-100", async () => {
+    it("filters to the $300–$399 tier via ?price=300-400", async () => {
+      const { container } = await renderPage({ price: "300-400" });
+      expect(cardSlugs(container)).toEqual(["suede-clutch-cream"]);
+      expect(checkbox(container, /\$300 – \$399/)?.checked).toBe(true);
+    });
+
+    it("ignores legacy price params such as ?price=under-100", async () => {
       const { container } = await renderPage({ price: "under-100" });
-      expect(cardSlugs(container)).toEqual(["velvet-mini-bag-blue"]);
+      expect(cardSlugs(container)).toHaveLength(8);
+    });
+  });
+
+  describe("availability filter", () => {
+    it("filters new arrivals via ?availability=new", async () => {
+      const { container } = await renderPage({ availability: "new" });
+      expect(new Set(cardSlugs(container))).toEqual(new Set(["suede-clutch-cream", "tweed-shoulder-bag-grey"]));
+    });
+  });
+
+  describe("contextual filters", () => {
+    it("counts options against the other active filters and hides dead ends", async () => {
+      const { container } = await renderPage({ material: "simili-cuir" });
+      // 3 faux-leather bags: their 3 colours are offered, other colours are hidden.
+      expect(text(container)).toMatch(/burgundy\s*\(1\)/i);
+      expect(text(container)).not.toMatch(/olive\s*\(/i);
+    });
+
+    it("clicking an active option turns it off", async () => {
+      const { container } = await renderPage({ material: "jean" });
+      const denim = checkbox(container, /denim/i)!;
+      expect(denim.closest("a")?.getAttribute("href")).toBe("/boutique");
+    });
+
+    it("shows removable chips for active filters", async () => {
+      const { container } = await renderPage({ material: "jean", sort: "price-asc" });
+      const chip = container.querySelector('a[aria-label="Remove filter Denim"]');
+      expect(chip?.getAttribute("href")).toBe("/boutique?sort=price-asc");
     });
   });
 

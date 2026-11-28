@@ -124,3 +124,138 @@ export async function getUserByEmail(email: string, db?: Db): Promise<User | nul
   ]);
   return rows[0] ? toUser(rows[0]) : null;
 }
+
+// -----------------------------------------------------------------------------
+// Espace client : coordonnées, préférences, mot de passe, suppression du compte
+// -----------------------------------------------------------------------------
+
+/** Coordonnées et préférences du compte (affichées dans l'espace client). */
+export interface AccountProfile {
+  id: string;
+  email: string;
+  name: string | null;
+  phone: string | null;
+  newsletter: boolean;
+  createdAt: Date;
+}
+
+/** Code d'erreur des opérations de l'espace client. */
+export type AccountErrorCode = "email_taken" | "invalid_password" | "not_found";
+
+/** Erreur métier de l'espace client. */
+export class AccountError extends Error {
+  readonly code: AccountErrorCode;
+  constructor(code: AccountErrorCode, message: string) {
+    super(message);
+    this.name = "AccountError";
+    this.code = code;
+  }
+}
+
+interface ProfileRow {
+  id: string;
+  email: string;
+  name: string | null;
+  phone: string | null;
+  newsletter: boolean | null;
+  created_at: Date | string;
+}
+
+function toProfile(r: ProfileRow): AccountProfile {
+  return {
+    id: r.id,
+    email: r.email,
+    name: r.name,
+    phone: r.phone,
+    newsletter: r.newsletter === true,
+    createdAt: new Date(r.created_at),
+  };
+}
+
+const PROFILE_COLUMNS = "id::text AS id, email, name, phone, newsletter, created_at";
+
+/** Coordonnées et préférences du compte, ou `null`. */
+export async function getAccountProfile(id: string, db?: Db): Promise<AccountProfile | null> {
+  if (!isUuid(id)) return null;
+  const conn = await resolveDb(db);
+  const { rows } = await conn.query<ProfileRow>(`SELECT ${PROFILE_COLUMNS} FROM users WHERE id = $1::uuid`, [id]);
+  return rows[0] ? toProfile(rows[0]) : null;
+}
+
+/**
+ * Met à jour nom, e-mail, téléphone et préférence newsletter.
+ *
+ * @throws {AccountError} `email_taken` si l'e-mail appartient à un autre compte.
+ */
+export async function updateAccountProfile(
+  id: string,
+  input: { name: string; email: string; phone?: string | null; newsletter: boolean },
+  db?: Db,
+): Promise<AccountProfile> {
+  const conn = await resolveDb(db);
+  const email = normalizeEmail(input.email);
+  const taken = await conn.query("SELECT 1 FROM users WHERE email = $1 AND id <> $2::uuid", [email, id]);
+  if (taken.rows.length > 0) {
+    throw new AccountError("email_taken", "An account already exists with this e-mail address.");
+  }
+  const phone = input.phone && input.phone.trim() ? input.phone.trim() : null;
+  const { rows } = await conn.query<ProfileRow>(
+    `UPDATE users SET name = $2, email = $3, phone = $4, newsletter = $5
+     WHERE id = $1::uuid RETURNING ${PROFILE_COLUMNS}`,
+    [id, input.name.trim(), email, phone, input.newsletter],
+  );
+  if (!rows[0]) throw new AccountError("not_found", "Account not found.");
+  // La liste d'inscrits de la newsletter suit la préférence du compte.
+  if (input.newsletter) {
+    await conn.query("INSERT INTO newsletter_subscribers (email) VALUES ($1) ON CONFLICT (email) DO NOTHING", [email]);
+  } else {
+    await conn.query("DELETE FROM newsletter_subscribers WHERE email = $1", [email]);
+  }
+  return toProfile(rows[0]);
+}
+
+/** Vérifie le mot de passe actuel d'un compte (sans lever d'erreur). */
+async function checkPassword(conn: Db, id: string, password: string): Promise<boolean> {
+  const { rows } = await conn.query<{ password_hash: string | null }>(
+    "SELECT password_hash FROM users WHERE id = $1::uuid",
+    [id],
+  );
+  const hash = rows[0]?.password_hash;
+  return Boolean(hash && verifyPassword(password, hash));
+}
+
+/**
+ * Change le mot de passe après vérification de l'actuel.
+ *
+ * @throws {AccountError} `invalid_password` si le mot de passe actuel est faux.
+ */
+export async function changeUserPassword(
+  id: string,
+  currentPassword: string,
+  newPassword: string,
+  db?: Db,
+): Promise<void> {
+  if (!isUuid(id)) throw new AccountError("not_found", "Account not found.");
+  const conn = await resolveDb(db);
+  if (!(await checkPassword(conn, id, currentPassword))) {
+    throw new AccountError("invalid_password", "Your current password is incorrect.");
+  }
+  await conn.query("UPDATE users SET password_hash = $2 WHERE id = $1::uuid", [id, hashPassword(newPassword)]);
+}
+
+/**
+ * Supprime le compte après vérification du mot de passe. Les commandes sont
+ * conservées (obligations comptables) mais détachées du compte ; favoris et
+ * adresses sont supprimés avec lui.
+ *
+ * @throws {AccountError} `invalid_password` si le mot de passe est faux.
+ */
+export async function deleteUserAccount(id: string, password: string, db?: Db): Promise<void> {
+  if (!isUuid(id)) throw new AccountError("not_found", "Account not found.");
+  const conn = await resolveDb(db);
+  if (!(await checkPassword(conn, id, password))) {
+    throw new AccountError("invalid_password", "Your password is incorrect.");
+  }
+  await conn.query("UPDATE orders SET user_id = NULL WHERE user_id = $1::uuid", [id]);
+  await conn.query("DELETE FROM users WHERE id = $1::uuid", [id]);
+}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@lf/ui/components/Button";
+import { clearLocalFavorites } from "@lf/ui/favorites/use-favorites";
 
 /** Bouton de déconnexion : supprime le cookie de session puis renvoie vers la connexion. */
 export function LogoutButton() {
@@ -12,6 +13,7 @@ export function LogoutButton() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
+      clearLocalFavorites();
       window.location.assign("/connexion");
     }
   }

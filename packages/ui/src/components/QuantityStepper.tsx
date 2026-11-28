@@ -21,7 +21,7 @@ export function QuantityStepper({ value, onChange, min = 1, max = 99, className,
     <div
       {...rest}
       className={cx(
-        "inline-flex items-center gap-1 rounded-full border border-argent bg-white/80 p-1 font-body shadow-soft",
+        "inline-flex items-center gap-1 rounded-full border border-argent bg-white p-1 font-body shadow-soft",
         className,
       )}
     >

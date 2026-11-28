@@ -88,7 +88,7 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
           <p className="mt-3 font-body text-sm leading-relaxed text-ivoire/80">
             To bring your customised bag to life, ship your garment to the following address:
           </p>
-          <address className="mt-4 rounded-2xl bg-white/80 px-5 py-4 font-body text-base not-italic text-denim">
+          <address className="mt-4 rounded-2xl bg-white px-5 py-4 font-body text-base not-italic text-denim">
             {ATELIER_ADDRESS}
           </address>
           <p className="mt-4 font-body text-sm text-ivoire/80">

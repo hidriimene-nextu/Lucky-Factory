@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Lucky Factory",
     short_name: "Lucky",
     description:
-      "Lucky Factory — sacs upcyclés en denim, personnalisables et fabriqués en France.",
-    lang: "fr",
+      "Lucky Factory — one-of-a-kind upcycled bags, personalized and handmade in Boston.",
+    lang: "en",
     start_url: "/",
     display: "standalone",
     theme_color: colors.denim,

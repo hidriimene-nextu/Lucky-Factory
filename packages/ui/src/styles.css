@@ -285,3 +285,12 @@
     animation: none;
   }
 }
+
+/* Fondu court au changement de photo (galerie de la fiche produit). */
+@keyframes fadeIn {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[fadeIn_\.25s_ease-out\] { animation: none; }
+}

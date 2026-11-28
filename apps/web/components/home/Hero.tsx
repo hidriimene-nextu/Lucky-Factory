@@ -74,7 +74,7 @@ export function Hero() {
 
           <ul
             data-testid="hero-proof"
-            className="mt-4 flex flex-wrap gap-x-8 gap-y-4 border-t border-ivoire/10 pt-6"
+            className="mt-4 grid grid-cols-3 gap-x-4 gap-y-4 border-t border-ivoire/10 pt-6 sm:flex sm:flex-wrap sm:gap-x-8"
           >
             {PROOF_ITEMS.map((item) => (
               <li key={item.label} data-testid="hero-proof-item" className="flex flex-col">

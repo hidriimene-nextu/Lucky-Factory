@@ -1,15 +1,12 @@
 import type { ReactNode } from "react";
-import type { Material } from "@lf/core/schemas";
 import { swatchStyle } from "@lf/ui/product/swatchColors";
-import type { CatalogQuery, FacetCount } from "./filters";
+import type { CatalogFacets, CatalogQuery, FacetCount, FilterKey } from "./filters";
 import { withParam } from "./url";
 
 export interface FilterSidebarProps {
   query: CatalogQuery;
   searchParams: Record<string, string | string[] | undefined>;
-  materials: FacetCount<Material>[];
-  colors: FacetCount<string>[];
-  prices: FacetCount<string>[];
+  facets: CatalogFacets;
 }
 
 interface OptionProps {
@@ -19,7 +16,10 @@ interface OptionProps {
   count: number;
 }
 
-/** A single checkbox-styled filter option, wrapped in a link so it's navigable with no client JS. */
+/**
+ * A single checkbox-styled filter option, wrapped in a link so it's navigable
+ * with no client JS. Clicking an active option turns it off.
+ */
 function Option({ href, checked, label, count }: OptionProps) {
   return (
     <a
@@ -55,68 +55,59 @@ function ColorDot({ href, checked, label, count }: OptionProps) {
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Group({ title, children, row = false }: { title: string; children: ReactNode; row?: boolean }) {
   return (
     <fieldset className="border-t border-ivoire/15 py-5 first:border-t-0 first:pt-0">
       <legend className="mb-3 text-xs uppercase tracking-[0.12em] text-ivoire/50">{title}</legend>
-      <div className="flex flex-col gap-1">{children}</div>
+      <div className={row ? "flex flex-wrap gap-2.5" : "flex flex-col gap-1"}>{children}</div>
     </fieldset>
   );
 }
 
-/** Left-hand catalog filters: Material, Color, Price (per mockup screen 02; no Category — the bags share no category). */
-export function FilterSidebar({
-  query,
-  searchParams,
-  materials,
-  colors,
-  prices,
-}: FilterSidebarProps) {
+/** Options worth showing: those with results, plus the active one (so it can be turned off). */
+function visible<T extends string>(list: FacetCount<T>[], active: string | undefined): FacetCount<T>[] {
+  return list.filter((f) => f.count > 0 || f.value === active);
+}
+
+/**
+ * Left-hand catalog filters: Style, Material, Color, Price (only when the
+ * collection spans several price tiers) and Availability. A group with fewer
+ * than two choices is hidden: it wouldn't narrow anything down.
+ */
+export function FilterSidebar({ query, searchParams, facets }: FilterSidebarProps) {
+  const href = (key: FilterKey, value: string, active: string | undefined) =>
+    withParam(searchParams, key, active === value ? undefined : value);
+
+  const groups: Array<{ key: FilterKey; title: string; items: FacetCount<string>[]; active?: string; swatch?: boolean }> = [
+    { key: "style", title: "Style", items: visible(facets.styles, query.style), active: query.style },
+    { key: "material", title: "Material", items: visible(facets.materials, query.material), active: query.material },
+    { key: "color", title: "Color", items: visible(facets.colors, query.color), active: query.color, swatch: true },
+    { key: "price", title: "Price", items: visible(facets.prices, query.price), active: query.price },
+    { key: "availability", title: "Availability", items: visible(facets.availability, query.availability), active: query.availability },
+  ];
+
+  const anyActive = Boolean(query.style || query.material || query.color || query.price || query.availability);
+
   return (
     <aside
       className="w-full shrink-0 rounded-[20px] border border-ivoire/15 bg-ivoire/[0.055] p-5 backdrop-blur-sm md:w-56"
       aria-label="Filter products"
     >
-      <Group title="Material">
-        {materials.map((m) => (
-          <Option
-            key={m.value}
-            href={withParam(searchParams, "material", m.value)}
-            checked={query.material === m.value}
-            label={m.label}
-            count={m.count}
-          />
+      {groups
+        .filter((g) => g.items.length >= 2 || (g.active && g.items.length > 0))
+        .map((g) => (
+          <Group key={g.key} title={g.title} row={g.swatch}>
+            {g.items.map((f) =>
+              g.swatch ? (
+                <ColorDot key={f.value} href={href(g.key, f.value, g.active)} checked={g.active === f.value} label={f.label} count={f.count} />
+              ) : (
+                <Option key={f.value} href={href(g.key, f.value, g.active)} checked={g.active === f.value} label={f.label} count={f.count} />
+              ),
+            )}
+          </Group>
         ))}
-      </Group>
 
-      <fieldset className="border-t border-ivoire/15 py-5">
-        <legend className="mb-3 text-xs uppercase tracking-[0.12em] text-ivoire/50">Color</legend>
-        <div className="flex flex-wrap gap-2.5">
-          {colors.map((c) => (
-            <ColorDot
-              key={c.value}
-              href={withParam(searchParams, "color", c.value)}
-              checked={query.color === c.value}
-              label={c.label}
-              count={c.count}
-            />
-          ))}
-        </div>
-      </fieldset>
-
-      <Group title="Price">
-        {prices.map((p) => (
-          <Option
-            key={p.value}
-            href={withParam(searchParams, "price", p.value)}
-            checked={query.price === p.value}
-            label={p.label}
-            count={p.count}
-          />
-        ))}
-      </Group>
-
-      {(query.material || query.color || query.price) && (
+      {anyActive && (
         <a
           href="/boutique"
           className="mt-1 inline-block text-left text-sm font-semibold text-lilas underline underline-offset-4 hover:text-lilas-deep"

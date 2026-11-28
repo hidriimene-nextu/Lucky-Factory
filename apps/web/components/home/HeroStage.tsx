@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "@lf/ui/motion/reduced";
 
 /**
@@ -31,8 +31,8 @@ interface PhotoLayer {
 
 interface CharmLayer {
   kind: "charm";
-  path: string;
-  viewBox: string;
+  /** Photo détourée (fond transparent) de la breloque chromée. */
+  src: string;
   spin?: "default" | "slow";
   testId?: string;
   style: React.CSSProperties;
@@ -73,14 +73,12 @@ function layerStyle(opts: {
   };
 }
 
-// Breloque "sparkle" (scintillement 4 branches, concave) — ch_sparkle dans la maquette.
-const SPARKLE_PATH =
-  "M12 0c.6 5.4 3.3 9.1 12 10.6-1 .2-1.9.4-2.8.7C15.1 12.9 12.9 15.1 12.3 21.2 12.2 21.4 12.1 21.4 12 21.4c-.1 0-.2 0-.3-.2C11.1 15.1 8.9 12.9 2.8 11.3 1.9 11 1 10.8 0 10.6 8.7 9.1 11.4 5.4 12 0Z";
-// Étoile 5 branches — ch_star.
-const STAR_PATH = "M12 2l2.9 6.6 7.1.7-5.3 4.9 1.6 7-6.3-3.7-6.3 3.7 1.6-7L2 9.3l7.1-.7L12 2Z";
-// Cœur bombé, glossy — ch_heart.
-const HEART_PATH =
-  "M12 21.5S2.5 15 2.5 8.5C2.5 5 5 3 8 3c2 0 3.5 1.2 4 2.3C12.5 4.2 14 3 16 3c3 0 5.5 2 5.5 5.5 0 6.5-9.5 13-9.5 13Z";
+// Breloques chromées officielles (photos détourées, fond transparent).
+const CHARM_STAR = "/brand/charm-etoile.webp";
+const CHARM_FLOWER = "/brand/charm-fleur.webp";
+const CHARM_HEART = "/brand/charm-coeur.webp";
+// Étiquette tissée "Lucky Factory" (photo détourée).
+const TAG_SRC = "/brand/etiquette.webp";
 
 function makeLayers(
   hero: { src: string; alt: string },
@@ -110,32 +108,28 @@ function makeLayers(
       testId: "hero-lifestyle-2",
       style: layerStyle({ right: "0%", top: "4%", width: "32%", height: "32%", d: 40, z: 70, dl: "-4s", r: "3deg" }),
     },
-    // --- Breloques chromées (mesurées : ch_sparkle / ch_star / ch_heart) ---
+    // --- Breloques chromées (étoiles / fleur / cœur, photos officielles) ---
     {
       kind: "charm",
-      path: SPARKLE_PATH,
-      viewBox: "0 0 24 24",
-      spin: "default",
+      src: CHARM_STAR,
       testId: "hero-star",
-      style: layerStyle({ left: "19%", top: "-8%", width: "13%", height: "20%", d: 70, z: 150, dl: "-1s" }),
+      style: layerStyle({ left: "15%", top: "-7%", width: "19%", height: "20%", d: 70, z: 150, dl: "-1s" }),
     },
     {
       kind: "charm",
-      path: STAR_PATH,
-      viewBox: "0 0 24 24",
+      src: CHARM_FLOWER,
       spin: "slow",
       style: layerStyle({ left: "0%", top: "16%", width: "15%", height: "16%", d: 56, z: 120, dl: "-5s", r: "-10deg" }),
     },
     {
       kind: "charm",
-      path: HEART_PATH,
-      viewBox: "0 0 24 24",
+      src: CHARM_HEART,
       style: layerStyle({ left: "86%", top: "79%", width: "16%", height: "14%", d: 64, z: 130, dl: "-3s", r: "8deg" }),
     },
     // --- Étiquette tissée "Lucky Factory" (ch_label) ---
     {
       kind: "tag",
-      style: layerStyle({ left: "73%", top: "41%", width: "16%", height: "8%", d: 50, z: 100, dl: "-6s", r: "-6deg" }),
+      style: layerStyle({ left: "68%", top: "40%", width: "27%", d: 50, z: 100, dl: "-6s", r: "-6deg" }),
     },
   ];
 }
@@ -152,7 +146,6 @@ export function HeroStage({
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
-  const gradientId = `hero-chrome-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   useEffect(() => {
     if (reduced) return;
@@ -201,21 +194,8 @@ export function HeroStage({
     <div
       ref={wrapRef}
       data-testid="hero-stage"
-      className="hero-stage-wrap relative mx-auto h-[360px] w-full max-w-sm overflow-visible sm:h-[460px] md:h-[540px] md:max-w-none lg:h-[620px]"
+      className="hero-stage-wrap relative mx-auto mt-10 h-[360px] md:mt-0 w-full max-w-sm overflow-visible sm:h-[460px] md:h-[540px] md:max-w-none lg:h-[620px]"
     >
-      {/* Dégradé chromé partagé par toutes les breloques (mêmes teintes que .text-chrome/.surface-chrome). */}
-      <svg width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id={gradientId} x1="15%" y1="0%" x2="85%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="30%" stopColor="#D9D9DD" />
-            <stop offset="50%" stopColor="#9A9AA3" />
-            <stop offset="70%" stopColor="#F2F2F4" />
-            <stop offset="100%" stopColor="#B5B5BC" />
-          </linearGradient>
-        </defs>
-      </svg>
-
       <div ref={stageRef} className="hero-stage">
         {layers.map((layer, i) => {
           if (layer.kind === "photo") {
@@ -238,29 +218,33 @@ export function HeroStage({
                   <div
                     className={`h-full w-full ${layer.spin ? "hero-spin" : ""} ${layer.spin === "slow" ? "hero-spin-slow" : ""}`}
                   >
-                    <svg
-                      viewBox={layer.viewBox}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={layer.src}
+                      alt=""
                       aria-hidden="true"
-                      className="h-full w-full"
+                      draggable={false}
+                      className="h-full w-full object-contain"
                       style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,.45))" }}
-                    >
-                      <path d={layer.path} fill={`url(#${gradientId})`} stroke="rgba(255,255,255,.5)" strokeWidth="0.3" />
-                    </svg>
+                    />
                   </div>
                 </div>
               </div>
             );
           }
-          // Étiquette tissée "Lucky Factory", comme ch_label dans la maquette.
+          // Étiquette tissée "Lucky Factory" (photo officielle détourée).
           return (
             <div key={i} className="hero-layer" style={layer.style}>
-              <div
-                className="hero-float flex h-full w-full items-center justify-center rounded-sm bg-ivoire px-2 py-1 text-center shadow-card"
-                style={{ filter: "drop-shadow(0 8px 12px rgba(0,0,0,.4))" }}
-              >
-                <span className="font-display text-[0.5rem] font-black italic leading-none text-denim sm:text-[0.6rem] md:text-xs">
-                  Lucky Factory
-                </span>
+              <div className="hero-float w-full" data-testid="hero-tag">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={TAG_SRC}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="h-auto w-full"
+                  style={{ filter: "drop-shadow(0 8px 12px rgba(0,0,0,.4))" }}
+                />
               </div>
             </div>
           );

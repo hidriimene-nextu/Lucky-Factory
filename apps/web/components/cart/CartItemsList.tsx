@@ -31,8 +31,8 @@ export function CartItemsList({ signedIn = false }: CartItemsListProps) {
   if (!ready) {
     return (
       <div aria-busy="true" className="grid gap-4 py-10">
-        <div className="h-28 animate-pulse rounded-3xl bg-white/60" />
-        <div className="h-28 animate-pulse rounded-3xl bg-white/60" />
+        <div className="h-28 animate-pulse rounded-3xl bg-ivoire/10" />
+        <div className="h-28 animate-pulse rounded-3xl bg-ivoire/10" />
       </div>
     );
   }
@@ -40,9 +40,8 @@ export function CartItemsList({ signedIn = false }: CartItemsListProps) {
   if (cart.items.length === 0) {
     return (
       <Card className="mx-auto flex max-w-xl flex-col items-center gap-6 px-8 py-16 text-center">
-        <span aria-hidden="true" className="text-3xl text-lilas-deep">
-          ✦
-        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/charm-coeur.webp" alt="" aria-hidden="true" className="w-16 drop-shadow-md" />
         <p className="font-display text-2xl text-denim">Your cart is empty</p>
         <p className="text-sm text-denim/70">
           Discover our upcycled pieces and made-to-order designs.

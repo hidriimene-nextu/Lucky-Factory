@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { syncFavoritesWithAccount } from "@lf/ui/favorites/use-favorites";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@lf/ui/components/Button";
@@ -45,6 +46,7 @@ export default function ConnexionPage() {
       });
       if (res.ok) {
         const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+        await syncFavoritesWithAccount();
         if (router) {
           router.push(next);
           router.refresh();

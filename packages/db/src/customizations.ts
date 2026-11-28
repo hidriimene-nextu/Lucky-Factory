@@ -43,12 +43,19 @@ export interface CreateCustomizationInput {
   options: { anses: string; details: string[] };
   /** Prix en centimes (entier strictement positif). */
   price: number;
+  /** Compte du client connecté (facultatif : `null`/absent = invité). */
+  userId?: string | null;
 }
 
 /** Filtres de {@link listCustomizationRequests}. */
 export interface ListCustomizationFilters {
   /** Ne renvoie que les demandes ayant ce statut. */
   status?: CustomizationStatus;
+  /**
+   * Ne renvoie que les demandes de ce compte : celles créées connecté, plus
+   * celles présentes dans l'une de ses commandes.
+   */
+  userId?: string;
 }
 
 /** Ligne brute de la table `customization_requests`. */
@@ -129,8 +136,8 @@ export async function createCustomizationRequest(
   try {
     const { rows } = await conn.query<CustomizationRow>(
       `INSERT INTO customization_requests
-         (image_url, analysis, preview_url, bag_model_id, options, price, status)
-       VALUES ($1, $2::jsonb, $3, $4, $5::jsonb, $6, 'pending_review')
+         (image_url, analysis, preview_url, bag_model_id, options, price, status, user_id)
+       VALUES ($1, $2::jsonb, $3, $4, $5::jsonb, $6, 'pending_review', $7::uuid)
        RETURNING ${COLUMNS}`,
       [
         input.imageUrl,
@@ -139,6 +146,7 @@ export async function createCustomizationRequest(
         input.bagModelId,
         JSON.stringify({ anses: options.anses, details: options.details }),
         input.price,
+        input.userId && /^[0-9a-f-]{36}$/i.test(input.userId) ? input.userId : null,
       ],
     );
     return mapRow(rows[0]!);
@@ -171,11 +179,21 @@ export async function listCustomizationRequests(
 ): Promise<CustomizationRequest[]> {
   const conn = await resolveDb(db);
   const params: unknown[] = [];
-  let where = "";
+  const conditions: string[] = [];
   if (filters?.status) {
     params.push(filters.status);
-    where = "WHERE status = $1";
+    conditions.push(`status = $${params.length}`);
   }
+  if (filters?.userId !== undefined) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(filters.userId)) return [];
+    params.push(filters.userId);
+    const p = `$${params.length}::uuid`;
+    conditions.push(
+      `(user_id = ${p} OR id IN (SELECT oi.customization_id FROM order_items oi
+         JOIN orders o ON o.id = oi.order_id WHERE o.user_id = ${p} AND oi.customization_id IS NOT NULL))`,
+    );
+  }
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const { rows } = await conn.query<CustomizationRow>(
     `SELECT ${COLUMNS} FROM customization_requests ${where} ORDER BY created_at DESC, id DESC`,
     params,
@@ -238,4 +256,53 @@ export async function markCustomizationOrdered(id: string, db?: Db): Promise<Cus
   );
   if (rows[0]) return mapRow(rows[0]);
   return failTransition(conn, id, "commander");
+}
+
+/** Commande (non annulée) la plus récente contenant une personnalisation. */
+export interface CustomizationOrderLink {
+  orderId: string;
+  orderStatus: string;
+}
+
+/**
+ * Pour chaque personnalisation, la commande non annulée la plus récente qui la
+ * contient (absente = jamais commandée : simple création enregistrée).
+ */
+export async function getCustomizationOrderLinks(
+  ids: string[],
+  db?: Db,
+): Promise<Map<string, CustomizationOrderLink>> {
+  const out = new Map<string, CustomizationOrderLink>();
+  const clean = ids.filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+  if (clean.length === 0) return out;
+  const conn = await resolveDb(db);
+  const { rows } = await conn.query<{ customization_id: string; order_id: string; status: string }>(
+    `SELECT DISTINCT ON (oi.customization_id)
+            oi.customization_id::text AS customization_id, o.id::text AS order_id, o.status
+       FROM order_items oi JOIN orders o ON o.id = oi.order_id
+      WHERE oi.customization_id = ANY($1::uuid[]) AND o.status <> 'cancelled'
+      ORDER BY oi.customization_id, o.created_at DESC`,
+    [clean],
+  );
+  for (const r of rows) out.set(r.customization_id, { orderId: r.order_id, orderStatus: r.status });
+  return out;
+}
+
+/**
+ * Supprime une création enregistrée par son auteur, tant qu'elle n'a jamais
+ * été commandée. Renvoie `false` si elle n'existe pas, n'appartient pas au
+ * compte ou figure déjà dans une commande.
+ */
+export async function deleteSavedCustomization(userId: string, id: string, db?: Db): Promise<boolean> {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(userId) || !uuid.test(id)) return false;
+  const conn = await resolveDb(db);
+  const { rows } = await conn.query<{ id: string }>(
+    `DELETE FROM customization_requests c
+      WHERE c.id = $1::uuid AND c.user_id = $2::uuid
+        AND NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.customization_id = c.id)
+      RETURNING c.id::text AS id`,
+    [id, userId],
+  );
+  return rows.length > 0;
 }

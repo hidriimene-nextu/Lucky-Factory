@@ -16,8 +16,8 @@ describe("app/manifest.ts", () => {
   it("short_name is Lucky", async () => {
     expect((await getManifest()).short_name).toBe("Lucky");
   });
-  it("lang is fr", async () => {
-    expect((await getManifest()).lang).toBe("fr");
+  it("lang is en (the site is in English)", async () => {
+    expect((await getManifest()).lang).toBe("en");
   });
   it("start_url is /", async () => {
     expect((await getManifest()).start_url).toBe("/");

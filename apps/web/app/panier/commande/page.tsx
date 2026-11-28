@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getDefaultAddress } from "@lf/db/addresses";
+import { SHIPPING_COUNTRIES } from "../../../components/cart/AddressFields";
 import { CheckoutView } from "../../../components/cart/CheckoutView";
 import { getCurrentUser } from "../../../lib/auth";
 
@@ -20,6 +22,8 @@ export const dynamic = "force-dynamic";
 export default async function PanierCommandePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/connexion?next=/panier/commande");
+  const saved = await getDefaultAddress(user.id).catch(() => null);
+  const supported = SHIPPING_COUNTRIES.some((c) => c.code === saved?.country);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 lg:py-20">
@@ -27,7 +31,21 @@ export default async function PanierCommandePage() {
         <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-lilas-deep">Lucky Factory</p>
         <h1 className="font-display text-4xl text-ivoire sm:text-5xl">Checkout</h1>
       </header>
-      <CheckoutView accountEmail={user.email} accountName={user.name ?? undefined} />
+      <CheckoutView
+        accountEmail={user.email}
+        accountName={user.name ?? undefined}
+        savedAddress={
+          saved && supported
+            ? {
+                fullName: saved.fullName,
+                line1: saved.line2 ? `${saved.line1}, ${saved.line2}` : saved.line1,
+                city: saved.city,
+                postalCode: saved.postalCode,
+                country: saved.country,
+              }
+            : undefined
+        }
+      />
     </main>
   );
 }

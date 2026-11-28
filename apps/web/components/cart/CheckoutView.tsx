@@ -43,11 +43,15 @@ export interface CheckoutViewProps {
   accountEmail?: string;
   /** Signed-in customer's name: prefills the shipping full name. */
   accountName?: string;
+  /** Default address from the customer's address book: prefills the shipping form. */
+  savedAddress?: AddressValue;
 }
 
-export function CheckoutView({ accountEmail = "", accountName = "" }: CheckoutViewProps) {
+export function CheckoutView({ accountEmail = "", accountName = "", savedAddress }: CheckoutViewProps) {
   const [email, setEmail] = useState(accountEmail);
-  const [shippingAddress, setShippingAddress] = useState<AddressValue>({ ...DEFAULT_ADDRESS, fullName: accountName });
+  const [shippingAddress, setShippingAddress] = useState<AddressValue>(
+    savedAddress ? { ...savedAddress } : { ...DEFAULT_ADDRESS, fullName: accountName },
+  );
   const [billingSame, setBillingSame] = useState(true);
   const [billingAddress, setBillingAddress] = useState<AddressValue>({ ...DEFAULT_ADDRESS });
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
@@ -68,8 +72,8 @@ export function CheckoutView({ accountEmail = "", accountName = "" }: CheckoutVi
   if (!ready) {
     return (
       <div aria-busy="true" className="grid gap-4 py-10">
-        <div className="h-28 animate-pulse rounded-3xl bg-white/60" />
-        <div className="h-28 animate-pulse rounded-3xl bg-white/60" />
+        <div className="h-28 animate-pulse rounded-3xl bg-ivoire/10" />
+        <div className="h-28 animate-pulse rounded-3xl bg-ivoire/10" />
       </div>
     );
   }

@@ -28,6 +28,29 @@ export const CATEGORY_LABELS: Record<CatalogCategory, string> = {
 export interface CatalogProduct extends Product {
   category: CatalogCategory;
   color: string;
+  /** Bag style (model slug, e.g. "lucky-hobo"); "" when unknown. */
+  style: string;
+  /** Display name of the style (e.g. "Hobo"). */
+  styleLabel: string;
+}
+
+/** Minimal bag-model info used to label the Style filter. */
+export interface StyleInfo {
+  slug: string;
+  name: string;
+}
+
+/** Shopper-facing style names for each bag model (what the bag *is*, not the fabric). */
+const STYLE_LABELS: Record<string, string> = {
+  "lucky-denim": "Crossbody",
+  "lucky-hobo": "Hobo",
+  "lucky-baguette": "Baguette",
+  "lucky-tote": "Tote",
+};
+
+/** Style label of a model: known mapping, else its name without the "Lucky" prefix. */
+export function styleLabelFor(model: StyleInfo): string {
+  return STYLE_LABELS[model.slug] ?? (model.name.replace(/^Lucky\s+/i, "").trim() || model.name);
 }
 
 /**
@@ -69,9 +92,13 @@ function deriveColor(product: Product, fabricsById: ReadonlyMap<string, Fabric>)
 export function toCatalogViewModel(
   product: Product | CatalogProduct,
   fabricsById: ReadonlyMap<string, Fabric>,
+  modelsById: ReadonlyMap<string, StyleInfo> = new Map(),
 ): CatalogProduct {
   const withExtras = product as Partial<CatalogProduct>;
   const category = withExtras.category ?? deriveCategory(product);
   const color = withExtras.color ?? deriveColor(product, fabricsById);
-  return { ...product, category, color };
+  const model = modelsById.get(product.bagModelId);
+  const style = withExtras.style ?? model?.slug ?? "";
+  const styleLabel = withExtras.styleLabel ?? (model ? styleLabelFor(model) : "");
+  return { ...product, category, color, style, styleLabel };
 }

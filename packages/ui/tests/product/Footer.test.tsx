@@ -33,8 +33,8 @@ describe("Footer", () => {
     const { container } = render(<F />);
     expect(norm(container.textContent)).toContain(`© ${new Date().getFullYear()} Lucky Factory`);
   });
-  it("shows 'Upcycled in France'", () => {
+  it("shows 'Handmade in Boston' (the brand's workshop)", () => {
     const { container } = render(<F />);
-    expect(container.textContent).toContain("Upcycled in France");
+    expect(container.textContent).toContain("Handmade in Boston");
   });
 });

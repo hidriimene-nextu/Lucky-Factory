@@ -7,7 +7,8 @@ const PC = ProductCard as any;
 beforeEach(stubMatchMedia);
 afterEach(cleanup);
 
-const fav = () => screen.getByRole("button", { name: "Add to favourites" });
+// Each card's heart names its product, so several cards on a page stay distinguishable.
+const fav = () => screen.getByRole("button", { name: /^Add .+ to favourites$/ });
 
 describe("ProductCard", () => {
   it("links to /boutique/<slug> by default", () => {

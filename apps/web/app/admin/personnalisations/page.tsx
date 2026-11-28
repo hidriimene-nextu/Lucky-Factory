@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { listCustomizationRequests } from "@lf/db/customizations";
+import { getCustomizationOrderLinks, listCustomizationRequests } from "@lf/db/customizations";
 import { CUSTOMIZATION_STATUSES, type CustomizationStatus } from "@lf/core/schemas";
 import { formatPrice, MATERIAL_LABELS } from "@lf/ui/product/format";
 import { Card } from "@lf/ui/components/Card";
@@ -50,6 +50,8 @@ export default async function AdminCustomizationsPage({
   const { statut } = await searchParams;
   const active = isStatus(statut) ? statut : undefined;
   const requests = await listCustomizationRequests(active ? { status: active } : undefined);
+  // Une création n'est à examiner en priorité qu'une fois commandée et payée.
+  const links = await getCustomizationOrderLinks(requests.map((r) => r.id));
 
   return (
     <main className="mx-auto min-h-screen max-w-5xl bg-ivoire p-6 sm:p-10">
@@ -105,6 +107,23 @@ export default async function AdminCustomizationsPage({
                       {STATUS_LABELS[r.status]}
                     </span>
                   </div>
+                  {(() => {
+                    const link = links.get(r.id);
+                    const paid = link && link.orderStatus !== "pending_payment";
+                    return (
+                      <p className="mt-2 font-body text-xs text-denim/70">
+                        {paid ? (
+                          <Link href={`/admin/commandes`} className="font-semibold text-denim underline underline-offset-2">
+                            Paid order #{link!.orderId.slice(0, 8).toUpperCase()}
+                          </Link>
+                        ) : link ? (
+                          "Order awaiting payment"
+                        ) : (
+                          "Saved by the customer — not ordered yet"
+                        )}
+                      </p>
+                    );
+                  })()}
 
                   <div className="mt-4 flex gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { syncFavoritesWithAccount } from "@lf/ui/favorites/use-favorites";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@lf/ui/components/Button";
@@ -39,6 +40,7 @@ export default function InscriptionPage() {
         body: JSON.stringify({ name, email, password }),
       });
       if (res.ok) {
+        await syncFavoritesWithAccount();
         if (router) {
           router.push("/profil");
           router.refresh();

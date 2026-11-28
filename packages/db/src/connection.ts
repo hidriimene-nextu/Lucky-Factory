@@ -92,10 +92,14 @@ async function ensureInitialized(db: Db): Promise<void> {
   const { rows } = await db.query<{ to_regclass: string | null }>(
     "SELECT to_regclass('public.bag_models')::text AS to_regclass",
   );
-  if (rows[0]?.to_regclass) return;
-  await db.exec(readSqlFile("schema.sql"));
-  const shouldSeed = db.kind === "pglite" || process.env.LF_SEED_DEMO_DATA === "true";
-  if (shouldSeed) await db.exec(readSqlFile("seed.sql"));
+  if (!rows[0]?.to_regclass) {
+    await db.exec(readSqlFile("schema.sql"));
+    const shouldSeed = db.kind === "pglite" || process.env.LF_SEED_DEMO_DATA === "true";
+    if (shouldSeed) await db.exec(readSqlFile("seed.sql"));
+  }
+  // Tables de l'espace client : script additif et idempotent, appliqué à
+  // chaque ouverture pour mettre à jour une base existante sans la vider.
+  await db.exec(readSqlFile("account.sql"));
 }
 
 /** Ouvre un pool `pg`. */

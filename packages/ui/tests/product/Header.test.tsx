@@ -15,10 +15,10 @@ describe("Header", () => {
     const links = screen.getAllByRole("link", { name: /Lucky Factory/ });
     expect(links.some((l) => hrefOf(l) === "/")).toBe(true);
   });
-  it("the home link contains the Logo wordmark", () => {
+  it("the home link contains the official logo image", () => {
     const { container } = render(<H cartCount={0} />);
     const home = container.querySelector('a[href="/"]');
-    expect(home?.textContent ?? "").toMatch(/Lucky[\s\S]*FACTORY/);
+    expect(home?.querySelector('[aria-label="Lucky Factory"] img')?.getAttribute("src")).toBe("/brand/logo.webp");
   });
   it.each([
     ["Shop", "/boutique"],
