@@ -42,8 +42,8 @@ describe("seed: products", () => {
     const [r] = await rows<{ n: number }>(db, "SELECT count(*)::int AS n FROM products");
     expect(r.n).toBeGreaterThanOrEqual(10);
   });
-  it("every price is between 12000 and 25000 cents", async () => {
-    const r = await rows(db, "SELECT slug, price FROM products WHERE price < 12000 OR price > 25000");
+  it("every price is between 12000 and 30000 cents", async () => {
+    const r = await rows(db, "SELECT slug, price FROM products WHERE price < 12000 OR price > 30000");
     expect(r).toEqual([]);
   });
   it("every product references an existing fabric and bag model", async () => {
@@ -67,10 +67,10 @@ describe("seed: products", () => {
     const bad = r.filter((p) => !(p.image_keys?.length > 0 && p.image_keys[0].includes(p.slug)));
     expect(bad).toEqual([]);
   });
-  it("at least 2 products have badge 'edition-limitee'", async () => {
+  it("no product has 'edition-limitee' or 'upcycle' badges (no limited edition, no upcycled badge)", async () => {
     const [r] = await rows<{ n: number }>(db,
-      "SELECT count(*)::int AS n FROM products WHERE 'edition-limitee' = ANY(badges)");
-    expect(r.n).toBeGreaterThanOrEqual(2);
+      "SELECT count(*)::int AS n FROM products WHERE 'edition-limitee' = ANY(badges) OR 'upcycle' = ANY(badges)");
+    expect(r.n).toBe(0);
   });
   it("at least 3 products have badge 'nouveaute'", async () => {
     const [r] = await rows<{ n: number }>(db,

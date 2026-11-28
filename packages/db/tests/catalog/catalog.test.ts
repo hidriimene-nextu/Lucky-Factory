@@ -52,12 +52,12 @@ describe("listProducts", () => {
   });
 
   it("filters by badge", async () => {
-    // Of the 4 seeded "edition-limitee" products, lucky-hobo-lilas has no
-    // complete photoshoot yet and stays hidden; the other 3 remain.
-    const products = await listProducts({ badge: "edition-limitee" }, db);
-    expect(products.map((p) => p.slug).sort()).toEqual(
-      ["lucky-baguette-papillons", "lucky-baguette-tweed", "lucky-hobo-camel"].sort(),
-    );
+    // No product carries "edition-limitee" or "upcycle" badges any more (there
+    // is no limited edition and nothing is marketed as upcycled as a badge);
+    // of the 5 complete-photoshoot products, only lucky-baguette-papillons
+    // still carries "nouveaute".
+    const products = await listProducts({ badge: "nouveaute" }, db);
+    expect(products.map((p) => p.slug).sort()).toEqual(["lucky-baguette-papillons"]);
   });
 
   it("inStock filter excludes products with stock 0", async () => {
@@ -85,9 +85,9 @@ describe("getProductBySlug", () => {
   it("returns the product when found", async () => {
     const p = await getProductBySlug("lucky-baguette-tweed", db);
     expect(p).not.toBeNull();
-    expect(p!.name).toBe("Lucky Baguette Tweed");
+    expect(p!.name).toBe("Pink Tweed Baguette Bag");
     expect(p!.material).toBe("tweed");
-    expect(p!.price).toBe(22900);
+    expect(p!.price).toBe(28000);
     expect(p!.fabricId).toBe("c0000000-0000-4000-8000-000000000004");
   });
 
@@ -99,7 +99,7 @@ describe("getProductBySlug", () => {
 describe("bag models", () => {
   it("lists models ordered by base price asc, then name (all 4 share one flat base price)", async () => {
     const models = await listBagModels(db);
-    // Every bag model is now a flat 250 € base price (only the customization
+    // Every bag model is now a flat $250 base price (only the customization
     // "details" add a supplement — see packages/core/src/pricing.ts), so the
     // tie-break is alphabetical by name.
     for (const m of models) expect(m.basePrice).toBe(25000);
