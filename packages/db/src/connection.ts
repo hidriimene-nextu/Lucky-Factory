@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
+import { ACCOUNT_SQL } from "./account-schema";
 
 /** Interface commune aux deux pilotes. */
 export interface Db {
@@ -99,7 +100,14 @@ async function ensureInitialized(db: Db): Promise<void> {
   }
   // Tables de l'espace client : script additif et idempotent, appliqué à
   // chaque ouverture pour mettre à jour une base existante sans la vider.
-  await db.exec(readSqlFile("account.sql"));
+  // Un échec ici ne doit jamais rendre tout le site indisponible : on le
+  // journalise et la connexion reste utilisable (seules les fonctions de
+  // l'espace client seraient touchées).
+  try {
+    await db.exec(ACCOUNT_SQL);
+  } catch (err) {
+    console.error("[lf/db] Mise à jour des tables de l'espace client impossible", err);
+  }
 }
 
 /** Ouvre un pool `pg`. */

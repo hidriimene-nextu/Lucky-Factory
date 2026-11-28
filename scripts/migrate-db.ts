@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
+import { ACCOUNT_SQL } from "../packages/db/src/account-schema";
 
 /** Détection TLS, dupliquée depuis packages/db/src/connection.ts (pas d'import
  * cross-package ici pour garder ce script autonome et facile à lancer). */
@@ -87,7 +88,7 @@ async function main(): Promise<void> {
     }
 
     // Espace client (favoris, adresses, préférences) : additif et idempotent.
-    await pool.query(readSqlFile(root, "account.sql"));
+    await pool.query(ACCOUNT_SQL);
     console.log("Account tables up to date.");
 
     if (seed) {
