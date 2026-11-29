@@ -100,7 +100,7 @@ CREATE TABLE products (
 -- -----------------------------------------------------------------------------
 CREATE TABLE orders (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id            uuid REFERENCES users (id),            -- NULL = commande invité
+  user_id            uuid REFERENCES users (id) ON DELETE SET NULL, -- NULL = commande invité (ou compte supprimé)
   email              text NOT NULL,
   customer_name      text,
   country            char(2),                               -- code pays ISO 3166-1 alpha-2

@@ -17,7 +17,7 @@ const P_HOBO_LILAS = "d0000000-0000-4000-8000-000000000003"; // unique, 15900, s
 const P_INDIGO = "d0000000-0000-4000-8000-000000000001"; // unique, stock 0
 const P_TOTE_LIN = "d0000000-0000-4000-8000-000000000006"; // non-unique, 18000, stock 2
 const C_ORDERED = "e0000000-0000-4000-8000-000000000001"; // ordered
-const C_APPROVED = "e0000000-0000-4000-8000-000000000002"; // approved, 17900
+const C_APPROVED = "e0000000-0000-4000-8000-000000000002"; // approved, seeded at 17900, raised to the $250 floor on startup (never ordered)
 const C_REJECTED = "e0000000-0000-4000-8000-000000000003"; // rejected
 const C_PENDING = "e0000000-0000-4000-8000-000000000004"; // pending_review, 26900
 const O_PAID_STANDARD = "f0000000-0000-4000-8000-000000000002";
@@ -104,9 +104,9 @@ describe("createOrder", () => {
     );
     expect(order.items[0]!.kind).toBe("customization");
     expect(order.items[0]!.customizationId).toBe(C_APPROVED);
-    expect(order.items[0]!.unitPrice).toBe(17900);
+    expect(order.items[0]!.unitPrice).toBe(25000);
     expect(order.items[0]!.name).toMatch(/^Custom bag/);
-    expect(order.subtotal).toBe(17900);
+    expect(order.subtotal).toBe(25000);
   });
 
   it("accepts a customization in status pending_review", async () => {

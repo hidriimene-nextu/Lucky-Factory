@@ -116,7 +116,8 @@ describe("admin personnalisations page", () => {
     const srcs = Array.from(velours.querySelectorAll("img")).map((i) => i.getAttribute("src"));
     expect(srcs).toContain("/demo/garments/robe-velours-lilas.jpg");
     expect(srcs).toContain("/demo/previews/robe-velours-lilas-hobo.jpg");
-    expect(norm(velours.textContent)).toMatch(/\$179\.00/);
+    // Never ordered: seeded at $179, raised to the $250 brand minimum on startup.
+    expect(norm(velours.textContent)).toMatch(/\$250\.00/);
     expect(norm(velours.textContent)).toMatch(/Approved/i);
 
     const rejected = articles.find((a) => /jersey is too thin/.test(a.textContent ?? ""))!;

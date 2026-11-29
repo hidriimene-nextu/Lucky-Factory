@@ -7,10 +7,12 @@ export interface SavedCreationActionsProps {
   id: string;
   name: string;
   price: number;
+  /** Aperçu IA (ou photo du vêtement) affiché dans le panier. */
+  imageUrl?: string | null;
 }
 
 /** Actions d'une création enregistrée (jamais commandée) : ajouter au panier, supprimer. */
-export function SavedCreationActions({ id, name, price }: SavedCreationActionsProps) {
+export function SavedCreationActions({ id, name, price, imageUrl }: SavedCreationActionsProps) {
   const { cart, ready, add, remove } = useCart();
   const key = `customization:${id}`;
   const inCart = cart.items.some((i) => i.key === key);
@@ -62,6 +64,7 @@ export function SavedCreationActions({ id, name, price }: SavedCreationActionsPr
                 unitPrice: price,
                 quantity: 1,
                 imageKey: `custom:${id}`,
+                ...(imageUrl && /^(https?:\/\/|\/)/.test(imageUrl) ? { imageUrl } : {}),
                 isUnique: true,
               })
             }

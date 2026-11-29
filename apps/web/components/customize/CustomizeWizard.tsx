@@ -389,6 +389,7 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
         unitPrice: body.price,
         quantity: 1,
         imageKey: `custom:${body.id}`,
+        imageUrl: current.url,
         isUnique: true,
       };
       add(item);

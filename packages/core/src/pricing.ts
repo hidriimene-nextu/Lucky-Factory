@@ -1,10 +1,10 @@
 import type { BagModel, FabricTier, ShippingMethod } from "@lf/core/schemas";
 
-/** Prix minimum d'un sac personnalisé (en centimes). */
-export const MIN_CUSTOM_PRICE = 12000;
+/** Prix minimum d'un sac personnalisé (en centimes) : aucun sac Lucky Factory sous 250 $. */
+export const MIN_CUSTOM_PRICE = 25000;
 
 /** Prix maximum d'un sac personnalisé (en centimes). */
-export const MAX_CUSTOM_PRICE = 30000;
+export const MAX_CUSTOM_PRICE = 45000;
 
 /** Supplément appliqué selon la gamme de tissu (en centimes). */
 export const TIER_SURCHARGE: Readonly<Record<FabricTier, number>> = {

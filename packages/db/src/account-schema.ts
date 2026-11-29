@@ -42,6 +42,27 @@ ALTER TABLE customization_requests
   ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES users (id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS customization_requests_user_idx ON customization_requests (user_id);
 
+-- Supprimer un compte détache ses commandes (conservées pour la comptabilité)
+-- au lieu d'être bloqué : la clé étrangère passe en ON DELETE SET NULL.
+-- Ne modifie la contrainte que si elle n'a pas encore ce comportement.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_constraint
+     WHERE conname = 'orders_user_id_fkey' AND conrelid = 'orders'::regclass AND confdeltype <> 'n'
+  ) THEN
+    ALTER TABLE orders DROP CONSTRAINT orders_user_id_fkey;
+    ALTER TABLE orders ADD CONSTRAINT orders_user_id_fkey
+      FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL;
+  END IF;
+END $$;
+
+-- Aucun sac sous 250 $ : les créations jamais commandées et enregistrées à un
+-- prix inférieur sont remises au minimum (les commandes passées gardent leur prix).
+UPDATE customization_requests c SET price = 25000
+ WHERE c.price < 25000
+   AND NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.customization_id = c.id);
+
 -- Index pour l'historique de commandes d'un compte
 CREATE INDEX IF NOT EXISTS orders_user_idx ON orders (user_id);
 

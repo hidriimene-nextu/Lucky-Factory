@@ -15,6 +15,7 @@ import { Card } from "@lf/ui/components/Card";
 import { getImage } from "../../lib/images";
 
 function lineImage(item: CartItem): string {
+  if (item.imageUrl) return item.imageUrl; // aperçu IA d'un sac personnalisé
   return item.imageKey.startsWith("custom:") ? getImage("placeholder").src : getImage(item.imageKey).src;
 }
 
@@ -59,7 +60,16 @@ export function CartItemsList({ signedIn = false }: CartItemsListProps) {
             <li key={item.key} className="flex items-center gap-4 border-b border-argent/60 pb-6 last:border-0 last:pb-0">
               <div className="h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-poudre/40">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={lineImage(item)} alt="" className="h-full w-full object-cover" />
+                <img
+                  src={lineImage(item)}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  onError={(e) => {
+                    // Aperçu expiré ou introuvable : image générique.
+                    const fallback = getImage("placeholder").src;
+                    if (!e.currentTarget.src.endsWith(fallback)) e.currentTarget.src = fallback;
+                  }}
+                />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate text-sm font-medium text-denim">{item.name}</span>

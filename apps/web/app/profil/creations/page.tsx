@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { listBagModels } from "@lf/db/catalog";
 import { getCustomizationOrderLinks, listCustomizationRequests } from "@lf/db/customizations";
+import { MIN_CUSTOM_PRICE } from "@lf/core/pricing";
 import { MATERIAL_LABELS } from "@lf/ui/product/format";
 import { PriceTag } from "@lf/ui/product/PriceTag";
 import { EmptyState, GhostLink, PageTitle, Panel, StatusPill } from "../../../components/account/ui";
@@ -79,7 +80,7 @@ export default async function MyCreationsPage() {
                     {c.reviewNote}
                   </blockquote>
                 )}
-                {st.phase === "saved" && <SavedCreationActions id={c.id} name={name} price={c.price} />}
+                {st.phase === "saved" && <SavedCreationActions id={c.id} name={name} price={Math.max(c.price, MIN_CUSTOM_PRICE)} imageUrl={c.previewUrl} />}
                 {st.orderId && (
                   <a href={`/commande/${st.orderId}`} className="self-start rounded-full border border-ivoire/20 px-4 py-2 text-xs font-semibold hover:bg-ivoire/10">
                     View order →
@@ -87,7 +88,7 @@ export default async function MyCreationsPage() {
                 )}
                 <div className="mt-auto flex items-center justify-between border-t border-ivoire/10 pt-3 text-xs text-ivoire/55">
                   <span>Created on {formatDate(c.createdAt)}</span>
-                  <PriceTag cents={c.price} className="text-sm" />
+                  <PriceTag cents={st.orderId ? c.price : Math.max(c.price, MIN_CUSTOM_PRICE)} className="text-sm" />
                 </div>
               </Panel>
             );

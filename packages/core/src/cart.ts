@@ -23,6 +23,11 @@ export interface CartItem {
   quantity: number;
   /** Clé d'image à afficher. */
   imageKey: string;
+  /**
+   * Image directe (facultative) : l'aperçu IA d'un sac personnalisé, affiché
+   * dans le panier à la place de l'image générique.
+   */
+  imageUrl?: string;
   /** Pièce unique : quantité plafonnée à 1. */
   isUnique: boolean;
 }
@@ -54,6 +59,13 @@ const cartItemSchema = z.object({
   unitPrice: z.number(),
   quantity: z.number(),
   imageKey: z.string(),
+  // Seules les URL http(s) ou les chemins du site sont gardés (jamais de data: URI volumineuse).
+  imageUrl: z
+    .string()
+    .max(2048)
+    .refine((u) => /^(https?:\/\/|\/)/.test(u))
+    .optional()
+    .catch(undefined),
   isUnique: z.boolean(),
 });
 
