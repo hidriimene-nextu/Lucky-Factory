@@ -429,7 +429,8 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
         unitPrice: body.price,
         quantity: 1,
         imageKey: `custom:${body.id}`,
-        imageUrl: data.preview.url,
+        // Durable copy returned by the server when available (AI links expire).
+        imageUrl: typeof body.previewUrl === "string" && body.previewUrl ? body.previewUrl : data.preview.url,
         isUnique: true,
       };
       add(item);

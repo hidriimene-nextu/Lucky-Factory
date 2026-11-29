@@ -10,6 +10,7 @@ import { CustomizationError, createCustomizationRequest } from "@lf/db/customiza
 import { computeCustomPrice } from "@lf/core/pricing";
 import { FabricAnalysisSchema, FabricTierSchema } from "@lf/core/schemas";
 import { requireUser } from "../../../lib/require-user";
+import { persistImage } from "../../../lib/image-store";
 
 export const runtime = "nodejs";
 
@@ -79,10 +80,17 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
+    // Photo du vêtement et aperçu stockés durablement (visibles plus tard par le
+    // client dans ses créations et ses commandes, et par l'atelier).
+    const [imageUrl, previewUrl] = await Promise.all([
+      persistImage(body.imageUrl, "garment"),
+      body.previewUrl ? persistImage(body.previewUrl, "preview") : Promise.resolve(null),
+    ]);
+
     const created = await createCustomizationRequest({
-      imageUrl: body.imageUrl,
+      imageUrl,
       analysis: body.analysis,
-      previewUrl: body.previewUrl,
+      previewUrl,
       bagModelId: model.id,
       options: { anses: body.options.anses, details: body.options.details },
       price,
@@ -96,6 +104,7 @@ export async function POST(request: Request): Promise<Response> {
         price: created.price,
         name: `Custom bag – ${model.name}`,
         status: created.status,
+        previewUrl: created.previewUrl,
       },
       { status: 201 },
     );

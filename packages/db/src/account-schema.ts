@@ -33,6 +33,18 @@ CREATE TABLE IF NOT EXISTS auth_attempts (
 );
 CREATE INDEX IF NOT EXISTS auth_attempts_lookup_idx ON auth_attempts (kind, key, created_at);
 
+-- Images stockées durablement : photos des vêtements et aperçus IA des
+-- créations (les liens des services d'IA expirent au bout d'environ une heure).
+CREATE TABLE IF NOT EXISTS stored_images (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  kind          text NOT NULL CHECK (kind IN ('garment', 'preview')),
+  content_type  text NOT NULL CHECK (content_type IN ('image/webp', 'image/jpeg', 'image/png')),
+  bytes         bytea NOT NULL,
+  size          integer NOT NULL,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS stored_images_created_idx ON stored_images (created_at);
+
 -- Préférences et coordonnées du compte
 ALTER TABLE users ADD COLUMN IF NOT EXISTS phone text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS newsletter boolean NOT NULL DEFAULT false;

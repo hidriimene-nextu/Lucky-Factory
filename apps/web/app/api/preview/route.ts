@@ -5,6 +5,7 @@ import { computeCustomPrice } from "@lf/core/pricing";
 import { FabricTierSchema } from "@lf/core/schemas";
 import { getImage } from "../../../lib/images";
 import { allowGuestOnce } from "../../../lib/require-user";
+import { persistImage } from "../../../lib/image-store";
 
 // Exécution côté Node (accès base de données et appels Replicate).
 export const runtime = "nodejs";
@@ -91,8 +92,9 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const result = await generatePreview(imageUrl, model, options);
-    // En mode simulé, on renvoie l'image statique du modèle.
-    const url = result.mock ? getImage(`model-${model.slug}`).src : result.url;
+    // En mode simulé, on renvoie l'image statique du modèle. Sinon, l'aperçu est
+    // copié dans notre stockage : le lien du service d'IA expire en ~1 heure.
+    const url = result.mock ? getImage(`model-${model.slug}`).src : await persistImage(result.url, "preview");
 
     await auth.commit(); // l'essai gratuit n'est consommé qu'en cas de succès
     return Response.json({ url, price, mock: result.mock, prompt: result.prompt }, { status: 200 });
