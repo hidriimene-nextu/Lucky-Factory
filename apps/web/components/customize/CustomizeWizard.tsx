@@ -492,178 +492,60 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
   if (step === 0) {
     content = (
       <div>
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-          <div className="flex flex-col">
-            <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-lilas/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-lilas-deep">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-lilas-deep" />
-              Step 1 · Your garment
-            </span>
-            <StepHeading
-              title="Drop your garment"
-              intro="One clear photo of the garment you want to upcycle is all we need."
+        <StepHeading
+          title="Drop your garment"
+          intro="Give a second life to a piece of clothing you love and turn it into a unique bag. Accepted formats: JPEG, PNG or WebP, 8 MB max."
+        />
+        <div
+          data-testid="drop-zone"
+          data-tone="lilac"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+          onClick={(e) => {
+            // The whole drop zone opens the file picker (the label already does on its own).
+            const target = e.target as HTMLElement;
+            if (target.closest("label, input, button, a")) return;
+            inputRef.current?.click();
+          }}
+          data-dragging={dragging ? "true" : undefined}
+          style={{ borderStyle: "dashed" }}
+          className={`relative flex cursor-pointer flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed p-10 text-center transition-colors duration-300 ${
+            dragging ? "border-lilas-deep bg-lilas/30" : "border-lilas-deep/60 bg-white/60 hover:border-lilas"
+          }`}
+        >
+          {localPreview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={localPreview}
+              alt="Your garment"
+              className="h-48 w-48 rounded-2xl object-cover shadow-card"
             />
-            <div
-              data-testid="drop-zone"
-              data-tone="lilac"
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={onDrop}
-              onClick={(e) => {
-                // The whole drop zone opens the file picker (the label already does on its own).
-                const target = e.target as HTMLElement;
-                if (target.closest("label, input, button, a")) return;
-                inputRef.current?.click();
-              }}
-              data-dragging={dragging ? "true" : undefined}
-              style={{ borderStyle: "dashed" }}
-              className={`group relative flex min-h-[20rem] flex-1 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-[1.75rem] border-2 border-dashed text-center transition-all duration-300 ${
-                dragging
-                  ? "scale-[1.01] border-lilas-deep bg-lilas/30 shadow-card"
-                  : localPreview
-                    ? "border-transparent bg-denim"
-                    : "border-lilas-deep/50 bg-gradient-to-br from-white via-white to-lilas/25 hover:border-lilas-deep hover:shadow-card"
-              }`}
-            >
-              {localPreview ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={localPreview}
-                    alt="Your garment"
-                    className="absolute inset-0 h-full w-full object-cover"
-                    style={{ animation: reduced ? undefined : "fadeIn 0.4s ease both" }}
-                  />
-                  <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 bg-gradient-to-t from-black/75 via-black/40 to-transparent p-5 pt-16 text-left text-ivoire">
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-lilas">
-                        <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor">
-                          <path d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" />
-                        </svg>
-                        Photo ready
-                      </p>
-                      {file && (
-                        <p className="mt-1 truncate text-sm text-ivoire/85">
-                          {file.name} · {(file.size / (1024 * 1024)).toFixed(1)} MB
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex gap-2">
-                      <label
-                        htmlFor={inputId}
-                        className="cursor-pointer rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-ivoire backdrop-blur transition hover:bg-white/25"
-                      >
-                        Change
-                      </label>
-                      <button
-                        type="button"
-                        onClick={resetPhoto}
-                        className="rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-ivoire backdrop-blur transition hover:bg-white/25"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="flex flex-col items-center gap-4 px-6 py-10">
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-20 w-20 items-center justify-center rounded-full bg-white text-lilas-deep shadow-card ring-8 ring-lilas/25 transition-transform duration-300 ${
-                      dragging ? "-translate-y-1 scale-110" : "group-hover:-translate-y-1"
-                    }`}
-                  >
-                    <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5" />
-                      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-                    </svg>
-                  </span>
-                  <label htmlFor={inputId} className="cursor-pointer">
-                    <span className="block font-display text-2xl text-denim">
-                      {dragging ? "Drop it right here" : "Drag & drop your photo here"}
-                    </span>
-                    <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-denim px-5 py-2.5 text-sm font-semibold text-ivoire transition group-hover:bg-denim-light">
-                      or click to browse
-                    </span>
-                  </label>
-                  <div className="mt-2 flex flex-wrap justify-center gap-2 text-[11px] font-medium text-denim/60">
-                    {["JPEG", "PNG", "WebP", "8 MB max"].map((t) => (
-                      <span key={t} className="rounded-full border border-argent bg-white/80 px-2.5 py-1">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <input
-                ref={inputRef}
-                id={inputId}
-                type="file"
-                name="image"
-                accept={ACCEPTED_TYPES.join(",")}
-                onChange={onInputChange}
-                aria-label="Photo of your garment"
-                className="sr-only"
-              />
-            </div>
-            {fileError && <ErrorAlert>{fileError}</ErrorAlert>}
-          </div>
-
-          <aside className="flex flex-col gap-6 rounded-[1.75rem] bg-denim p-6 text-ivoire sm:p-8">
-            <div>
-              <h3 className="font-display text-xl">Tips for a great photo</h3>
-              <ul className="mt-4 space-y-3 text-sm text-ivoire/80">
-                {[
-                  ["☀", "Natural light, no flash"],
-                  ["◻", "Garment laid flat, fully visible"],
-                  ["✦", "Plain background, sharp focus"],
-                  ["◎", "Show stains or holes honestly"],
-                ].map(([icon, tip]) => (
-                  <li key={tip} className="flex items-center gap-3">
-                    <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-lilas">
-                      {icon}
-                    </span>
-                    {tip}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="border-t border-white/10 pt-6">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-lilas">What happens next</h3>
-              <ol className="mt-4 space-y-4">
-                {[
-                  ["AI fabric check", "Material, colours and condition in seconds."],
-                  ["Pick your finishes", "Handles, studs, lining, initials."],
-                  ["See your bag", "A preview of your bag, made from your garment."],
-                ].map(([title, text], i) => (
-                  <li key={title} className="flex gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lilas text-xs font-bold text-denim">
-                      {i + 1}
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold">{title}</p>
-                      <p className="text-xs text-ivoire/65">{text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <p className="mt-auto rounded-2xl bg-white/5 px-4 py-3 text-xs leading-relaxed text-ivoire/70">
-              Logos are fine: we simply leave them off your bag. Fabrics printed all over with a brand monogram
-              can&apos;t be used.
-            </p>
-          </aside>
+          ) : (
+            <span aria-hidden="true" className="text-4xl text-lilas-deep">
+              ✦
+            </span>
+          )}
+          <label htmlFor={inputId} className="cursor-pointer font-display text-lg text-denim underline-offset-4 hover:underline">
+            Drag &amp; drop your photo here or click to browse.
+          </label>
+          {file && <p className="text-xs text-denim/60">{file.name}</p>}
+          <input
+            ref={inputRef}
+            id={inputId}
+            type="file"
+            name="image"
+            accept={ACCEPTED_TYPES.join(",")}
+            onChange={onInputChange}
+            aria-label="Photo of your garment"
+            className="sr-only"
+          />
         </div>
-
-        <div className="mt-8 flex flex-col-reverse items-stretch gap-4 border-t border-argent/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2 text-xs text-denim/60">
-            <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor">
-              <path d="M10 2a4 4 0 0 0-4 4v2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1V6a4 4 0 0 0-4-4Zm2 6V6a2 2 0 1 0-4 0v2h4Z" />
-            </svg>
-            Your photo is only used to design your bag.
-          </p>
+        {fileError && <ErrorAlert>{fileError}</ErrorAlert>}
+        <div className="mt-8 flex justify-end">
           <Button onClick={analyze} disabled={!file} aria-label="Analyze my garment">
             Analyze my garment
           </Button>
