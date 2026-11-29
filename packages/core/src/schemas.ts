@@ -112,8 +112,41 @@ export const FabricAnalysisSchema = z.object({
   modeles_compatibles: z.array(z.string()),
   raison: z.string().min(1),
   confiance: z.number().min(0).max(1),
+  /**
+   * Un logo, nom de marque, emblème ou étiquette de marque est visible (zone
+   * isolée) : le tissu reste utilisable, mais ces éléments ne doivent JAMAIS
+   * figurer sur le sac (droit des marques).
+   */
+  logo: z.boolean().optional(),
+  /**
+   * Le motif du tissu est lui-même un signe de marque ou un imprimé protégé
+   * (monogramme, toile ou carreaux signature, imprimé de créateur, personnages
+   * sous licence) : on ne peut pas en faire un sac sans enlever le motif,
+   * donc le vêtement est refusé.
+   */
+  motif_marque: z.boolean().optional(),
+  /** Marque identifiée, si elle est reconnaissable. */
+  marque: z.string().max(80).nullable().optional(),
 });
 export type FabricAnalysis = z.infer<typeof FabricAnalysisSchema>;
+
+/**
+ * Règles de marque appliquées à toute analyse : un tissu dont le motif est
+ * une marque ou un imprimé protégé est refusé (même si le modèle l'a jugé
+ * adapté) ; un simple logo isolé n'empêche pas d'utiliser le reste du tissu.
+ */
+export function applyBrandRules(a: FabricAnalysis): FabricAnalysis {
+  if (!a.motif_marque) return a;
+  const brand = a.marque?.trim();
+  return {
+    ...a,
+    adapte: false,
+    modeles_compatibles: [],
+    raison:
+      `The fabric's pattern is itself ${brand ? `a ${brand} ` : "a brand "}signature or protected print, ` +
+      "so we can't turn it into a bag without reproducing it. Please try another garment.",
+  };
+}
 
 /** Demande de sac sur mesure à partir d'un vêtement du client. Prix en centimes. */
 export const CustomizationRequestSchema = z.object({

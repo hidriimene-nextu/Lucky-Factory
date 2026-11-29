@@ -81,6 +81,13 @@ export default function CgvPage() {
               cannot be used to make the bag, the customer is notified and fully refunded, and their garment
               is returned to them.
             </p>
+            <p>
+              <strong>Brands and logos.</strong> Lucky Factory is not affiliated with any of the brands whose
+              garments it may receive. We never reproduce a logo, brand name, monogram or trademark on our bags:
+              any area bearing one is left out, and only the plain fabric is used. Garments whose fabric is itself
+              a brand signature (monogram, signature canvas or check, designer or licensed print) cannot be
+              made into a bag and are refused or returned. The customer confirms that they own the garment sent.
+            </p>
           </section>
 
           <section>

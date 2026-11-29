@@ -156,6 +156,9 @@ export function buildPreviewPrompt(
       ? `Material: an upcycled ${label}; keep its exact texture, color and pattern.`
       : "Material: keep the exact texture, color and pattern of the fabric shown in the input image.",
     `Handle: ${handlePrompt(options.anses)}, in silver finish hardware.`,
+    // Droit des marques : aucun logo du vêtement ne doit se retrouver sur le sac.
+    "Never reproduce any logo, brand name, monogram, emblem, label or trademark from the garment (or from the " +
+      "reference bag): leave those areas as plain fabric matching the surrounding material.",
   ];
   const details = detailPrompts(options.details);
   if (details.length > 0) parts.push(`Details: ${details.join(", ")}.`);

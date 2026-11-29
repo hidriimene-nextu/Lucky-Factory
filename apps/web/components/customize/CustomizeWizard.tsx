@@ -601,6 +601,15 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
                     <dd className="mt-1">{analysis.raison}</dd>
                   </div>
                 )}
+                {analysis.adapte && analysis.logo && (
+                  <div className="sm:col-span-2 rounded-2xl bg-lilas/25 px-4 py-3" role="note">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-denim">Logo spotted</dt>
+                    <dd className="mt-1 text-denim/80">
+                      We noticed a logo or brand mark on your garment. We never reproduce brand logos: that part will be
+                      left out and your bag is made from the rest of the fabric.
+                    </dd>
+                  </div>
+                )}
               </dl>
             </Card>
           </div>

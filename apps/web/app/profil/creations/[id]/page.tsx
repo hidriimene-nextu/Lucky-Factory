@@ -114,6 +114,11 @@ export default async function CreationDetailPage({ params }: PageProps) {
               <dd>{CONDITION_LABELS[a.etat] ?? a.etat}</dd>
             </dl>
             <p className="mt-4 text-sm leading-relaxed text-ivoire/70">{a.raison}</p>
+            {a.logo && (
+              <p className="mt-3 rounded-2xl bg-lilas/10 px-4 py-3 text-xs text-ivoire/80">
+                A logo or brand mark was spotted on your garment: we never reproduce it, that part is left out of your bag.
+              </p>
+            )}
           </Panel>
 
           {creation.reviewNote && (

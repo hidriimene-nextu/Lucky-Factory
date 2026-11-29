@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { FabricAnalysisSchema, MATERIALS, type FabricAnalysis } from "@lf/core/schemas";
+import { applyBrandRules, FabricAnalysisSchema, MATERIALS, type FabricAnalysis } from "@lf/core/schemas";
 import { isMockMode, runModel } from "@lf/ai/replicate";
 
 /** Environnement minimal : un dictionnaire de variables. */
@@ -34,11 +34,14 @@ Reply ONLY with a valid JSON object (no surrounding text, no Markdown fences), c
 - "modeles_compatibles": array of feasible bag model slugs among ${BAG_MODELS.map((m) => `"${m}"`).join(", ")} (empty if the fabric is not suitable).
 - "raison": short explanation of your assessment, written in English.
 - "confiance": number between 0 and 1 indicating your confidence in the analysis.
+- "logo": boolean, true if any logo, brand name, emblem, crest, brand label or trademark is visible anywhere on the garment as an isolated element (chest logo, printed or embroidered brand name, branded patch, buttons or hardware with a brand mark). These areas will be left out of the bag, so a logo alone does NOT make the fabric unsuitable.
+- "motif_marque": boolean, true only if the fabric's all-over pattern is itself a brand signature or protected design (e.g. a repeated monogram, a signature canvas or check, a designer's signature print, licensed cartoon or film characters): it cannot be used without reproducing the trademark. When true, set "adapte" to false.
+- "marque": the brand name if it is clearly identifiable, otherwise null.
 
 All free-text values (raison, couleurs, defauts) must be written in English.
 
 Expected format example:
-{"adapte": true, "matiere": "jean", "couleurs": ["blue"], "etat": "bon", "defauts": [], "surface_cm2": 1800, "modeles_compatibles": ["lucky-denim", "lucky-tote"], "raison": "Thick denim in good condition, with enough usable area.", "confiance": 0.85}`;
+{"adapte": true, "matiere": "jean", "couleurs": ["blue"], "etat": "bon", "defauts": [], "surface_cm2": 1800, "modeles_compatibles": ["lucky-denim", "lucky-tote"], "raison": "Thick denim in good condition, with enough usable area.", "confiance": 0.85, "logo": false, "motif_marque": false, "marque": null}`;
 
 /** Erreur levée lorsque l'analyse IA échoue (appel en erreur ou sortie invalide). */
 export class AnalysisError extends Error {
@@ -207,7 +210,7 @@ export async function analyzeFabric(
       continue;
     }
     const parsed = FabricAnalysisSchema.safeParse(json);
-    if (parsed.success) return parsed.data;
+    if (parsed.success) return applyBrandRules(parsed.data);
     lastIssue = parsed.error;
   }
   throw new AnalysisError("Invalid vision model output after two attempts", lastIssue);

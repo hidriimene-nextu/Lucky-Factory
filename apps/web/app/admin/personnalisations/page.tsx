@@ -149,6 +149,17 @@ export default async function AdminCustomizationsPage({
                     <dd>{ETAT_LABELS[r.analysis.etat] ?? r.analysis.etat}</dd>
                     <dt className="text-denim/60">Reason</dt>
                     <dd>{r.analysis.raison}</dd>
+                    {(r.analysis.logo || r.analysis.motif_marque) && (
+                      <>
+                        <dt className="text-denim/60">Brand</dt>
+                        <dd className="font-semibold text-red-700">
+                          {r.analysis.motif_marque
+                            ? "Brand pattern: do not make"
+                            : "Logo spotted: leave it off the bag"}
+                          {r.analysis.marque ? ` (${r.analysis.marque})` : ""}
+                        </dd>
+                      </>
+                    )}
                     {r.reviewNote && (
                       <>
                         <dt className="text-denim/60">Note</dt>
