@@ -30,8 +30,8 @@ export function Commitments() {
           <style>{`
             @keyframes lf-charm-float-a { from { transform: translateY(-4px) rotate(-15deg); } to { transform: translateY(5px) rotate(-9deg); } }
             @keyframes lf-charm-float-b { from { transform: translateY(4px) rotate(-5deg); } to { transform: translateY(-5px) rotate(6deg); } }
-            .lf-charm-float-a { animation: lf-charm-float-a 4.8s ease-in-out infinite alternate; }
-            .lf-charm-float-b { animation: lf-charm-float-b 3.9s ease-in-out -1.2s infinite alternate; }
+            .lf-charm-float-a { animation: lf-charm-float-a 3.2s ease-in-out infinite alternate; }
+            .lf-charm-float-b { animation: lf-charm-float-b 2.6s ease-in-out -0.8s infinite alternate; }
             @media (prefers-reduced-motion: reduce) { .lf-charm-float-a, .lf-charm-float-b { animation: none; } }
           `}</style>
           {/* eslint-disable-next-line @next/next/no-img-element */}
