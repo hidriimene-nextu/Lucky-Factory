@@ -6,27 +6,11 @@ import { MATERIAL_LABELS } from "@lf/ui/product/format";
 import { PriceTag } from "@lf/ui/product/PriceTag";
 import { EmptyState, GhostLink, PageTitle, Panel, StatusPill } from "../../../components/account/ui";
 import { requireCurrentUser } from "../../../lib/auth";
-import { creationPhase, formatDate } from "../../../lib/account";
+import { DETAIL_LABELS, HANDLE_LABELS, creationPhase, formatDate } from "../../../lib/account";
 import { SavedCreationActions } from "../../../components/account/SavedCreationActions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My creations" };
-
-const HANDLE_LABELS: Record<string, string> = {
-  courte: "Short handles",
-  longue: "Long handles",
-  bandouliere: "Crossbody strap",
-  chaine: "Chain",
-  chainette: "Small chain",
-};
-
-const DETAIL_LABELS: Record<string, string> = {
-  "doublure-satin": "Satin lining",
-  clous: "Decorative studs",
-  "broderie-initiales": "Embroidered initials",
-  "chaine-argent": "Silver chain",
-  "poche-interieure": "Inner pocket",
-};
 
 /** Demandes de sac personnalisé du compte, avec aperçu, statut et réponse de l'atelier. */
 export default async function MyCreationsPage() {
@@ -60,7 +44,7 @@ export default async function MyCreationsPage() {
               <Panel as="li" key={c.id} className="flex flex-col gap-4">
                 <div className="flex gap-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={visual} alt={c.previewUrl ? "AI preview of the bag" : "Photo of the garment"} className="h-28 w-28 shrink-0 rounded-2xl bg-nuit/50 object-cover" />
+                  <a href={`/profil/creations/${c.id}`} className="shrink-0"><img src={visual} alt={c.previewUrl ? "AI preview of the bag" : "Photo of the garment"} className="h-28 w-28 rounded-2xl bg-nuit/50 object-cover transition-opacity hover:opacity-85" /></a>
                   <div className="flex min-w-0 flex-col gap-1.5">
                     <StatusPill label={st.label} tone={st.tone} />
                     <p className="font-display text-lg font-semibold">{modelName.get(c.bagModelId) ?? "Custom bag"}</p>
@@ -81,11 +65,16 @@ export default async function MyCreationsPage() {
                   </blockquote>
                 )}
                 {st.phase === "saved" && <SavedCreationActions id={c.id} name={name} price={Math.max(c.price, MIN_CUSTOM_PRICE)} imageUrl={c.previewUrl} />}
-                {st.orderId && (
-                  <a href={`/commande/${st.orderId}`} className="self-start rounded-full border border-ivoire/20 px-4 py-2 text-xs font-semibold hover:bg-ivoire/10">
-                    View order →
+                <div className="flex flex-wrap gap-2">
+                  <a href={`/profil/creations/${c.id}`} className="rounded-full bg-ivoire px-4 py-2 text-xs font-semibold text-denim hover:bg-white">
+                    View details
                   </a>
-                )}
+                  {st.orderId && (
+                    <a href={`/commande/${st.orderId}`} className="rounded-full border border-ivoire/20 px-4 py-2 text-xs font-semibold hover:bg-ivoire/10">
+                      View order →
+                    </a>
+                  )}
+                </div>
                 <div className="mt-auto flex items-center justify-between border-t border-ivoire/10 pt-3 text-xs text-ivoire/55">
                   <span>Created on {formatDate(c.createdAt)}</span>
                   <PriceTag cents={st.orderId ? c.price : Math.max(c.price, MIN_CUSTOM_PRICE)} className="text-sm" />

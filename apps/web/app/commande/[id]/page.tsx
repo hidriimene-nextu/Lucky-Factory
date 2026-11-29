@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getOrder } from "@lf/db/orders";
+import { listProducts } from "@lf/db/catalog";
+import { getCustomizationRequest } from "@lf/db/customizations";
+import { getImage } from "../../../lib/images";
 import { isCustomFlow } from "@lf/core/orders";
 import { formatPrice } from "@lf/ui/product/format";
 import { Card } from "@lf/ui/components/Card";
@@ -27,6 +30,23 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
 
   const order = await getOrder(id);
   if (!order) notFound();
+
+  // Vignette et lien de chaque article : fiche produit, ou détail de la création.
+  const products = new Map((await listProducts().catch(() => [])).map((p) => [p.id, p]));
+  const lines = await Promise.all(
+    order.items.map(async (item) => {
+      if (item.kind === "product") {
+        const p = item.productId ? products.get(item.productId) : undefined;
+        return { item, href: p ? `/boutique/${p.slug}` : null, image: p ? getImage(p.slug).src : null };
+      }
+      const c = item.customizationId ? await getCustomizationRequest(item.customizationId).catch(() => null) : null;
+      return {
+        item,
+        href: item.customizationId ? `/profil/creations/${item.customizationId}` : null,
+        image: c ? (c.previewUrl ?? c.imageUrl) : null,
+      };
+    }),
+  );
 
   const reference = order.id.slice(0, 8).toUpperCase();
   const custom = isCustomFlow(order);
@@ -102,10 +122,25 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
       <Card className="mb-10 p-6 lg:p-8">
         <h2 className="mb-6 font-display text-xl text-denim">Summary</h2>
         <ul className="divide-y divide-argent/70">
-          {order.items.map((item) => (
-            <li key={item.id} className="flex items-baseline justify-between gap-4 py-3 font-body text-sm text-denim">
-              <span>
-                {item.name} <span className="text-denim/60">× {item.quantity}</span>
+          {lines.map(({ item, href, image }) => (
+            <li key={item.id} className="flex items-center justify-between gap-4 py-3 font-body text-sm text-denim">
+              <span className="flex min-w-0 items-center gap-3">
+                {image && (
+                  <a href={href ?? undefined} aria-label={`See ${item.name}`} className="shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={image} alt="" className="h-14 w-12 rounded-lg bg-poudre/40 object-cover transition-opacity hover:opacity-85" />
+                  </a>
+                )}
+                <span>
+                  {href ? (
+                    <a href={href} className="underline-offset-4 hover:underline">
+                      {item.name}
+                    </a>
+                  ) : (
+                    item.name
+                  )}{" "}
+                  <span className="text-denim/60">× {item.quantity}</span>
+                </span>
               </span>
               <span className="tabular-nums">{formatPrice(item.unitPrice * item.quantity)}</span>
             </li>

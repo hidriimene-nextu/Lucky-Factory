@@ -43,7 +43,7 @@ describe("persistImage", () => {
   });
 
   it("downloads an AI preview from Replicate and stores it", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(png, { status: 200 }));
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(new Uint8Array(png), { status: 200 }));
     const url = await persistImage("https://replicate.delivery/xezq/abc/output.png", "preview");
     expect(storedImageId(url)).not.toBeNull();
     fetchSpy.mockRestore();
@@ -84,7 +84,7 @@ describe("GET /api/images/:id", () => {
 
 describe("saving a creation stores its images durably", () => {
   it("replaces the garment data URI and the AI link with stored images", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(png, { status: 200 }));
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(new Uint8Array(png), { status: 200 }));
     const res = await saveCreation(
       new Request("http://localhost/api/customizations", {
         method: "POST",

@@ -30,6 +30,8 @@ export interface CartItem {
   imageUrl?: string;
   /** Pièce unique : quantité plafonnée à 1. */
   isUnique: boolean;
+  /** Slug du produit (lien vers sa fiche depuis le panier). Absent des anciens paniers. */
+  slug?: string;
 }
 
 /** Panier : liste ordonnée de lignes. */
@@ -67,6 +69,7 @@ const cartItemSchema = z.object({
     .optional()
     .catch(undefined),
   isUnique: z.boolean(),
+  slug: z.string().regex(/^[a-z0-9-]{1,200}$/).optional().catch(undefined),
 });
 
 /** Schéma zod de validation d'un panier. */
@@ -94,6 +97,7 @@ export function productToCartItem(p: Product): CartItem {
     quantity: 1,
     imageKey: p.imageKeys[0] ?? "",
     isUnique: p.isUnique,
+    slug: p.slug,
   };
 }
 
@@ -172,4 +176,17 @@ export function parseCart(raw: string | null | undefined): Cart {
   }
   const result = cartSchema.safeParse(data);
   return result.success ? { items: result.data.items } : emptyCart();
+}
+
+/**
+ * Page à ouvrir depuis une ligne du panier : la fiche du produit, ou le
+ * détail de la création pour un sac personnalisé.
+ */
+export function cartItemHref(item: CartItem): string | null {
+  if (item.kind === "customization") {
+    return item.customizationId ? `/profil/creations/${item.customizationId}` : null;
+  }
+  // Anciens paniers sans slug : la clé d'image est « <slug>-<n> ».
+  const slug = item.slug ?? item.imageKey.replace(/-\d+$/, "");
+  return slug ? `/boutique/${slug}` : null;
 }

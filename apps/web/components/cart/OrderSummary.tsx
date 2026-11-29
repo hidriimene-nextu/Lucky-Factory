@@ -2,7 +2,7 @@
  * Order summary panel (screen 06 "Payment" of the UX mockup): line
  * thumbnails/quantities, subtotal/shipping/total and the "Pay" button.
  */
-import type { CartItem } from "@lf/core/cart";
+import { cartItemHref, type CartItem } from "@lf/core/cart";
 import { formatPrice } from "@lf/ui/product/format";
 import { Card } from "@lf/ui/components/Card";
 import { Button } from "@lf/ui/components/Button";
@@ -49,7 +49,11 @@ export function OrderSummary({ items, subtotal, shipping, total, submitting, err
       <ul className="flex flex-col gap-4">
         {items.map((item) => (
           <li key={item.key} className="flex items-center gap-4">
-            <div className="h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-poudre/40">
+            <a
+              href={cartItemHref(item) ?? undefined}
+              aria-label={`See ${item.name}`}
+              className="h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-poudre/40 transition-opacity hover:opacity-85"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                   src={lineImage(item)}
@@ -61,9 +65,14 @@ export function OrderSummary({ items, subtotal, shipping, total, submitting, err
                     if (!e.currentTarget.src.endsWith(fallback)) e.currentTarget.src = fallback;
                   }}
                 />
-            </div>
+            </a>
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-medium text-denim">{item.name}</span>
+              <a
+                href={cartItemHref(item) ?? undefined}
+                className="truncate text-sm font-medium text-denim underline-offset-4 hover:underline"
+              >
+                {item.name}
+              </a>
               <span className="text-xs text-denim/60">Qty {item.quantity}</span>
             </div>
             <span className="text-sm font-semibold tabular-nums text-denim">

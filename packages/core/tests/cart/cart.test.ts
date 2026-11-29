@@ -97,6 +97,7 @@ describe("productToCartItem", () => {
       quantity: 1,
       imageKey: "img/p1-a.jpg",
       isUnique: false,
+      slug: "sac-bleu",
     });
   });
 

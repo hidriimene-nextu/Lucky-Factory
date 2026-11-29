@@ -158,3 +158,20 @@ export const COUNTRY_LABELS: Record<string, string> = {
   LU: "Luxembourg",
   US: "United States",
 };
+
+/** Libellés des anses et des détails de personnalisation (pages créations). */
+export const HANDLE_LABELS: Record<string, string> = {
+  courte: "Short handles",
+  longue: "Long handles",
+  bandouliere: "Crossbody strap",
+  chaine: "Chain",
+  chainette: "Small chain",
+};
+
+export const DETAIL_LABELS: Record<string, string> = {
+  "doublure-satin": "Satin lining",
+  clous: "Decorative studs",
+  "broderie-initiales": "Embroidered initials",
+  "chaine-argent": "Silver chain",
+  "poche-interieure": "Inner pocket",
+};

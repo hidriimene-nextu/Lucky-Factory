@@ -33,3 +33,17 @@ describe("cart line preview image (custom bags)", () => {
     expect(parseCart(serializeCart({ items: [custom()] })).items[0]!.imageUrl).toBeUndefined();
   });
 });
+
+import { cartItemHref } from "@lf/core/cart";
+
+describe("cartItemHref (open a cart line)", () => {
+  it("links a product to its page", () => {
+    expect(cartItemHref({ ...custom(), key: "product:p", kind: "product", productId: "p", customizationId: null, imageKey: "lucky-hobo-camel-1", slug: "lucky-hobo-camel" })).toBe("/boutique/lucky-hobo-camel");
+  });
+  it("derives the product page from the image key for carts saved before slugs existed", () => {
+    expect(cartItemHref({ ...custom(), key: "product:p", kind: "product", productId: "p", customizationId: null, imageKey: "lucky-hobo-camel-1" })).toBe("/boutique/lucky-hobo-camel");
+  });
+  it("links a custom bag to the detail of the creation", () => {
+    expect(cartItemHref(custom())).toBe("/profil/creations/abc");
+  });
+});

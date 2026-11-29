@@ -7,7 +7,7 @@
  * state message ("Your cart is empty" / "Shop the collection") is the one
  * that used to live in the merged CartView.
  */
-import type { CartItem } from "@lf/core/cart";
+import { cartItemHref, type CartItem } from "@lf/core/cart";
 import { formatPrice } from "@lf/ui/product/format";
 import { useCart } from "@lf/ui/cart/use-cart";
 import { Button } from "@lf/ui/components/Button";
@@ -58,7 +58,11 @@ export function CartItemsList({ signedIn = false }: CartItemsListProps) {
         <ul className="flex flex-col gap-6">
           {cart.items.map((item) => (
             <li key={item.key} className="flex items-center gap-4 border-b border-argent/60 pb-6 last:border-0 last:pb-0">
-              <div className="h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-poudre/40">
+              <a
+                href={cartItemHref(item) ?? undefined}
+                aria-label={item.kind === "customization" ? `See your design: ${item.name}` : `See ${item.name}`}
+                className="h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-poudre/40 transition-opacity hover:opacity-85"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={lineImage(item)}
@@ -70,10 +74,20 @@ export function CartItemsList({ signedIn = false }: CartItemsListProps) {
                     if (!e.currentTarget.src.endsWith(fallback)) e.currentTarget.src = fallback;
                   }}
                 />
-              </div>
+              </a>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="truncate text-sm font-medium text-denim">{item.name}</span>
+                <a
+                  href={cartItemHref(item) ?? undefined}
+                  className="truncate text-sm font-medium text-denim underline-offset-4 hover:underline"
+                >
+                  {item.name}
+                </a>
                 <span className="text-xs text-denim/60">{formatPrice(item.unitPrice)} each</span>
+                {item.kind === "customization" && cartItemHref(item) && (
+                  <a href={cartItemHref(item)!} className="w-fit text-xs font-semibold text-lilas-deep hover:underline">
+                    ✦ See my design
+                  </a>
+                )}
                 <div className="mt-1 flex items-center gap-2">
                   <button
                     type="button"
