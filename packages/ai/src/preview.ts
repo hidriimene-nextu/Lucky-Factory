@@ -64,7 +64,31 @@ export interface PreviewCustomization {
   fabricLabel?: string;
   /** Couleur d'accent facultative. */
   color?: PreviewColor;
+  /**
+   * Le vêtement porte des logos/écussons (repérés à l'analyse) : le sac doit
+   * être rendu dans la matière unie du vêtement, sans aucun graphisme.
+   */
+  plainFabric?: { material?: string; colors?: string[] };
 }
+
+/** Matières de l'analyse → anglais (pour décrire la surface unie). */
+const MATERIAL_NAMES: Record<string, string> = {
+  jean: "denim",
+  velours: "velvet",
+  tweed: "tweed",
+  daim: "suede",
+  lin: "linen",
+  coton: "cotton",
+  "simili-cuir": "faux leather",
+  motif: "fabric",
+  autre: "fabric",
+};
+
+/** Consigne commune : on ne transfère jamais les graphismes du vêtement. */
+const NO_BRANDING_RULE =
+  "Ignore every graphic applied on top of the garment: logos, emblems, badges, patches, sponsor prints, brand " +
+  "names, lettering, numbers and racing or contrast stripes must NOT appear anywhere on the bag. Where they " +
+  "were, continue the plain base fabric seamlessly.";
 
 /** Options de `generatePreview`. */
 export interface GeneratePreviewOptions {
@@ -134,6 +158,21 @@ function detailPrompts(details: string[]): string[] {
     .filter((d): d is string => Boolean(d));
 }
 
+/** Ligne « Material » : surface unie décrite explicitement si le vêtement porte des logos. */
+function materialLine(label: string | undefined, plain: PreviewCustomization["plainFabric"]): string {
+  if (plain) {
+    const colors = (plain.colors ?? []).map((c) => c.trim()).filter(Boolean).slice(0, 2).join(" and ");
+    const material = MATERIAL_NAMES[plain.material ?? ""] ?? "fabric";
+    return (
+      `Material: plain, solid ${colors ? `${colors} ` : ""}${material} taken from the garment, completely clean: ` +
+      "no print, no graphic, no text, no stripe, no badge on any part of the bag."
+    );
+  }
+  return label
+    ? `Material: an upcycled ${label}; keep its exact texture and color.`
+    : "Material: keep the exact texture and color of the base fabric shown in the input image.";
+}
+
 /**
  * Construit la consigne (en anglais) envoyée au modèle d'image. Elle décrit
  * le rôle de chaque image : la 1re (référence) donne la FORME exacte du sac,
@@ -149,16 +188,14 @@ export function buildPreviewPrompt(
     "Image 1 is the reference bag: reproduce exactly its shape, proportions, construction, ruched sides, strap " +
       "attachment and stud placement. Do not copy its black leather colour or material.",
     "Image 2 is the customer's garment (the input image): make the entire bag (front panel, ruched sides, rim " +
-      "and strap) from this garment's fabric, keeping its exact colour, texture, pattern, wash and any visible " +
-      "print. Do not show the garment itself.",
-    BAG_SHAPE_DESCRIPTION,
-    label
-      ? `Material: an upcycled ${label}; keep its exact texture, color and pattern.`
-      : "Material: keep the exact texture, color and pattern of the fabric shown in the input image.",
-    `Handle: ${handlePrompt(options.anses)}, in silver finish hardware.`,
+      "and strap) from this garment's base fabric only, keeping its exact colour, texture and wash, and its " +
+      "all-over woven or printed pattern if the whole fabric is patterned (plaid, floral, check...). Do not show " +
+      "the garment itself.",
     // Droit des marques : aucun logo du vêtement ne doit se retrouver sur le sac.
-    "Never reproduce any logo, brand name, monogram, emblem, label or trademark from the garment (or from the " +
-      "reference bag): leave those areas as plain fabric matching the surrounding material.",
+    NO_BRANDING_RULE,
+    BAG_SHAPE_DESCRIPTION,
+    materialLine(label, options.plainFabric),
+    `Handle: ${handlePrompt(options.anses)}, in silver finish hardware.`,
   ];
   const details = detailPrompts(options.details);
   if (details.length > 0) parts.push(`Details: ${details.join(", ")}.`);

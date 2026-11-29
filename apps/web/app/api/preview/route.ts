@@ -22,6 +22,14 @@ const PreviewBodySchema = z.object({
       .optional(),
   }),
   fabricTier: FabricTierSchema.optional(),
+  /** Résumé de l'analyse : si des logos ont été repérés, le sac est rendu en matière unie. */
+  fabric: z
+    .object({
+      logo: z.boolean().optional(),
+      matiere: z.string().max(40).optional(),
+      couleurs: z.array(z.string().max(40)).max(6).optional(),
+    })
+    .optional(),
 });
 
 /**
@@ -77,7 +85,7 @@ export async function POST(request: Request): Promise<Response> {
     const message = parsed.error.issues[0]?.message ?? "Invalid request.";
     return errorResponse(400, `Invalid request: ${message}`);
   }
-  const { imageUrl, bagModelId, options, fabricTier = "standard" } = parsed.data;
+  const { imageUrl, bagModelId, options, fabricTier = "standard", fabric } = parsed.data;
 
   try {
     const model = await getBagModelById(bagModelId);
@@ -91,7 +99,10 @@ export async function POST(request: Request): Promise<Response> {
       return errorResponse(400, pricingErrorMessage(err, options, fabricTier));
     }
 
-    const result = await generatePreview(imageUrl, model, options);
+    const result = await generatePreview(imageUrl, model, {
+      ...options,
+      ...(fabric?.logo ? { plainFabric: { material: fabric.matiere, colors: fabric.couleurs } } : {}),
+    });
     // En mode simulé, on renvoie l'image statique du modèle. Sinon, l'aperçu est
     // copié dans notre stockage : le lien du service d'IA expire en ~1 heure.
     const url = result.mock ? getImage(`model-${model.slug}`).src : await persistImage(result.url, "preview");

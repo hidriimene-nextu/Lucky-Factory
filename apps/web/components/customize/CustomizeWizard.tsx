@@ -346,7 +346,14 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
         const res = await fetch("/api/preview", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ imageUrl, bagModelId: model.id, options: { anses, details, color } }),
+          body: JSON.stringify({
+            imageUrl,
+            bagModelId: model.id,
+            options: { anses, details, color },
+            fabric: analysis
+              ? { logo: Boolean(analysis.logo), matiere: analysis.matiere, couleurs: analysis.couleurs }
+              : undefined,
+          }),
         });
         const body = await readJson(res);
         if (!res.ok) {
@@ -373,7 +380,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
         setPreviewing(false);
       }
     },
-    [model, imageUrl, anses, details, selectedColor],
+    [model, imageUrl, anses, details, selectedColor, analysis],
   );
 
   /* ----------------------------- Step 5 ------------------------------------ */
