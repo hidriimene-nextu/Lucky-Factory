@@ -20,7 +20,7 @@ export const LOGO_SRC = "/brand/logo.webp";
 
 const SIZES: Record<LogoSize, string> = {
   sm: "h-8",
-  md: "h-8 sm:h-10 md:h-11",
+  md: "h-7.5 sm:h-9.5 md:h-10.5",
   lg: "h-16",
   xl: "h-28",
 };

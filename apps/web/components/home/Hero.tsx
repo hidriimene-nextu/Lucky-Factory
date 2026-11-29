@@ -22,7 +22,7 @@ const PROOF_ITEMS = [
 
 export function Hero() {
   const hero = getImage("hero");
-  const sideA = getImage("lifestyle-1");
+  const sideA = getImage("lifestyle-2");
   const sideB = getImage("lifestyle-4");
 
   return (
@@ -42,11 +42,22 @@ export function Hero() {
           >
             Turn your clothes into unique bags.
           </h1>
-          <span
-            data-testid="hero-headline-accent"
-            aria-hidden="true"
-            className="block h-1.5 w-28 rounded-full bg-lilas md:w-36"
-          />
+          <span data-testid="hero-headline-accent" aria-hidden="true" className="block w-36 text-lilas md:w-48">
+            {/* Trait ondulé « fait main » qui se dessine à l'arrivée. */}
+            <style>{`
+              @keyframes lf-wave-draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+              .lf-wave path { stroke-dasharray: 260; animation: lf-wave-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+              @media (prefers-reduced-motion: reduce) { .lf-wave path { animation: none; stroke-dasharray: none; } }
+            `}</style>
+            <svg viewBox="0 0 200 22" className="lf-wave block h-auto w-full overflow-visible" fill="none">
+              <path
+                d="M3 13 C 22 3, 38 3, 55 11 S 88 21, 106 12 S 140 2, 158 10 S 186 18, 197 8"
+                stroke="currentColor"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </span>
           <p
             data-testid="hero-subtitle"
             className="max-w-sm text-base leading-relaxed text-ivoire/80 md:text-lg"

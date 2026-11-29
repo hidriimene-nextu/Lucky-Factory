@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getCustomizationOrderLinks, listCustomizationRequests } from "@lf/db/customizations";
 import { listOrders } from "@lf/db/orders";
 import { getDefaultAddress } from "@lf/db/addresses";
-import { PriceTag } from "@lf/ui/product/PriceTag";
 import { FavoritesCount } from "../../components/account/FavoritesCount";
 import { OrderCard } from "../../components/account/OrderCard";
 import { GhostLink, Panel } from "../../components/account/ui";
@@ -43,7 +42,6 @@ export default async function ProfilOverviewPage() {
   ]);
 
   const active = orders.filter((o) => ACTIVE_STATUSES.includes(o.status));
-  const spent = orders.filter((o) => o.status !== "cancelled" && o.status !== "pending_payment").reduce((n, o) => n + o.total, 0);
   const latest = active[0] ?? orders[0];
   const firstName = user.name?.trim().split(/\s+/)[0];
   const links = await getCustomizationOrderLinks(creations.map((c) => c.id));
@@ -133,12 +131,6 @@ export default async function ProfilOverviewPage() {
         </Panel>
       </div>
 
-      {spent > 0 && (
-        <p className="text-center text-xs text-ivoire/45">
-          Thank you: you&apos;ve given a second life to {orders.filter((o) => o.status !== "cancelled" && o.status !== "pending_payment").reduce((n, o) => n + o.items.reduce((m, i) => m + i.quantity, 0), 0)} garment(s) with us, for a total of{" "}
-          <PriceTag cents={spent} className="inline text-xs text-ivoire/60" />.
-        </p>
-      )}
     </div>
   );
 }
