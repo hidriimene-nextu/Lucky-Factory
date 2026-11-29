@@ -5,7 +5,7 @@ import { OrderCard } from "../../../components/account/OrderCard";
 import { EmptyState, PageTitle } from "../../../components/account/ui";
 import { requireCurrentUser } from "../../../lib/auth";
 import { ACTIVE_STATUSES } from "../../../lib/account";
-import { getProductImagesById } from "../../../lib/favorite-candidates";
+import { getOrderLineVisuals } from "../../../lib/favorite-candidates";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My orders" };
@@ -23,7 +23,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
   const user = await requireCurrentUser("/profil/commandes");
   const { filtre } = await searchParams;
   const current: FilterKey = FILTERS.some((f) => f.key === filtre) ? (filtre as FilterKey) : "toutes";
-  const [orders, images] = await Promise.all([listOrders({ userId: user.id }), getProductImagesById()]);
+  const [orders, { images, links }] = await Promise.all([listOrders({ userId: user.id }), getOrderLineVisuals(user.id)]);
 
   const matches = (key: FilterKey) =>
     orders.filter((o) =>
@@ -70,7 +70,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
             <ul className="flex flex-col gap-4">
               {shown.map((o) => (
                 <li key={o.id}>
-                  <OrderCard order={o} images={images} />
+                  <OrderCard order={o} images={images} links={links} />
                 </li>
               ))}
             </ul>

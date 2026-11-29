@@ -8,7 +8,7 @@ import { OrderCard } from "../../components/account/OrderCard";
 import { GhostLink, Panel } from "../../components/account/ui";
 import { requireCurrentUser } from "../../lib/auth";
 import { ACTIVE_STATUSES, COUNTRY_LABELS, creationPhase } from "../../lib/account";
-import { getProductImagesById } from "../../lib/favorite-candidates";
+import { getOrderLineVisuals } from "../../lib/favorite-candidates";
 
 export const dynamic = "force-dynamic";
 
@@ -35,11 +35,11 @@ function greeting(): string {
 /** Tableau de bord de l'espace client. */
 export default async function ProfilOverviewPage() {
   const user = await requireCurrentUser("/profil");
-  const [orders, creations, address, images] = await Promise.all([
+  const [orders, creations, address, visuals] = await Promise.all([
     listOrders({ userId: user.id }),
     listCustomizationRequests({ userId: user.id }),
     getDefaultAddress(user.id),
-    getProductImagesById(),
+    getOrderLineVisuals(user.id),
   ]);
 
   const active = orders.filter((o) => ACTIVE_STATUSES.includes(o.status));
@@ -85,7 +85,7 @@ export default async function ProfilOverviewPage() {
           {orders.length > 0 && <GhostLink href="/profil/commandes">All orders →</GhostLink>}
         </div>
         {latest ? (
-          <OrderCard order={latest} images={images} />
+          <OrderCard order={latest} images={visuals.images} links={visuals.links} />
         ) : (
           <Panel className="text-sm text-ivoire/70">
             You haven&apos;t ordered yet.{" "}
