@@ -492,7 +492,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
   if (step === 0) {
     content = (
       <div>
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <div>
           <div className="flex flex-col">
             <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-lilas/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-lilas-deep">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-lilas-deep" />
@@ -611,50 +611,6 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
             {fileError && <ErrorAlert>{fileError}</ErrorAlert>}
           </div>
 
-          <aside className="flex flex-col gap-6 rounded-[1.75rem] bg-denim p-6 text-ivoire sm:p-8">
-            <div>
-              <h3 className="font-display text-xl">Tips for a great photo</h3>
-              <ul className="mt-4 space-y-3 text-sm text-ivoire/80">
-                {[
-                  ["☀", "Natural light, no flash"],
-                  ["◻", "Garment laid flat, fully visible"],
-                  ["✦", "Plain background, sharp focus"],
-                  ["◎", "Show stains or holes honestly"],
-                ].map(([icon, tip]) => (
-                  <li key={tip} className="flex items-center gap-3">
-                    <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-lilas">
-                      {icon}
-                    </span>
-                    {tip}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="border-t border-white/10 pt-6">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-lilas">What happens next</h3>
-              <ol className="mt-4 space-y-4">
-                {[
-                  ["AI fabric check", "Material, colours and condition in seconds."],
-                  ["Pick your finishes", "Handles, studs, lining, initials."],
-                  ["See your bag", "A preview of your bag, made from your garment."],
-                ].map(([title, text], i) => (
-                  <li key={title} className="flex gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lilas text-xs font-bold text-denim">
-                      {i + 1}
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold">{title}</p>
-                      <p className="text-xs text-ivoire/65">{text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <p className="mt-auto rounded-2xl bg-white/5 px-4 py-3 text-xs leading-relaxed text-ivoire/70">
-              Logos are fine: we simply leave them off your bag. Fabrics printed all over with a brand monogram
-              can&apos;t be used.
-            </p>
-          </aside>
         </div>
 
         <div className="mt-8 flex flex-col-reverse items-stretch gap-4 border-t border-argent/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
