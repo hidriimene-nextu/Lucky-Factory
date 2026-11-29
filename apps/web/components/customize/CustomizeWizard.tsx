@@ -19,7 +19,7 @@ import { Steps } from "@lf/ui/components/Steps";
 import { Card } from "@lf/ui/components/Card";
 import { Badge } from "@lf/ui/components/Badge";
 import { formatPrice, MATERIAL_LABELS } from "@lf/ui/product/format";
-import { ChromeFallback } from "@lf/ui/three/ChromeFallback";
+import { CharmLoader } from "./CharmLoader";
 import { usePrefersReducedMotion } from "@lf/ui/motion/reduced";
 import { PREVIEW_COLORS, type PreviewColor } from "@lf/ai/preview";
 
@@ -106,21 +106,6 @@ function ErrorAlert({ children, action }: { children: ReactNode; action?: ReactN
     >
       <p>{children}</p>
       {action && <div className="mt-3">{action}</div>}
-    </div>
-  );
-}
-
-function PendingStatus({ label, spin }: { label: string; spin: boolean }) {
-  return (
-    <div role="status" aria-live="polite" className="flex flex-col items-center gap-4 py-10 text-center">
-      <div
-        aria-hidden="true"
-        className="h-28 w-40"
-        style={spin ? { animation: "lf-wizard-spin 2.4s linear infinite" } : undefined}
-      >
-        <ChromeFallback label="" />
-      </div>
-      <p className="font-display text-lg text-denim">{label}</p>
     </div>
   );
 }
@@ -559,7 +544,13 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
           title="Fabric analysis"
           intro="Our AI studies the material, condition and colors of your garment."
         />
-        {analyzing && <PendingStatus label="Analyzing your fabric…" spin={!reduced} />}
+        {analyzing && (
+          <CharmLoader
+            label="Analyzing your fabric…"
+            hints={["Reading the weave…", "Picking out the colours…", "Checking the condition…"]}
+            still={reduced}
+          />
+        )}
         {analysisError && (
           <ErrorAlert
             action={
@@ -728,7 +719,18 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
           title="Your preview"
           intro="Here's what your bag could look like. Adjust your choices or confirm to continue."
         />
-        {previewing && <PendingStatus label="Creating your preview…" spin={!reduced} />}
+        {previewing && (
+          <CharmLoader
+            label="Creating your preview…"
+            hints={[
+              "Cutting the pattern…",
+              "Gathering the ruched sides…",
+              "Setting the studs…",
+              "Adding the final shine…",
+            ]}
+            still={reduced}
+          />
+        )}
         {previewError && (
           <ErrorAlert
             action={
@@ -858,7 +860,6 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
     <section aria-label="Customize your bag" className="mx-auto w-full max-w-4xl">
       <style>{`
         @keyframes lf-wizard-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
-        @keyframes lf-wizard-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) {
           [data-wizard-panel], [data-wizard-panel] * { animation: none !important; }
         }
