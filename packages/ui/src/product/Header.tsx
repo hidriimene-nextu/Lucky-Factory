@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
 import { Logo } from "../brand/Logo";
 import { cx } from "../components/cx";
 import { useFavorites } from "../favorites/use-favorites";
+import { CART_ADDED_EVENT } from "../cart/use-cart";
 
 export interface HeaderProps {
   /** Number of items in the cart. */
@@ -55,6 +56,13 @@ export function Header({ cartCount = 0, accountHref = "/connexion", className }:
   const navId = `nav-${useId().replace(/:/g, "")}`;
   const hasItems = cartCount > 0;
   const { count: favCount } = useFavorites();
+  // Petit rebond de l'icône panier à chaque ajout.
+  const [bump, setBump] = useState(0);
+  useEffect(() => {
+    const onAdded = () => setBump((n) => n + 1);
+    window.addEventListener(CART_ADDED_EVENT, onAdded);
+    return () => window.removeEventListener(CART_ADDED_EVENT, onAdded);
+  }, []);
 
   return (
     <header className={cx("sticky top-0 z-40 pt-3", className)}>
@@ -116,9 +124,10 @@ export function Header({ cartCount = 0, accountHref = "/connexion", className }:
               </Icon>
             </a>
             <a
+              key={`cart-${bump}`}
               href="/panier"
               aria-label={hasItems ? `Cart, ${cartCount} item${cartCount > 1 ? "s" : ""}` : "Cart"}
-              className={ICON_LINK}
+              className={cx(ICON_LINK, bump > 0 && "lf-cart-bump")}
             >
               <Icon>
                 <path d="M5.5 8h13l-.8 12.5H6.3L5.5 8Z" />

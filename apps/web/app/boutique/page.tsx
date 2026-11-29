@@ -1,5 +1,5 @@
 import { MATERIALS } from "@lf/core/schemas";
-import { listBagModels, listFabrics, listProducts } from "@lf/db/catalog";
+import { listFabrics, listProducts } from "@lf/db/catalog";
 import { ActiveFilters } from "../../components/catalog/ActiveFilters";
 import { CatalogHeader } from "../../components/catalog/CatalogHeader";
 import { FilterSidebar } from "../../components/catalog/FilterSidebar";
@@ -13,7 +13,7 @@ import {
 } from "../../components/catalog/filters";
 import { ProductGrid } from "../../components/catalog/ProductGrid";
 import { SortSelect } from "../../components/catalog/SortSelect";
-import { toCatalogViewModel, type StyleInfo } from "../../components/catalog/viewModel";
+import { toCatalogViewModel } from "../../components/catalog/viewModel";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,7 @@ interface PageProps {
 /**
  * /boutique catalog listing (mockup screen 02 "CATALOGUE"): an italic/bold
  * "Bags" title with the live product count, a Sort by control, a left filter
- * sidebar (Style / Material / Color / Price / Availability — no Category,
+ * sidebar (Material / Color / Price / Availability — no Category or Style,
  * the bags share no category; see components/catalog/filters.ts for the
  * logic) and a product grid - all driven by URL search params so the
  * page stays a server component.
@@ -43,15 +43,7 @@ export default async function Page({ searchParams }: PageProps) {
   const fabricsById = needsFabricLookup
     ? new Map((await listFabrics()).map((f) => [f.id, f] as const))
     : new Map();
-  // Bag models label the Style filter. Tolerant: some test suites mock
-  // `@lf/db/catalog` with `listProducts` only.
-  let modelsById = new Map<string, StyleInfo>();
-  try {
-    modelsById = new Map((await listBagModels()).map((m) => [m.id, { slug: m.slug, name: m.name }] as const));
-  } catch {
-    // No models available: the Style group simply stays hidden.
-  }
-  const allProducts = rawProducts.map((p) => toCatalogViewModel(p, fabricsById, modelsById));
+  const allProducts = rawProducts.map((p) => toCatalogViewModel(p, fabricsById));
 
   const query = parseCatalogQuery(resolvedSearchParams, MATERIALS);
   const filtered = filterProducts(allProducts, query);

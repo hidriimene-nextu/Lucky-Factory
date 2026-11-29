@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { BagModel, Fabric, Product } from "@lf/core/schemas";
 import { MATERIAL_LABELS } from "@lf/ui/product/format";
-import { styleLabelFor } from "../catalog/viewModel";
 
 const cmToIn = (cm: number) => (cm / 2.54).toFixed(1).replace(/\.0$/, "");
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -30,7 +29,6 @@ export interface ProductDetailsProps {
 /** Infos pratiques de la fiche produit : détails, entretien, livraison & retours. */
 export function ProductDetails({ product, model, fabric }: ProductDetailsProps) {
   const rows: Array<[string, string]> = [];
-  if (model) rows.push(["Style", styleLabelFor({ slug: model.slug, name: model.name })]);
   rows.push(["Material", MATERIAL_LABELS[product.material]]);
   if (fabric) {
     rows.push(["Fabric", fabric.name]);

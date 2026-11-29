@@ -17,6 +17,12 @@ import {
 /** Clé localStorage sous laquelle le panier est persisté. */
 export const CART_STORAGE_KEY = "lf-cart";
 
+/**
+ * Événement émis à chaque ajout au panier (détail : la ligne ajoutée), pour
+ * afficher la notification « Added to your cart » et animer l'icône panier.
+ */
+export const CART_ADDED_EVENT = "lf-cart-added";
+
 /** Événement interne à l'onglet pour synchroniser plusieurs instances du hook. */
 const CART_CHANGE_EVENT = "lf-cart-change";
 
@@ -126,7 +132,17 @@ export function useCart(country: string = "FR"): UseCartResult {
     );
   }, []);
 
-  const add = useCallback((item: CartItem) => update((c) => addItem(c, item)), [update]);
+  const add = useCallback(
+    (item: CartItem) => {
+      update((c) => addItem(c, item));
+      try {
+        window.dispatchEvent(new CustomEvent<CartItem>(CART_ADDED_EVENT, { detail: item }));
+      } catch {
+        // Pas de fenêtre (rendu serveur) : rien à notifier.
+      }
+    },
+    [update],
+  );
   const remove = useCallback((key: string) => update((c) => removeItem(c, key)), [update]);
   const setQty = useCallback(
     (key: string, qty: number) => update((c) => setItemQty(c, key, qty)),

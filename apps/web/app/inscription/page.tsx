@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { syncFavoritesWithAccount } from "@lf/ui/favorites/use-favorites";
 import { safeNext } from "../../lib/safe-next";
 import { useRouter } from "next/navigation";
@@ -29,6 +29,11 @@ export default function InscriptionPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
+  const [fromCart, setFromCart] = useState(false);
+
+  useEffect(() => {
+    setFromCart(new URLSearchParams(window.location.search).get("raison") === "panier");
+  }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,6 +70,11 @@ export default function InscriptionPage() {
       <Card className="w-full max-w-sm p-8">
         <p className="font-body text-xs uppercase tracking-[0.2em] text-denim/60">Lucky Factory</p>
         <h1 className="mt-2 mb-6 font-display text-3xl text-denim">Create your account</h1>
+        {fromCart && (
+          <p role="status" className="-mt-2 mb-5 rounded-2xl bg-lilas/30 px-4 py-3 text-sm text-denim">
+            Your design is saved! Create your account and we&apos;ll add your bag to the cart right away.
+          </p>
+        )}
         <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
           <Input
             label="Name"

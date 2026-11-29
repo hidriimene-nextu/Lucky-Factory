@@ -145,6 +145,26 @@ export interface CustomizeWizardProps {
    * `null` only if no bag model exists in the catalog yet.
    */
   model: BagModel | null;
+  /**
+   * Is the visitor signed in? Guests can analyse a garment and generate one
+   * free preview; they're asked to sign in only when adding the bag to the
+   * cart (their design is kept and added automatically afterwards).
+   */
+  signedIn?: boolean;
+}
+
+/** sessionStorage key of a guest's design waiting for them to sign in. */
+const PENDING_KEY = "lf-pending-creation";
+
+/** Where a guest is sent to sign in, then brought back to finish adding their bag. */
+const SIGN_IN_TO_ADD = `/connexion?next=${encodeURIComponent("/personnaliser?reprendre=1")}&raison=panier`;
+
+interface PendingCreation {
+  imageUrl: string;
+  analysis: FabricAnalysis;
+  anses: string;
+  details: string[];
+  preview: PreviewResult;
 }
 
 interface PreviewResult {
@@ -158,7 +178,7 @@ interface CreatedCustomization {
   name: string;
 }
 
-export function CustomizeWizard({ model }: CustomizeWizardProps) {
+export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps) {
   const reduced = usePrefersReducedMotion();
   const { add } = useCart();
   const inputId = useId();
@@ -191,6 +211,9 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
   const [selectedColor, setSelectedColor] = useState<PreviewColor>(PREVIEW_COLORS[0]);
   const [previewHistory, setPreviewHistory] = useState<PreviewResult[]>([]);
   const [carouselIndex, setCarouselIndex] = useState(0);
+
+  // A guest who used their free try is invited to sign in.
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   // Step 5: summary.
   const [submitting, setSubmitting] = useState(false);
@@ -270,6 +293,7 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
       const res = await fetch("/api/analyze", { method: "POST", body: form });
       const body = await readJson(res);
       if (!res.ok) {
+        if (body?.code === "guest_limit") setNeedsSignIn(true);
         setAnalysisError(errorMessage(body, "The analysis of your photo failed. Please try again."));
         return;
       }
@@ -326,6 +350,7 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
         });
         const body = await readJson(res);
         if (!res.ok) {
+          if (body?.code === "guest_limit") setNeedsSignIn(true);
           setPreviewError(errorMessage(body, "Generating the preview failed. Please try again."));
           return null;
         }
@@ -353,9 +378,19 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
 
   /* ----------------------------- Step 5 ------------------------------------ */
 
-  const addToCart = async (previewOverride?: PreviewResult) => {
-    const current = previewOverride ?? preview;
-    if (!model || !imageUrl || !analysis || !current) return;
+  /** Saves a guest's design and sends them to sign in; it's added to the cart on their return. */
+  const stashAndSignIn = (data: PendingCreation) => {
+    try {
+      window.sessionStorage.setItem(PENDING_KEY, JSON.stringify(data));
+    } catch {
+      // Storage unavailable (private mode, quota): they'll simply redo the last step after signing in.
+    }
+    window.location.assign(SIGN_IN_TO_ADD);
+  };
+
+  /** Saves the creation on the account, then adds it to the cart. */
+  const submitCreation = async (data: PendingCreation) => {
+    if (!model) return;
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -363,14 +398,19 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          imageUrl,
-          analysis,
-          previewUrl: current.url,
+          imageUrl: data.imageUrl,
+          analysis: data.analysis,
+          previewUrl: data.preview.url,
           bagModelId: model.id,
-          options: { anses, details },
+          options: { anses: data.anses, details: data.details },
         }),
       });
       const body = await readJson(res);
+      if (res.status === 401) {
+        // Session expired meanwhile: keep the design and sign in again.
+        stashAndSignIn(data);
+        return;
+      }
       if (!res.ok) {
         setSubmitError(errorMessage(body, "Your request couldn't be saved. Please try again."));
         return;
@@ -389,7 +429,7 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
         unitPrice: body.price,
         quantity: 1,
         imageKey: `custom:${body.id}`,
-        imageUrl: current.url,
+        imageUrl: data.preview.url,
         isUnique: true,
       };
       add(item);
@@ -400,6 +440,42 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
       setSubmitting(false);
     }
   };
+
+  const addToCart = async (previewOverride?: PreviewResult) => {
+    const current = previewOverride ?? preview;
+    if (!model || !imageUrl || !analysis || !current) return;
+    const data: PendingCreation = { imageUrl, analysis, anses, details, preview: current };
+    if (!signedIn) {
+      stashAndSignIn(data);
+      return;
+    }
+    await submitCreation(data);
+  };
+
+  // Back from signing in: restore the guest's design and add it to the cart.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || !signedIn || typeof window === "undefined") return;
+    if (new URLSearchParams(window.location.search).get("reprendre") !== "1") return;
+    resumed.current = true;
+    let pending: PendingCreation | null = null;
+    try {
+      const raw = window.sessionStorage.getItem(PENDING_KEY);
+      pending = raw ? (JSON.parse(raw) as PendingCreation) : null;
+      window.sessionStorage.removeItem(PENDING_KEY);
+    } catch {
+      pending = null;
+    }
+    if (!pending?.preview?.url || !pending.imageUrl || !pending.analysis) return;
+    setImageUrl(pending.imageUrl);
+    setAnalysis(pending.analysis);
+    setAnses(pending.anses);
+    setDetails(pending.details ?? []);
+    setPreview(pending.preview);
+    setStep(4);
+    void submitCreation(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedIn]);
 
   /* ----------------------------- Rendu ------------------------------------ */
 
@@ -421,9 +497,15 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
+          onClick={(e) => {
+            // The whole drop zone opens the file picker (the label already does on its own).
+            const target = e.target as HTMLElement;
+            if (target.closest("label, input, button, a")) return;
+            inputRef.current?.click();
+          }}
           data-dragging={dragging ? "true" : undefined}
           style={{ borderStyle: "dashed" }}
-          className={`relative flex flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed p-10 text-center transition-colors duration-300 ${
+          className={`relative flex cursor-pointer flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed p-10 text-center transition-colors duration-300 ${
             dragging ? "border-lilas-deep bg-lilas/30" : "border-lilas-deep/60 bg-white/60 hover:border-lilas"
           }`}
         >
@@ -473,9 +555,14 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
         {analysisError && (
           <ErrorAlert
             action={
-              <Button variant="outline" onClick={resetPhoto}>
-                Try another photo
-              </Button>
+              <div className="flex flex-wrap gap-3">
+                {needsSignIn && (
+                  <Button href={`/connexion?next=${encodeURIComponent("/personnaliser")}&raison=creation`}>Sign in</Button>
+                )}
+                <Button variant="outline" onClick={resetPhoto}>
+                  Try another photo
+                </Button>
+              </div>
             }
           >
             {analysisError}
@@ -629,9 +716,14 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
           <ErrorAlert
             action={
               <div className="flex flex-wrap gap-3">
-                <Button variant="outline" onClick={() => runPreview({ advance: true })}>
-                  Try again
-                </Button>
+                {needsSignIn && (
+                  <Button href={`/connexion?next=${encodeURIComponent("/personnaliser")}&raison=creation`}>Sign in</Button>
+                )}
+                {!needsSignIn && (
+                  <Button variant="outline" onClick={() => runPreview({ advance: true })}>
+                    Try again
+                  </Button>
+                )}
                 <Button variant="ghost" onClick={() => setStep(2)}>
                   Edit
                 </Button>
@@ -731,8 +823,13 @@ export function CustomizeWizard({ model }: CustomizeWizardProps) {
                 Back to preview
               </Button>
               <Button onClick={() => addToCart()} disabled={submitting || !model || !preview || !analysis}>
-                Add to cart
+                {signedIn ? "Add to cart" : "Sign in & add to cart"}
               </Button>
+              {!signedIn && (
+                <p className="w-full text-right text-xs text-denim/60">
+                  You&apos;ll sign in or create a free account; your design is kept and added to your cart right after.
+                </p>
+              )}
             </>
           )}
         </div>

@@ -46,11 +46,18 @@ async function expect400(res: Response): Promise<string> {
 }
 
 describe("POST /api/analyze", () => {
-  it("refuses with 401 when nobody is signed in (no AI call)", async () => {
+  it("lets a guest analyse 3 photos a day, then asks them to sign in", async () => {
     SIGNED_IN.userId = null;
     try {
-      const res = await POST(buildRequest(pngFile(png)));
-      expect(res.status).toBe(401);
+      const guest = () => {
+        const r = buildRequest(pngFile(png));
+        r.headers.set("x-forwarded-for", "203.0.113.50");
+        return r;
+      };
+      for (let i = 0; i < 3; i++) expect((await POST(guest())).status).toBe(200);
+      const res = await POST(guest());
+      expect(res.status).toBe(429);
+      expect(((await res.json()) as { code?: string }).code).toBe("guest_limit");
     } finally {
       SIGNED_IN.userId = "a0000000-0000-4000-8000-000000000002";
     }

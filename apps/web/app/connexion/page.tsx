@@ -28,12 +28,12 @@ export default function ConnexionPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [reason, setReason] = useState<string | null>(null);
   const [nextPath, setNextPath] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setCreating(params.get("raison") === "creation");
+    setReason(params.get("raison"));
     const n = params.get("next");
     setNextPath(n ? safeNext(n) : null);
   }, []);
@@ -73,9 +73,11 @@ export default function ConnexionPage() {
       <Card className="w-full max-w-sm p-8">
         <p className="font-body text-xs uppercase tracking-[0.2em] text-denim/60">Lucky Factory</p>
         <h1 className="mt-2 mb-6 font-display text-3xl text-denim">Log in</h1>
-        {creating && (
+        {(reason === "creation" || reason === "panier") && (
           <p role="status" className="-mt-2 mb-5 rounded-2xl bg-lilas/30 px-4 py-3 text-sm text-denim">
-            Sign in or create a free account to design your bag: your creations are saved to it.
+            {reason === "panier"
+              ? "Your design is saved! Sign in or create a free account to add it to your cart."
+              : "Sign in or create a free account to keep designing: your creations are saved to it."}
           </p>
         )}
         <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
@@ -105,7 +107,7 @@ export default function ConnexionPage() {
         <p className="mt-6 text-center text-sm text-denim/70">
           No account yet?{" "}
           <Link
-            href={nextPath ? `/inscription?next=${encodeURIComponent(nextPath)}` : "/inscription"}
+            href={`/inscription${nextPath ? `?next=${encodeURIComponent(nextPath)}${reason ? `&raison=${encodeURIComponent(reason)}` : ""}` : ""}`}
             className="font-semibold text-denim underline underline-offset-4"
           >
             Sign up

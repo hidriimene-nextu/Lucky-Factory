@@ -4,7 +4,7 @@ import { generatePreview, PREVIEW_COLORS } from "@lf/ai/preview";
 import { computeCustomPrice } from "@lf/core/pricing";
 import { FabricTierSchema } from "@lf/core/schemas";
 import { getImage } from "../../../lib/images";
-import { requireUser } from "../../../lib/require-user";
+import { allowGuestOnce } from "../../../lib/require-user";
 
 // Exécution côté Node (accès base de données et appels Replicate).
 export const runtime = "nodejs";
@@ -51,8 +51,15 @@ function errorResponse(status: number, error: string): Response {
  * POST /api/preview : calcule le prix et génère l'aperçu du sac personnalisé.
  */
 export async function POST(request: Request): Promise<Response> {
-  // Réservé aux comptes connectés ; aperçus IA plafonnés par compte.
-  const auth = await requireUser(request, { kind: "preview_user", perHour: 40 });
+  // Visiteurs : un aperçu gratuit ; comptes connectés : aperçus plafonnés par heure.
+  const auth = await allowGuestOnce(request, {
+    userKind: "preview_user",
+    userPerHour: 40,
+    guestKind: "preview_guest",
+    guestPerDay: 1,
+    guestMessage:
+      "You've used your free preview. Sign in or create a free account to generate more versions of your bag.",
+  });
   if ("response" in auth) return auth.response;
 
   // Lecture du corps JSON.
@@ -87,6 +94,7 @@ export async function POST(request: Request): Promise<Response> {
     // En mode simulé, on renvoie l'image statique du modèle.
     const url = result.mock ? getImage(`model-${model.slug}`).src : result.url;
 
+    await auth.commit(); // l'essai gratuit n'est consommé qu'en cas de succès
     return Response.json({ url, price, mock: result.mock, prompt: result.prompt }, { status: 200 });
   } catch (err) {
     console.error("[api/preview] échec de la génération de l'aperçu", err);

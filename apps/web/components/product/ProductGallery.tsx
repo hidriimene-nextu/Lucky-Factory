@@ -115,7 +115,7 @@ export function ProductGallery({ images, productName, className }: ProductGaller
         {current && (
           <div className="aspect-[4/5] w-full overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img key={current.src} src={current.src} alt={productName} className="h-full w-full object-cover animate-[fadeIn_.25s_ease-out]" />
+            <img key={current.src} src={current.src} alt={productName} onClick={() => setZoomed(true)} className="h-full w-full cursor-zoom-in object-cover animate-[fadeIn_.25s_ease-out]" />
           </div>
         )}
 

@@ -33,15 +33,17 @@ afterEach(async () => {
 });
 
 describe("page /personnaliser", () => {
-  it("sends signed-out visitors to the login page, then back to the studio", async () => {
+  it("is open to signed-out visitors (they sign in only when adding to the cart)", async () => {
     SESSION.signedIn = false;
     try {
       const mod = await import("../../app/personnaliser/page");
-      await expect(mod.default()).rejects.toThrow("NEXT_REDIRECT:/connexion?next=/personnaliser&raison=creation");
+      mockFetch();
+      render(await mod.default());
+      expect(screen.getByRole("heading", { level: 1 }).textContent ?? "").toMatch(/Create your bag/i);
     } finally {
       SESSION.signedIn = true;
     }
-  });
+  }, 60_000);
 
   it("is dynamic and renders a 'Create your bag' h1, with Handles/Details but no model picker", async () => {
     const mod = await import("../../app/personnaliser/page");

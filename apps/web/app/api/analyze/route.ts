@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { analyzeFabric, AnalysisError } from "@lf/ai/analyze";
-import { requireUser } from "../../../lib/require-user";
+import { allowGuestOnce } from "../../../lib/require-user";
 
 // sharp nécessite le runtime Node.js (pas l'Edge runtime).
 export const runtime = "nodejs";
@@ -28,8 +28,15 @@ function jsonError(error: string, status: number): Response {
  * puis lance l'analyse IA du tissu.
  */
 export async function POST(req: Request): Promise<Response> {
-  // Réservé aux comptes connectés ; analyses IA plafonnées par compte.
-  const auth = await requireUser(req, { kind: "analyze_user", perHour: 30 });
+  // Visiteurs : quelques analyses gratuites par jour (le temps de trouver un
+  // vêtement adapté) ; comptes connectés : analyses plafonnées par heure.
+  const auth = await allowGuestOnce(req, {
+    userKind: "analyze_user",
+    userPerHour: 30,
+    guestKind: "analyze_guest",
+    guestPerDay: 3,
+    guestMessage: "You've reached the number of free analyses for today. Sign in or create a free account to continue.",
+  });
   if ("response" in auth) return auth.response;
   try {
     // Lecture du formulaire multipart.
@@ -72,6 +79,7 @@ export async function POST(req: Request): Promise<Response> {
 
     // Analyse IA du tissu.
     const analysis = await analyzeFabric(imageUrl);
+    await auth.commit(); // l'essai gratuit n'est consommé qu'en cas de succès
     return Response.json({ analysis, imageUrl }, { status: 200 });
   } catch (err) {
     if (err instanceof AnalysisError) {

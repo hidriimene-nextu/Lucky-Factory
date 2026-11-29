@@ -3,8 +3,8 @@
  * Kept free of React so they're trivial to unit-reason about from the page.
  *
  * Filter logic (one-of-a-kind, handmade bags from $250):
- * - **Style** (bag model: Hobo, Baguette…), **Material** and **Color**: what
- *   people actually choose a bag by.
+ * - **Material** and **Color**: what people actually choose a bag by (every
+ *   bag shares the same signature shape, so there is no style filter).
  * - **Price**: tiers that start at the brand's $250 floor ($250–$299,
  *   $300–$399, $400+). The group only appears when the collection actually
  *   spans at least two tiers — otherwise "Sort by price" is enough.
@@ -48,7 +48,6 @@ export const AVAILABILITY_LABELS: Record<Availability, string> = {
 /** Catalog query state, parsed from the page's `searchParams`. */
 export interface CatalogQuery {
   sort: Sort;
-  style?: string;
   material?: Material;
   color?: string;
   price?: PriceBucket;
@@ -56,8 +55,8 @@ export interface CatalogQuery {
 }
 
 /** Filter keys (also the URL parameter names). */
-export type FilterKey = "style" | "material" | "color" | "price" | "availability";
-export const FILTER_KEYS: readonly FilterKey[] = ["style", "material", "color", "price", "availability"];
+export type FilterKey = "material" | "color" | "price" | "availability";
+export const FILTER_KEYS: readonly FilterKey[] = ["material", "color", "price", "availability"];
 
 function oneOf<T extends string>(list: readonly T[], value: string | undefined): T | undefined {
   return (list as readonly string[]).includes(value ?? "") ? (value as T) : undefined;
@@ -74,7 +73,6 @@ export function parseCatalogQuery(
   };
   return {
     sort: oneOf(SORTS, get("sort")) ?? "newest",
-    style: get("style") || undefined,
     material: oneOf(knownMaterials, get("material")),
     color: get("color") || undefined,
     price: oneOf(PRICE_BUCKETS, get("price")),
@@ -100,7 +98,6 @@ function matchesAvailability(p: CatalogProduct, a: Availability): boolean {
 
 /** Does the product pass every active filter, except the ones listed in `ignore`? */
 function matches(p: CatalogProduct, query: CatalogQuery, ignore?: FilterKey): boolean {
-  if (ignore !== "style" && query.style && p.style !== query.style) return false;
   if (ignore !== "material" && query.material && p.material !== query.material) return false;
   if (ignore !== "color" && query.color && p.color !== query.color) return false;
   if (ignore !== "price" && query.price && !priceInBucket(p.price, query.price)) return false;
@@ -136,7 +133,6 @@ export interface FacetCount<T extends string> {
 
 /** All facets of the sidebar, already contextual. */
 export interface CatalogFacets {
-  styles: FacetCount<string>[];
   materials: FacetCount<Material>[];
   colors: FacetCount<string>[];
   prices: FacetCount<PriceBucket>[];
@@ -177,7 +173,6 @@ export function buildFacets(all: readonly CatalogProduct[], query: CatalogQuery)
   }));
   const tiersInCatalog = PRICE_BUCKETS.filter((b) => all.some((p) => priceInBucket(p.price, b))).length;
   return {
-    styles: countBy(all, query, "style", (p) => p.style || undefined, (_v, p) => p.styleLabel || _v),
     materials: countBy(all, query, "material", (p) => p.material, (v) => MATERIAL_LABELS[v]),
     colors: countBy(all, query, "color", (p) => p.color || undefined, (v) => capitalize(v)),
     // Only worth showing when the collection spans at least two price tiers.
@@ -194,7 +189,6 @@ export function buildFacets(all: readonly CatalogProduct[], query: CatalogQuery)
 export function activeFilters(query: CatalogQuery, facets: CatalogFacets): Array<{ key: FilterKey; label: string }> {
   const out: Array<{ key: FilterKey; label: string }> = [];
   const find = (list: FacetCount<string>[], v?: string) => list.find((f) => f.value === v)?.label ?? v;
-  if (query.style) out.push({ key: "style", label: find(facets.styles, query.style)! });
   if (query.material) out.push({ key: "material", label: MATERIAL_LABELS[query.material] });
   if (query.color) out.push({ key: "color", label: capitalize(query.color) });
   if (query.price) out.push({ key: "price", label: PRICE_BUCKET_LABELS[query.price] });

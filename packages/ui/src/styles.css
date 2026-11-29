@@ -294,3 +294,48 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-\[fadeIn_\.25s_ease-out\] { animation: none; }
 }
+
+/*
+ * Curseur « main » sur tout ce qui est cliquable. Tailwind v4 remet les
+ * boutons au curseur par défaut : sans ces règles, beaucoup d'éléments
+ * cliquables (boutons, cases, menus déroulants, accordéons…) ne montraient
+ * pas qu'on pouvait cliquer dessus.
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="switch"],
+  [role="tab"],
+  a[href],
+  summary,
+  label:has(input:not(:disabled)),
+  label[for],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  input[type="color"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Rebond de l'icône panier après un ajout (relancé à chaque ajout). */
+@keyframes lf-cart-bump {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.35) rotate(-8deg); }
+  55% { transform: scale(0.92) rotate(4deg); }
+  100% { transform: scale(1); }
+}
+.lf-cart-bump {
+  animation: lf-cart-bump 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-cart-bump { animation: none; }
+}

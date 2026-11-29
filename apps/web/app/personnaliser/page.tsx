@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { listBagModels } from "@lf/db/catalog";
 import { getCurrentUser } from "../../lib/auth";
 import { CustomizeWizard } from "../../components/customize/CustomizeWizard";
@@ -22,9 +21,9 @@ export const metadata: Metadata = {
 const SHARED_MODEL_SLUG = "lucky-hobo";
 
 export default async function PersonnaliserPage() {
-  // Créer un sac nécessite un compte : chaque création lui est rattachée.
+  // Ouvert à tous : un visiteur peut générer un aperçu gratuit ; la connexion
+  // n'est demandée qu'au moment d'ajouter le sac au panier.
   const user = await getCurrentUser();
-  if (!user) redirect("/connexion?next=/personnaliser&raison=creation");
   const models = await listBagModels();
   const model = models.find((m) => m.slug === SHARED_MODEL_SLUG) ?? models[0] ?? null;
   return (
@@ -38,7 +37,7 @@ export default async function PersonnaliserPage() {
             then pick your finishes and see an instant preview before you order.
           </p>
         </header>
-        <CustomizeWizard model={model} />
+        <CustomizeWizard model={model} signedIn={Boolean(user)} />
       </div>
     </main>
   );

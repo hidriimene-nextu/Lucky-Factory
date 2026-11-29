@@ -27,7 +27,15 @@ function Option({ href, checked, label, count }: OptionProps) {
       aria-current={checked ? "true" : undefined}
       className="flex items-center gap-2.5 py-1 text-[13px] text-ivoire/70 hover:text-ivoire"
     >
-      <input type="checkbox" checked={checked} readOnly tabIndex={-1} className="h-4 w-4 accent-lilas" />
+      {/* Purely visual: the click goes to the link, so the box itself is clickable too. */}
+      <input
+        type="checkbox"
+        checked={checked}
+        readOnly
+        tabIndex={-1}
+        aria-hidden="true"
+        className="pointer-events-none h-4 w-4 accent-lilas"
+      />
       <span className="flex-1">{label}</span>
       <span className="text-ivoire/45">({count})</span>
     </a>
@@ -47,7 +55,7 @@ function ColorDot({ href, checked, label, count }: OptionProps) {
       }
       style={swatchStyle(label.toLowerCase())}
     >
-      <input type="checkbox" checked={checked} readOnly tabIndex={-1} className="sr-only" />
+      <input type="checkbox" checked={checked} readOnly tabIndex={-1} aria-hidden="true" className="pointer-events-none sr-only" />
       <span className="sr-only">
         {label} ({count})
       </span>
@@ -70,7 +78,7 @@ function visible<T extends string>(list: FacetCount<T>[], active: string | undef
 }
 
 /**
- * Left-hand catalog filters: Style, Material, Color, Price (only when the
+ * Left-hand catalog filters: Material, Color, Price (only when the
  * collection spans several price tiers) and Availability. A group with fewer
  * than two choices is hidden: it wouldn't narrow anything down.
  */
@@ -79,14 +87,13 @@ export function FilterSidebar({ query, searchParams, facets }: FilterSidebarProp
     withParam(searchParams, key, active === value ? undefined : value);
 
   const groups: Array<{ key: FilterKey; title: string; items: FacetCount<string>[]; active?: string; swatch?: boolean }> = [
-    { key: "style", title: "Style", items: visible(facets.styles, query.style), active: query.style },
     { key: "material", title: "Material", items: visible(facets.materials, query.material), active: query.material },
     { key: "color", title: "Color", items: visible(facets.colors, query.color), active: query.color, swatch: true },
     { key: "price", title: "Price", items: visible(facets.prices, query.price), active: query.price },
     { key: "availability", title: "Availability", items: visible(facets.availability, query.availability), active: query.availability },
   ];
 
-  const anyActive = Boolean(query.style || query.material || query.color || query.price || query.availability);
+  const anyActive = Boolean(query.material || query.color || query.price || query.availability);
 
   return (
     <aside

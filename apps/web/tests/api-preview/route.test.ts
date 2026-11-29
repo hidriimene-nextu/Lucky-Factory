@@ -59,11 +59,32 @@ afterEach(async () => {
 });
 
 describe("POST /api/preview", () => {
-  it("refuses with 401 when nobody is signed in (no AI call)", async () => {
+  it("gives a guest one free preview, then asks them to sign in", async () => {
     SIGNED_IN.userId = null;
     try {
-      const res = await POST(makeRequest(validBody()));
-      expect(res.status).toBe(401);
+      const guest = () => {
+        const r = makeRequest(validBody());
+        r.headers.set("x-forwarded-for", "203.0.113.60");
+        return r;
+      };
+      expect((await POST(guest())).status).toBe(200);
+      const res = await POST(guest());
+      expect(res.status).toBe(429);
+      expect(((await res.json()) as { code?: string }).code).toBe("guest_limit");
+    } finally {
+      SIGNED_IN.userId = "a0000000-0000-4000-8000-000000000002";
+    }
+  });
+
+  it("does not use up the free preview when the request is invalid", async () => {
+    SIGNED_IN.userId = null;
+    try {
+      const bad = makeRequest(validBody({ bagModelId: UNKNOWN_ID }));
+      bad.headers.set("x-forwarded-for", "203.0.113.61");
+      expect((await POST(bad)).status).toBe(404);
+      const ok = makeRequest(validBody());
+      ok.headers.set("x-forwarded-for", "203.0.113.61");
+      expect((await POST(ok)).status).toBe(200);
     } finally {
       SIGNED_IN.userId = "a0000000-0000-4000-8000-000000000002";
     }
