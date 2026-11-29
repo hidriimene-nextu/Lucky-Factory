@@ -11,21 +11,20 @@ const COLOR_WORDS: Record<string, string> = {
   silver: "silver",
 };
 
-// Prompt produced today for these options (no colour) — must stay identical.
-// Every bag shares the same Y2K crescent-hobo silhouette (see
-// BAG_SHAPE_DESCRIPTION in @lf/ai/preview): there's no more per-model shape,
-// so this description is now baked into every prompt regardless of options.
-const BASELINE =
-  'Studio product photo of the "Lucky Denim" bag, made entirely from the fabric shown in the input image. ' +
-  "Y2K-style crescent hobo shoulder bag, centered, front view. Half-moon / croissant silhouette with a deep " +
-  "U-shaped scooped top opening. Flat smooth central front panel in a soft trapezoid shape, framed by heavily " +
-  "ruched, gathered side panels that form thick scalloped ruffles along both curved edges. Scattered tiny " +
-  "metal micro-studs sprinkled randomly across the front panel and along the top seam. Visible fine " +
-  "topstitching and clean piping along the edges. Material: keep the exact texture, color and pattern of " +
-  "the fabric shown in the input image. Handle: courte, attached with round metal O-rings, in silver finish " +
-  "hardware. Details: clous. Plain seamless grey-mauve studio backdrop, soft diffused lighting, subtle " +
-  "reflective floor with a soft shadow beneath the bag, high detail, sharp focus, realistic textures, " +
-  "luxury e-commerce photography, 4:5 aspect ratio.";
+// Prompt without colour: the colour must only ADD a sentence to it. Every bag
+// shares the same crescent-hobo silhouette, given to the image model as a
+// reference photo (image 1) plus the customer's garment (image 2).
+const BASELINE = buildPreviewPrompt(MODEL, { anses: "courte", details: ["clous"] });
+
+describe("studio-options: baseline prompt", () => {
+  it("tells the model to copy the reference shape and use the garment's fabric", () => {
+    expect(BASELINE).toContain("Image 1 is the reference bag");
+    expect(BASELINE).toContain("Image 2 is the customer's garment");
+    expect(BASELINE.toLowerCase()).toContain("crescent hobo");
+    expect(BASELINE).toContain("single short shoulder strap");
+    expect(BASELINE).toContain("extra silver studs");
+  });
+});
 
 describe("studio-options: PREVIEW_COLORS", () => {
   it("exports exactly the five colours", () => {
@@ -41,6 +40,7 @@ describe("studio-options: buildPreviewPrompt with colour", () => {
       const opts = { anses: "courte", details: ["clous"], color } as Parameters<typeof buildPreviewPrompt>[1];
       const prompt = buildPreviewPrompt(MODEL, opts);
       expect(prompt).not.toBe(BASELINE);
+      expect(prompt.startsWith(BASELINE.replace(/ Plain seamless[\s\S]*$/, ""))).toBe(true);
       expect(prompt.toLowerCase()).toContain(word);
     });
   }

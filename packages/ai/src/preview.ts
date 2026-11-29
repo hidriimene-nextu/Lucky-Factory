@@ -1,5 +1,6 @@
 import type { BagModel } from "@lf/core/schemas";
 import { isMockMode, runModel } from "@lf/ai/replicate";
+import { REFERENCE_BAG_IMAGE } from "./reference-bag";
 
 /** Environnement minimal : un dictionnaire de variables. */
 type Env = Record<string, string | undefined>;
@@ -8,11 +9,20 @@ type Env = Record<string, string | undefined>;
 export type RunFn = (model: string, input: unknown, opts: { env: Env }) => Promise<unknown>;
 
 /**
- * Modèle Replicate d'édition d'image utilisé par défaut (`owner/name`).
- * Il accepte une image d'entrée (`input_image`) et une consigne textuelle.
+ * Modèle Replicate utilisé par défaut (`owner/name`) : Google Nano Banana
+ * (Gemini 2.5 Flash Image), qui accepte PLUSIEURS images de référence
+ * (`image_input`). On lui donne la photo de référence de notre silhouette ET
+ * la photo du vêtement : la forme du sac reste ainsi toujours la même.
+ * (Flux Kontext, utilisé avant, ne prend qu'une image : il « retouchait » la
+ * photo du vêtement et la forme du sac changeait à chaque fois.)
  * Surchargeable via `REPLICATE_IMAGE_MODEL` ou l'option `model`.
  */
-export const DEFAULT_IMAGE_MODEL = "black-forest-labs/flux-kontext-pro";
+export const DEFAULT_IMAGE_MODEL = "google/nano-banana";
+
+/** Le modèle accepte-t-il plusieurs images (`image_input`) ? */
+function isMultiImageModel(modelId: string): boolean {
+  return /nano-banana|seedream|gemini/i.test(modelId);
+}
 
 /** Erreur levée lorsque la génération d'aperçu échoue (appel en erreur ou sortie invalide). */
 export class PreviewError extends Error {
@@ -78,46 +88,76 @@ export interface PreviewResult {
 
 /**
  * Description invariante de la silhouette : tous les sacs Lucky Factory
- * partagent cette même forme (voir la suppression du choix de modèle dans
- * "Create your bag" — CustomizeWizard.tsx), donc chaque aperçu généré doit
- * toujours représenter ce même style de base, seuls le tissu (depuis la
- * photo du vêtement), les anses et les détails choisis changeant.
+ * partagent cette même forme (celle de la photo de référence), seuls le
+ * tissu (depuis la photo du vêtement), les anses et les finitions changent.
  */
 const BAG_SHAPE_DESCRIPTION =
   "Y2K-style crescent hobo shoulder bag, centered, front view. Half-moon / croissant silhouette with a " +
-  "deep U-shaped scooped top opening. Flat smooth central front panel in a soft trapezoid shape, framed " +
-  "by heavily ruched, gathered side panels that form thick scalloped ruffles along both curved edges. " +
-  "Scattered tiny metal micro-studs sprinkled randomly across the front panel and along the top seam. " +
-  "Visible fine topstitching and clean piping along the edges.";
+  "deep U-shaped scooped top opening finished with a rolled, piped and studded rim. Smooth central front " +
+  "panel, framed by heavily ruched, gathered side panels that form thick scalloped ruffles along both curved " +
+  "edges, the bag body wider than it is tall. Small metal micro-studs scattered across the front panel and " +
+  "along the top rim. Fine topstitching along the edges.";
 
 /** Rendu/mise en scène invariante (arrière-plan, lumière, cadrage). */
 const STUDIO_STYLE_DIRECTION =
-  "Plain seamless grey-mauve studio backdrop, soft diffused lighting, subtle reflective floor with a soft " +
-  "shadow beneath the bag, high detail, sharp focus, realistic textures, luxury e-commerce photography, " +
-  "4:5 aspect ratio.";
+  "Plain seamless grey-mauve studio backdrop, soft diffused lighting, soft shadow beneath the bag, the whole " +
+  "bag visible with margin around it, high detail, sharp focus, photorealistic textures, luxury e-commerce " +
+  "photography, 4:5 aspect ratio. No people, no hands, no text, no logo, no watermark.";
+
+/** Anses : identifiant interne → description pour le modèle d'image. */
+const HANDLE_PROMPTS: Record<string, string> = {
+  courte: "a single short shoulder strap in the same fabric, with an adjustable buckle tab, attached with metal rings, exactly like the reference bag",
+  longue: "a single longer shoulder strap in the same fabric, attached with metal rings",
+  bandouliere: "a long adjustable crossbody strap in the same fabric, attached with metal rings",
+  chaine: "a silver metal chain shoulder strap",
+  chainette: "a fine silver chain shoulder strap",
+};
+
+/** Finitions : identifiant interne → description visible (ou rien si invisible). */
+const DETAIL_PROMPTS: Record<string, string | null> = {
+  "doublure-satin": "a glimpse of glossy satin lining at the opening",
+  clous: "extra silver studs",
+  "broderie-initiales": "small embroidered initials on the front panel",
+  "chaine-argent": "a decorative silver chain draped on the front",
+  "poche-interieure": null, // poche intérieure : invisible sur une vue de face
+};
+
+function handlePrompt(anses: string): string {
+  return HANDLE_PROMPTS[anses] ?? anses;
+}
+
+function detailPrompts(details: string[]): string[] {
+  return details
+    .map((d) => d.trim())
+    .filter(Boolean)
+    .map((d) => (d in DETAIL_PROMPTS ? DETAIL_PROMPTS[d] : d))
+    .filter((d): d is string => Boolean(d));
+}
 
 /**
- * Construit la consigne (en anglais) de photographie produit envoyée
- * au modèle d'édition d'image. La silhouette et la mise en scène restent
- * toujours identiques (BAG_SHAPE_DESCRIPTION / STUDIO_STYLE_DIRECTION) ;
- * seuls le tissu, les anses, les détails et la couleur d'accent varient
- * selon la personnalisation du client.
+ * Construit la consigne (en anglais) envoyée au modèle d'image. Elle décrit
+ * le rôle de chaque image : la 1re (référence) donne la FORME exacte du sac,
+ * la 2de (le vêtement du client, « input image ») donne la MATIÈRE.
  */
 export function buildPreviewPrompt(
   model: PreviewBagModel,
   options: PreviewCustomization,
 ): string {
-  const parts: string[] = [
-    `Studio product photo of the "${model.name}" bag, made entirely from the fabric shown in the input image.`,
-    BAG_SHAPE_DESCRIPTION,
-  ];
   const label = options.fabricLabel?.trim();
-  if (label) parts.push(`Material: an upcycled ${label}; keep its exact texture, color and pattern.`);
-  else parts.push("Material: keep the exact texture, color and pattern of the fabric shown in the input image.");
-  // Pas de champ "finition du métal" dans la personnalisation aujourd'hui :
-  // argenté par défaut (cohérent avec les anneaux/rivets décrits ci-dessus).
-  parts.push(`Handle: ${options.anses}, attached with round metal O-rings, in silver finish hardware.`);
-  const details = options.details.map((d) => d.trim()).filter(Boolean);
+  const parts: string[] = [
+    `Studio product photo of the "${model.name}" bag.`,
+    "Image 1 is the reference bag: reproduce exactly its shape, proportions, construction, ruched sides, strap " +
+      "attachment and stud placement. Do not copy its black leather colour or material.",
+    "Image 2 is the customer's garment (the input image): make the entire bag (front panel, ruched sides, rim " +
+      "and strap) from this garment's fabric, keeping its exact colour, texture, pattern, wash and any visible " +
+      "print. Do not show the garment itself.",
+    BAG_SHAPE_DESCRIPTION,
+    label
+      ? `Material: an upcycled ${label}; keep its exact texture, color and pattern.`
+      : "Material: keep the exact texture, color and pattern of the fabric shown in the input image.",
+    `Handle: ${handlePrompt(options.anses)}, in silver finish hardware.`,
+  ];
+  const details = detailPrompts(options.details);
   if (details.length > 0) parts.push(`Details: ${details.join(", ")}.`);
   if (options.color) {
     const colorName = PREVIEW_COLOR_NAMES[options.color] ?? options.color.replace(/-/g, " ");
@@ -181,13 +221,31 @@ export async function generatePreview(
   let output: unknown;
   let url: string | undefined;
   try {
-    output = await run(
-      modelId,
-      // "webp" n'est pas accepté par flux-kontext-pro (422 : output_format
-      // doit être "jpg" ou "png").
-      { prompt, input_image: image, aspect_ratio: "4:5", output_format: "png" },
-      { env },
-    );
+    if (isMultiImageModel(modelId)) {
+      // Référence de la silhouette en 1er, vêtement du client en 2nd (cf. consigne).
+      const input = {
+        prompt,
+        image_input: [REFERENCE_BAG_IMAGE, image],
+        aspect_ratio: "4:5",
+        output_format: "png",
+      };
+      try {
+        output = await run(modelId, input, { env });
+      } catch (err) {
+        // Format d'image refusé par une version du modèle : on réessaie au format par défaut.
+        if (!/aspect_ratio|422|invalid/i.test(String((err as Error)?.message ?? err))) throw err;
+        const { aspect_ratio: _ignored, ...rest } = input;
+        output = await run(modelId, rest, { env });
+      }
+    } else {
+      // Modèles à image unique (ex. flux-kontext-pro) : le vêtement + la consigne.
+      // "webp" n'est pas accepté par flux-kontext-pro (output_format "jpg" ou "png").
+      output = await run(
+        modelId,
+        { prompt, input_image: image, aspect_ratio: "4:5", output_format: "png" },
+        { env },
+      );
+    }
     url = outputToUrl(output);
   } catch (err) {
     throw new PreviewError("La génération de l'aperçu a échoué.", err);

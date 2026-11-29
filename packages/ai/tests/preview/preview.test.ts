@@ -5,6 +5,7 @@ import {
   generatePreview,
   PreviewError,
 } from "@lf/ai/preview";
+import { REFERENCE_BAG_IMAGE } from "../../src/reference-bag";
 
 const MODEL = { slug: "sac-lune", name: "Sac Lune" };
 const OPTS = {
@@ -115,18 +116,55 @@ describe("generatePreview model selection", () => {
 });
 
 describe("generatePreview real mode input", () => {
-  it("passes prompt, image, aspect ratio, format and env", async () => {
+  it("default model gets the reference bag (shape) first, then the garment (fabric)", async () => {
     const run = fakeRun(() => OUT);
     await generatePreview(IMG, MODEL, OPTS, { env: REAL, run: run as never });
     expect(run).toHaveBeenCalledTimes(1);
-    const [, input, ropts] = run.mock.calls[0] as [string, Record<string, unknown>, { env: unknown }];
+    const [model, input, ropts] = run.mock.calls[0] as [string, Record<string, unknown>, { env: unknown }];
+    expect(model).toBe("google/nano-banana");
+    expect(input).toEqual({
+      prompt: buildPreviewPrompt(MODEL, OPTS),
+      image_input: [REFERENCE_BAG_IMAGE, IMG],
+      aspect_ratio: "4:5",
+      output_format: "png",
+    });
+    expect(REFERENCE_BAG_IMAGE).toMatch(/^data:image\/webp;base64,/);
+    expect(ropts.env).toEqual(REAL);
+  });
+
+  it("retries without aspect_ratio if the model rejects it", async () => {
+    let calls = 0;
+    const run = fakeRun(() => {
+      calls++;
+      if (calls === 1) throw new Error("422: aspect_ratio is not one of the allowed values");
+      return OUT;
+    });
+    const r = await generatePreview(IMG, MODEL, OPTS, { env: REAL, run: run as never });
+    expect(r.url).toBe(OUT);
+    const second = run.mock.calls[1]![1] as Record<string, unknown>;
+    expect(second.aspect_ratio).toBeUndefined();
+    expect(second.image_input).toEqual([REFERENCE_BAG_IMAGE, IMG]);
+  });
+
+  it("single-image models (e.g. flux-kontext) still get the garment as input_image", async () => {
+    const run = fakeRun(() => OUT);
+    await generatePreview(IMG, MODEL, OPTS, { env: REAL, run: run as never, model: "black-forest-labs/flux-kontext-pro" });
+    const [, input] = run.mock.calls[0] as [string, Record<string, unknown>];
     expect(input).toEqual({
       prompt: buildPreviewPrompt(MODEL, OPTS),
       input_image: IMG,
       aspect_ratio: "4:5",
       output_format: "png",
     });
-    expect(ropts.env).toEqual(REAL);
+  });
+
+  it("describes handles and finishes in plain English for the image model", () => {
+    const p = buildPreviewPrompt(MODEL, { anses: "courte", details: ["clous", "poche-interieure", "broderie-initiales"] });
+    expect(p).toContain("single short shoulder strap");
+    expect(p).toContain("extra silver studs");
+    expect(p).toContain("embroidered initials");
+    expect(p).not.toContain("poche-interieure");
+    expect(p).not.toMatch(/Handle: courte/);
   });
 });
 
