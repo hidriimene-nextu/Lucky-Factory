@@ -35,13 +35,35 @@ Reply ONLY with a valid JSON object (no surrounding text, no Markdown fences), c
 - "raison": short explanation of your assessment, written in English.
 - "confiance": number between 0 and 1 indicating your confidence in the analysis.
 - "logo": boolean, true if any logo, brand name, emblem, crest, brand label or trademark is visible anywhere on the garment as an isolated element (chest logo, printed or embroidered brand name, branded patch, buttons or hardware with a brand mark). These areas will be left out of the bag, so a logo alone does NOT make the fabric unsuitable.
-- "motif_marque": boolean, true only if the fabric's all-over pattern is itself a brand signature or protected design (e.g. a repeated monogram, a signature canvas or check, a designer's signature print, licensed cartoon or film characters): it cannot be used without reproducing the trademark. When true, set "adapte" to false.
+- "motif_marque": boolean, true ONLY if the base fabric itself is covered edge to edge by a repeating brand pattern (e.g. a repeated monogram canvas, a signature check or damier, a designer's all-over signature print, licensed cartoon or film characters printed all over): it cannot be used without reproducing the trademark. When true, set "adapte" to false.
+  Logos, badges, patches, sponsor prints, brand lettering or branded stripes placed on an otherwise plain fabric are NOT a brand pattern, even when there are several of them (e.g. a black leather racing jacket with BMW, Motul and M-stripe badges): set "logo" to true, "motif_marque" to false, and judge "adapte" on the plain fabric that remains.
+
+Logos are never, on their own, a reason to set "adapte" to false: only a brand pattern ("motif_marque") is. Do not mention logos as a reason for refusal in "raison".
 - "marque": the brand name if it is clearly identifiable, otherwise null.
 
 All free-text values (raison, couleurs, defauts) must be written in English.
 
 Expected format example:
 {"adapte": true, "matiere": "jean", "couleurs": ["blue"], "etat": "bon", "defauts": [], "surface_cm2": 1800, "modeles_compatibles": ["lucky-denim", "lucky-tote"], "raison": "Thick denim in good condition, with enough usable area.", "confiance": 0.85, "logo": false, "motif_marque": false, "marque": null}`;
+
+/**
+ * Garde-fou : un simple logo ne doit jamais faire refuser un vêtement. Si le
+ * modèle a refusé uniquement à cause d'une marque (pas de motif de marque,
+ * tissu ni abîmé ni trop petit, explication qui parle de logo/marque), on
+ * réaccepte le tissu : le logo sera laissé de côté à l'atelier.
+ */
+export function undoLogoOnlyRefusal(a: FabricAnalysis): FabricAnalysis {
+  if (a.adapte || a.motif_marque || a.etat === "abime" || a.surface_cm2 < 800) return a;
+  const aboutBrand = /\b(logos?|brand(ed|ing|s)?|trademarks?|badges?|patch(es)?|sponsors?)\b/i.test(a.raison);
+  if (!aboutBrand) return a;
+  return {
+    ...a,
+    adapte: true,
+    logo: true,
+    modeles_compatibles: a.modeles_compatibles.length > 0 ? a.modeles_compatibles : [...BAG_MODELS],
+    raison: "The garment carries logos or brand marks, but the rest of the fabric is usable: logos are left off the bag.",
+  };
+}
 
 /** Erreur levée lorsque l'analyse IA échoue (appel en erreur ou sortie invalide). */
 export class AnalysisError extends Error {
@@ -210,7 +232,7 @@ export async function analyzeFabric(
       continue;
     }
     const parsed = FabricAnalysisSchema.safeParse(json);
-    if (parsed.success) return applyBrandRules(parsed.data);
+    if (parsed.success) return applyBrandRules(undoLogoOnlyRefusal(parsed.data));
     lastIssue = parsed.error;
   }
   throw new AnalysisError("Invalid vision model output after two attempts", lastIssue);
