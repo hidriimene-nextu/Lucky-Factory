@@ -26,18 +26,26 @@ export function Commitments() {
       <div className="relative overflow-hidden rounded-[2.5rem] bg-denim px-6 py-14 text-ivoire md:px-14 md:py-20">
         {/* Breloques chromées décoratives (coin supérieur droit) */}
         <div aria-hidden="true" className="pointer-events-none absolute right-4 top-6 hidden sm:block md:right-12 md:top-10">
+          {/* Léger flottement des breloques (désactivé si « réduire les animations »). */}
+          <style>{`
+            @keyframes lf-charm-float-a { from { transform: translateY(-4px) rotate(-15deg); } to { transform: translateY(5px) rotate(-9deg); } }
+            @keyframes lf-charm-float-b { from { transform: translateY(4px) rotate(-5deg); } to { transform: translateY(-5px) rotate(6deg); } }
+            .lf-charm-float-a { animation: lf-charm-float-a 4.8s ease-in-out infinite alternate; }
+            .lf-charm-float-b { animation: lf-charm-float-b 3.9s ease-in-out -1.2s infinite alternate; }
+            @media (prefers-reduced-motion: reduce) { .lf-charm-float-a, .lf-charm-float-b { animation: none; } }
+          `}</style>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/charm-fleur.webp"
             alt=""
-            className="w-20 -rotate-12 md:w-28"
+            className="lf-charm-float-a w-20 -rotate-12 md:w-28"
             style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,.45))" }}
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/charm-etoile.webp"
             alt=""
-            className="absolute -left-16 top-14 w-16 md:-left-20 md:top-20 md:w-20"
+            className="lf-charm-float-b absolute -left-16 top-14 w-16 md:-left-20 md:top-20 md:w-20"
             style={{ filter: "drop-shadow(0 8px 12px rgba(0,0,0,.45))" }}
           />
         </div>
