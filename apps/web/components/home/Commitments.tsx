@@ -50,7 +50,7 @@ export function Commitments() {
         <ul className="grid gap-10 md:grid-cols-3">
           {ITEMS.map((item, i) => (
             <Reveal as="li" key={item.figure} delay={i * 0.1} className="flex flex-col gap-2 border-t border-ivoire/20 pt-6">
-              <p className="bg-holo bg-clip-text font-display text-4xl text-transparent md:text-5xl">{item.figure}</p>
+              <p className="bg-holo bg-clip-text pb-[0.12em] font-display text-4xl leading-[1.15] text-transparent md:text-5xl">{item.figure}</p>
               <p className="font-medium">{item.title}</p>
               <p className="text-sm text-ivoire/70">{item.text}</p>
             </Reveal>

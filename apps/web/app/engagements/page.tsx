@@ -64,7 +64,7 @@ export default function EngagementsPage() {
             <h2 id="impact-title" className="text-[11px] font-semibold uppercase tracking-[0.3em] text-lilas">
               The facts
             </h2>
-            <p className="bg-holo bg-clip-text font-display text-6xl text-transparent md:text-7xl">17.03 million</p>
+            <p className="bg-holo bg-clip-text pb-[0.12em] font-display text-6xl leading-[1.15] text-transparent md:text-7xl">17.03 million</p>
             <p className="text-lg">US short tons of textiles entered municipal solid waste in 2018.</p>
             <p className="text-sm leading-relaxed text-ivoire/70">
               A large share of these clothes are still in good condition. We want to prove they can become
