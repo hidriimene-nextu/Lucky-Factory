@@ -65,6 +65,11 @@ describe("computeCustomPrice", () => {
     expect(computeCustomPrice(model(5000), "standard", opts())).toBe(25000);
   });
 
+  it("options are added on top of the $250 floor (old $150 base)", () => {
+    expect(computeCustomPrice(model(15000), "standard", opts(["clous"]))).toBe(26500);
+    expect(computeCustomPrice(model(15000), "standard", opts(["clous", "charms"]))).toBe(28000);
+  });
+
   it("clamps high to 45000", () => {
     expect(computeCustomPrice(model(44000), "standard", opts(["clous", "charms"]))).toBe(45000);
   });

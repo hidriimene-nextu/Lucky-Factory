@@ -71,6 +71,8 @@ END $$;
 
 -- Aucun sac sous 250 $ : les créations jamais commandées et enregistrées à un
 -- prix inférieur sont remises au minimum (les commandes passées gardent leur prix).
+-- Aucun sac sous 250 $ : prix de base du modèle remonté si besoin.
+UPDATE bag_models SET base_price = 25000 WHERE base_price < 25000;
 UPDATE customization_requests c SET price = 25000
  WHERE c.price < 25000
    AND NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.customization_id = c.id);

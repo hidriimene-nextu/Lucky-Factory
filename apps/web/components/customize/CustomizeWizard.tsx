@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import type { BagModel, FabricAnalysis } from "@lf/core/schemas";
-import { DETAIL_PRICES } from "@lf/core/pricing";
+import { DETAIL_PRICES, MIN_CUSTOM_PRICE } from "@lf/core/pricing";
 import type { CartItem } from "@lf/core/cart";
 import { useCart } from "@lf/ui/cart/use-cart";
 import { Button } from "@lf/ui/components/Button";
@@ -188,6 +188,8 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
   // Step 3: options (handles + details; the shape itself is fixed).
   const [anses, setAnses] = useState<string>(model?.handleOptions[0] ?? "");
   const [details, setDetails] = useState<string[]>([]);
+  // Choices (photo + options) the current preview was generated for.
+  const [previewFor, setPreviewFor] = useState<string | null>(null);
   // Letters for the "Your initials, embroidered" option.
   const [initiales, setInitiales] = useState("");
 
@@ -312,8 +314,12 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
   const sentInitials = wantsInitials && initialsOk ? initiales : undefined;
 
   const estimate = model
-    ? model.basePrice + details.reduce((sum, d) => sum + (DETAIL_PRICES[d] ?? 0), 0)
+    ? Math.max(MIN_CUSTOM_PRICE, model.basePrice) +
+      [...new Set(details)].reduce((sum, d) => sum + (DETAIL_PRICES[d] ?? 0), 0)
     : null;
+
+  /** Identifies the choices behind a preview: same photo + same options = same bag, no new generation. */
+  const previewKey = JSON.stringify([imageUrl, anses, [...details].sort(), sentInitials ?? ""]);
 
   /* ----------------------------- Step 4 ------------------------------------ */
 
@@ -330,6 +336,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
         setStep(3);
         setPreview(null);
       }
+      const requestKey = previewKey;
       setPreviewing(true);
       setPreviewError(null);
       setCreated(null);
@@ -359,6 +366,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
         }
         const result: PreviewResult = { url: body.url, price: body.price };
         setPreview(result);
+        setPreviewFor(requestKey);
         setPreviewHistory((prev) => {
           const next = [...prev, result];
           setCarouselIndex(next.length - 1);
@@ -372,7 +380,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
         setPreviewing(false);
       }
     },
-    [model, imageUrl, anses, details, sentInitials, analysis],
+    [model, imageUrl, anses, details, sentInitials, analysis, previewKey],
   );
 
   /* ----------------------------- Step 5 ------------------------------------ */
@@ -736,7 +744,18 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
           <Button variant="ghost" onClick={() => setStep(1)}>
             Back to analysis
           </Button>
-          <Button onClick={() => runPreview({ advance: true })} disabled={!model || !anses || !imageUrl || !initialsOk}>
+          <Button
+            onClick={() => {
+              // Nothing changed since the last preview: show it again instead of generating (and paying) a new one.
+              if (preview && previewFor === previewKey) {
+                setPreviewError(null);
+                setStep(3);
+                return;
+              }
+              void runPreview({ advance: true });
+            }}
+            disabled={!model || !anses || !imageUrl || !initialsOk}
+          >
             See preview
           </Button>
         </div>

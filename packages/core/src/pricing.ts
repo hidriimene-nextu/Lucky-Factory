@@ -39,8 +39,8 @@ export interface CustomOptions {
 /**
  * Calcule le prix d'un sac personnalisé, en centimes entiers.
  *
- * Prix = prix de base + supplément de gamme + somme des détails uniques,
- * borné à l'intervalle [MIN_CUSTOM_PRICE, MAX_CUSTOM_PRICE].
+ * Prix = max(prix de base, MIN_CUSTOM_PRICE) + supplément de gamme + somme des
+ * détails uniques, plafonné à MAX_CUSTOM_PRICE.
  *
  * @throws {Error} si les anses ne sont pas proposées par le modèle ou si un détail est inconnu.
  */
@@ -63,8 +63,10 @@ export function computeCustomPrice(
     }
     detailsTotal += DETAIL_PRICES[detail] as number;
   }
-  const raw = Math.round(model.basePrice + surcharge + detailsTotal);
-  return Math.min(MAX_CUSTOM_PRICE, Math.max(MIN_CUSTOM_PRICE, raw));
+  // Le prix de base n'est jamais sous 250 $ ; les options s'ajoutent PAR-DESSUS.
+  const base = Math.max(MIN_CUSTOM_PRICE, model.basePrice);
+  const raw = Math.round(base + surcharge + detailsTotal);
+  return Math.min(MAX_CUSTOM_PRICE, raw);
 }
 
 /** Seuil de sous-total (en centimes) à partir duquel la livraison est offerte. */
