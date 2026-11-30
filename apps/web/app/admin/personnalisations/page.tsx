@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DETAIL_LABELS, HANDLE_LABELS } from "../../../lib/account";
 import { getCustomizationOrderLinks, listCustomizationRequests } from "@lf/db/customizations";
 import { CUSTOMIZATION_STATUSES, type CustomizationStatus } from "@lf/core/schemas";
 import { formatPrice, MATERIAL_LABELS } from "@lf/ui/product/format";
@@ -147,6 +148,19 @@ export default async function AdminCustomizationsPage({
                     <dd>{material.toLowerCase()}</dd>
                     <dt className="text-denim/60">Condition</dt>
                     <dd>{ETAT_LABELS[r.analysis.etat] ?? r.analysis.etat}</dd>
+                    <dt className="text-denim/60">Options</dt>
+                    <dd>
+                      {HANDLE_LABELS[r.options.anses] ?? r.options.anses}
+                      {r.options.details.length > 0
+                        ? ` · ${r.options.details
+                            .map((d) =>
+                              d === "broderie-initiales" && r.options.initiales
+                                ? `${DETAIL_LABELS[d]} (${r.options.initiales})`
+                                : (DETAIL_LABELS[d] ?? d),
+                            )
+                            .join(", ")}`
+                        : ""}
+                    </dd>
                     <dt className="text-denim/60">Reason</dt>
                     <dd>{r.analysis.raison}</dd>
                     {(r.analysis.logo || r.analysis.motif_marque) && (

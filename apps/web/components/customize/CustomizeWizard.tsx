@@ -21,7 +21,6 @@ import { Badge } from "@lf/ui/components/Badge";
 import { formatPrice, MATERIAL_LABELS } from "@lf/ui/product/format";
 import { CharmLoader } from "./CharmLoader";
 import { usePrefersReducedMotion } from "@lf/ui/motion/reduced";
-import { PREVIEW_COLORS, type PreviewColor } from "@lf/ai/preview";
 
 /* -------------------------------------------------------------------------- */
 /* Constants and labels                                                       */
@@ -42,10 +41,12 @@ const MAX_BYTES = 8 * 1024 * 1024;
 
 /** Labels for the customization details/add-ons. */
 const DETAIL_LABELS: Record<string, string> = {
+  clous: "Silver studs",
+  charms: "Lucky charms (star, heart & flower)",
+  "chaine-argent": "Decorative silver chain",
+  ruban: "Satin ribbon bow",
+  "broderie-initiales": "Your initials, embroidered",
   "doublure-satin": "Satin lining",
-  clous: "Decorative studs",
-  "broderie-initiales": "Embroidered initials",
-  "chaine-argent": "Silver chain",
   "poche-interieure": "Inner pocket",
 };
 
@@ -149,6 +150,7 @@ interface PendingCreation {
   analysis: FabricAnalysis;
   anses: string;
   details: string[];
+  initiales?: string;
   preview: PreviewResult;
 }
 
@@ -186,6 +188,8 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
   // Step 3: options (handles + details; the shape itself is fixed).
   const [anses, setAnses] = useState<string>(model?.handleOptions[0] ?? "");
   const [details, setDetails] = useState<string[]>([]);
+  // Letters for the "Your initials, embroidered" option.
+  const [initiales, setInitiales] = useState("");
 
   // Step 4: preview.
   const [previewing, setPreviewing] = useState(false);
@@ -193,7 +197,6 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
   const [previewError, setPreviewError] = useState<string | null>(null);
 
   // AI Studio (screen 05): chosen color, history of generated previews.
-  const [selectedColor, setSelectedColor] = useState<PreviewColor>(PREVIEW_COLORS[0]);
   const [previewHistory, setPreviewHistory] = useState<PreviewResult[]>([]);
   const [carouselIndex, setCarouselIndex] = useState(0);
 
@@ -303,6 +306,11 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
     setDetails((prev) => (prev.includes(key) ? prev.filter((d) => d !== key) : [...prev, key]));
   };
 
+  const wantsInitials = details.includes("broderie-initiales");
+  const initialsOk = !wantsInitials || /^[A-Z]{1,3}$/.test(initiales);
+  /** Initials actually sent (only when the option is ticked). */
+  const sentInitials = wantsInitials && initialsOk ? initiales : undefined;
+
   const estimate = model
     ? model.basePrice + details.reduce((sum, d) => sum + (DETAIL_PRICES[d] ?? 0), 0)
     : null;
@@ -316,7 +324,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
    * accumulates generated versions in `previewHistory` for the carousel.
    */
   const runPreview = useCallback(
-    async (opts: { color?: PreviewColor; advance?: boolean } = {}): Promise<PreviewResult | null> => {
+    async (opts: { advance?: boolean } = {}): Promise<PreviewResult | null> => {
       if (!model || !imageUrl || !anses) return null;
       if (opts.advance) {
         setStep(3);
@@ -326,7 +334,6 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
       setPreviewError(null);
       setCreated(null);
       setSubmitError(null);
-      const color = opts.color ?? selectedColor;
       try {
         const res = await fetch("/api/preview", {
           method: "POST",
@@ -334,7 +341,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
           body: JSON.stringify({
             imageUrl,
             bagModelId: model.id,
-            options: { anses, details, color },
+            options: { anses, details, initiales: sentInitials },
             fabric: analysis
               ? { logo: Boolean(analysis.logo), matiere: analysis.matiere, couleurs: analysis.couleurs }
               : undefined,
@@ -365,7 +372,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
         setPreviewing(false);
       }
     },
-    [model, imageUrl, anses, details, selectedColor, analysis],
+    [model, imageUrl, anses, details, sentInitials, analysis],
   );
 
   /* ----------------------------- Step 5 ------------------------------------ */
@@ -394,7 +401,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
           analysis: data.analysis,
           previewUrl: data.preview.url,
           bagModelId: model.id,
-          options: { anses: data.anses, details: data.details },
+          options: { anses: data.anses, details: data.details, initiales: data.initiales },
         }),
       });
       const body = await readJson(res);
@@ -437,7 +444,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
   const addToCart = async (previewOverride?: PreviewResult) => {
     const current = previewOverride ?? preview;
     if (!model || !imageUrl || !analysis || !current) return;
-    const data: PendingCreation = { imageUrl, analysis, anses, details, preview: current };
+    const data: PendingCreation = { imageUrl, analysis, anses, details, initiales: sentInitials, preview: current };
     if (!signedIn) {
       stashAndSignIn(data);
       return;
@@ -464,6 +471,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
     setAnalysis(pending.analysis);
     setAnses(pending.anses);
     setDetails(pending.details ?? []);
+    setInitiales(pending.initiales ?? "");
     setPreview(pending.preview);
     setStep(4);
     void submitCreation(pending);
@@ -693,6 +701,28 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
               </label>
             ))}
           </div>
+          {wantsInitials && (
+            <div className="mt-4 rounded-2xl border border-lilas/60 bg-lilas/10 px-4 py-3">
+              <label htmlFor="initials-input" className="block text-sm font-medium text-denim">
+                Your initials (1 to 3 letters)
+              </label>
+              <input
+                id="initials-input"
+                type="text"
+                inputMode="text"
+                autoComplete="off"
+                maxLength={3}
+                value={initiales}
+                onChange={(e) => setInitiales(e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3))}
+                placeholder="e.g. EM"
+                aria-invalid={!initialsOk}
+                className="mt-2 w-32 rounded-xl border border-argent bg-white px-3 py-2 text-center font-display text-lg tracking-[0.3em] text-denim outline-none focus:border-lilas-deep"
+              />
+              <p className="mt-2 text-xs text-denim/60">
+                Embroidered small, tone on tone, on the front of your bag. These are your own initials, not a brand.
+              </p>
+            </div>
+          )}
         </fieldset>
 
         {estimate !== null && (
@@ -706,7 +736,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
           <Button variant="ghost" onClick={() => setStep(1)}>
             Back to analysis
           </Button>
-          <Button onClick={() => runPreview({ advance: true })} disabled={!model || !anses || !imageUrl}>
+          <Button onClick={() => runPreview({ advance: true })} disabled={!model || !anses || !imageUrl || !initialsOk}>
             See preview
           </Button>
         </div>
@@ -725,7 +755,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
             hints={[
               "Cutting the pattern…",
               "Gathering the ruched sides…",
-              "Setting the studs…",
+              "Stitching the details…",
               "Adding the final shine…",
             ]}
             still={reduced}
@@ -766,7 +796,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
                 <p className="mt-4 font-display text-2xl">{model.name}</p>
                 <p className="mt-1 text-sm text-denim/70">
                   {handleLabel(anses)}
-                  {details.length > 0 ? ` · ${details.map(detailLabel).join(", ")}` : ""}
+                  {details.length > 0 ? ` · ${details.map((d) => (d === "broderie-initiales" && sentInitials ? `${detailLabel(d)} (${sentInitials})` : detailLabel(d))).join(", ")}` : ""}
                 </p>
                 <p className="mt-6 font-display text-3xl text-denim">{formatPrice(preview.price)}</p>
               </div>
@@ -809,7 +839,7 @@ export function CustomizeWizard({ model, signedIn = true }: CustomizeWizardProps
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Details</dt>
-                <dd className="mt-1">{details.length > 0 ? details.map(detailLabel).join(", ") : "None"}</dd>
+                <dd className="mt-1">{details.length > 0 ? details.map((d) => (d === "broderie-initiales" && sentInitials ? `${detailLabel(d)} (${sentInitials})` : detailLabel(d))).join(", ") : "None"}</dd>
               </div>
               <div className="sm:col-span-2">
                 <dt className="text-xs uppercase tracking-[0.14em] text-denim/60">Price</dt>

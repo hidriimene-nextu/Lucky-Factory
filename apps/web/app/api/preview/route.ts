@@ -17,6 +17,13 @@ const PreviewBodySchema = z.object({
   options: z.object({
     anses: z.string().min(1, "Handle type is required."),
     details: z.array(z.string()),
+    /** Initiales à broder (1 à 3 lettres), requises avec l'option « broderie-initiales ». */
+    initiales: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{1,3}$/, "Initials must be 1 to 3 letters.")
+      .optional(),
     color: z
       .enum(PREVIEW_COLORS, { message: `Unknown colour. Allowed values: ${PREVIEW_COLORS.join(", ")}.` })
       .optional(),
@@ -86,6 +93,9 @@ export async function POST(request: Request): Promise<Response> {
     return errorResponse(400, `Invalid request: ${message}`);
   }
   const { imageUrl, bagModelId, options, fabricTier = "standard", fabric } = parsed.data;
+  if (options.details.includes("broderie-initiales") && !options.initiales) {
+    return errorResponse(400, "Invalid request: enter the initials to embroider (1 to 3 letters).");
+  }
 
   try {
     const model = await getBagModelById(bagModelId);
@@ -100,7 +110,10 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const result = await generatePreview(imageUrl, model, {
-      ...options,
+      anses: options.anses,
+      details: options.details,
+      initiales: options.details.includes("broderie-initiales") ? options.initiales : undefined,
+      fabric: fabric ? { material: fabric.matiere, colors: fabric.couleurs } : undefined,
       ...(fabric?.logo ? { plainFabric: { material: fabric.matiere, colors: fabric.couleurs } } : {}),
     });
     // En mode simulé, on renvoie l'image statique du modèle. Sinon, l'aperçu est

@@ -158,6 +158,8 @@ export const CustomizationRequestSchema = z.object({
   options: z.object({
     anses: z.string(),
     details: z.array(z.string()),
+    /** Initiales brodées (option « broderie-initiales »). */
+    initiales: z.string().optional(),
   }),
   price: positiveCents,
   status: CustomizationStatusSchema,

@@ -26,6 +26,13 @@ const BodySchema = z.object({
   options: z.object({
     anses: z.string().min(1),
     details: z.array(z.string()),
+    /** Initiales à broder (1 à 3 lettres), requises avec l'option « broderie-initiales ». */
+    initiales: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{1,3}$/, "Initials must be 1 to 3 letters.")
+      .optional(),
   }),
   fabricTier: FabricTierSchema.optional(),
   price: z.unknown().optional(),
@@ -64,6 +71,10 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  if (body.options.details.includes("broderie-initiales") && !body.options.initiales) {
+    return error(400, "Enter the initials to embroider (1 to 3 letters).");
+  }
+
   try {
     const model = await getBagModelById(body.bagModelId);
     if (!model) return error(404, "Bag model not found.");
@@ -92,7 +103,13 @@ export async function POST(request: Request): Promise<Response> {
       analysis: body.analysis,
       previewUrl,
       bagModelId: model.id,
-      options: { anses: body.options.anses, details: body.options.details },
+      options: {
+        anses: body.options.anses,
+        details: body.options.details,
+        ...(body.options.details.includes("broderie-initiales") && body.options.initiales
+          ? { initiales: body.options.initiales }
+          : {}),
+      },
       price,
       // Rattache la demande au compte connecté (affichée dans « My creations »).
       userId: auth.userId,

@@ -169,9 +169,11 @@ export const HANDLE_LABELS: Record<string, string> = {
 };
 
 export const DETAIL_LABELS: Record<string, string> = {
+  clous: "Silver studs",
+  charms: "Lucky charms (star, heart & flower)",
+  "chaine-argent": "Decorative silver chain",
+  ruban: "Satin ribbon bow",
+  "broderie-initiales": "Your initials, embroidered",
   "doublure-satin": "Satin lining",
-  clous: "Decorative studs",
-  "broderie-initiales": "Embroidered initials",
-  "chaine-argent": "Silver chain",
   "poche-interieure": "Inner pocket",
 };

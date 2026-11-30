@@ -20,18 +20,15 @@ const model = (basePrice = 15000): PricingModel => ({
 const opts = (details: string[] = [], anses = "courte") => ({ anses, details });
 
 describe("constants", () => {
-  it("TIER_SURCHARGE matches spec", () => {
-    expect(TIER_SURCHARGE).toEqual({ standard: 0, rare: 3000, precieux: 6000 });
+  it("TIER_SURCHARGE: single $250 price whatever the fabric", () => {
+    expect(TIER_SURCHARGE).toEqual({ standard: 0, rare: 0, precieux: 0 });
   });
 
-  it("DETAIL_PRICES matches spec", () => {
-    expect(DETAIL_PRICES).toEqual({
-      "doublure-satin": 1500,
-      clous: 1000,
-      "broderie-initiales": 2000,
-      "chaine-argent": 2500,
-      "poche-interieure": 800,
-    });
+  it("DETAIL_PRICES: every option costs $15", () => {
+    expect(Object.keys(DETAIL_PRICES).sort()).toEqual(
+      ["broderie-initiales", "chaine-argent", "charms", "clous", "doublure-satin", "poche-interieure", "ruban"].sort(),
+    );
+    for (const price of Object.values(DETAIL_PRICES)) expect(price).toBe(1500);
   });
 
   it("shipping constants match spec", () => {
@@ -45,32 +42,23 @@ describe("computeCustomPrice", () => {
     expect(computeCustomPrice(model(25000), "standard", opts())).toBe(25000);
   });
 
-  it("rare tier adds 3000", () => {
-    expect(computeCustomPrice(model(25000), "rare", opts())).toBe(28000);
+  it.each(["rare", "precieux"] as const)("%s tier adds nothing", (tier) => {
+    expect(computeCustomPrice(model(25000), tier, opts())).toBe(25000);
   });
 
-  it("precieux tier adds 6000", () => {
-    expect(computeCustomPrice(model(25000), "precieux", opts())).toBe(31000);
-  });
-
-  it.each([
-    ["doublure-satin", 26500],
-    ["clous", 26000],
-    ["broderie-initiales", 27000],
-    ["chaine-argent", 27500],
-    ["poche-interieure", 25800],
-  ])("detail %s adds its price", (detail, expected) => {
-    expect(computeCustomPrice(model(25000), "standard", opts([detail]))).toBe(expected);
-  });
+  it.each(["clous", "charms", "chaine-argent", "ruban", "broderie-initiales", "doublure-satin", "poche-interieure"])(
+    "detail %s adds $15",
+    (detail) => {
+      expect(computeCustomPrice(model(25000), "standard", opts([detail]))).toBe(26500);
+    },
+  );
 
   it("sums multiple distinct details", () => {
-    expect(
-      computeCustomPrice(model(25000), "standard", opts(["clous", "poche-interieure"])),
-    ).toBe(26800);
+    expect(computeCustomPrice(model(25000), "standard", opts(["clous", "charms"]))).toBe(28000);
   });
 
   it("duplicate details are counted once", () => {
-    expect(computeCustomPrice(model(25000), "standard", opts(["clous", "clous"]))).toBe(26000);
+    expect(computeCustomPrice(model(25000), "standard", opts(["clous", "clous"]))).toBe(26500);
   });
 
   it("clamps low to 25000 (no bag under $250)", () => {
@@ -78,13 +66,7 @@ describe("computeCustomPrice", () => {
   });
 
   it("clamps high to 45000", () => {
-    expect(
-      computeCustomPrice(
-        model(40000),
-        "precieux",
-        opts(["chaine-argent", "broderie-initiales"]),
-      ),
-    ).toBe(45000);
+    expect(computeCustomPrice(model(44000), "standard", opts(["clous", "charms"]))).toBe(45000);
   });
 
   it("accepts any handle listed in handleOptions", () => {

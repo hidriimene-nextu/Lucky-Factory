@@ -97,7 +97,7 @@ export default async function CreationDetailPage({ params }: PageProps) {
               <dt className="text-ivoire/50">Finishes</dt>
               <dd>
                 {creation.options.details.length > 0
-                  ? creation.options.details.map((d) => DETAIL_LABELS[d] ?? d).join(", ")
+                  ? creation.options.details.map((d) => (d === "broderie-initiales" && creation.options.initiales ? `${DETAIL_LABELS[d]} (${creation.options.initiales})` : (DETAIL_LABELS[d] ?? d))).join(", ")
                   : "None"}
               </dd>
             </dl>

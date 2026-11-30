@@ -8,18 +8,24 @@ export const MAX_CUSTOM_PRICE = 45000;
 
 /** Supplément appliqué selon la gamme de tissu (en centimes). */
 export const TIER_SURCHARGE: Readonly<Record<FabricTier, number>> = {
+  // Tarif unique : 250 $ quel que soit le tissu (aucun supplément de gamme).
   standard: 0,
-  rare: 3000,
-  precieux: 6000,
+  rare: 0,
+  precieux: 0,
 };
+
+/** Prix unique de chaque option (en centimes) : 15 $. */
+export const OPTION_PRICE = 1500;
 
 /** Prix des détails de personnalisation disponibles (en centimes). */
 export const DETAIL_PRICES: Readonly<Record<string, number>> = {
-  "doublure-satin": 1500,
-  clous: 1000,
-  "broderie-initiales": 2000,
-  "chaine-argent": 2500,
-  "poche-interieure": 800,
+  clous: OPTION_PRICE,
+  charms: OPTION_PRICE,
+  "chaine-argent": OPTION_PRICE,
+  ruban: OPTION_PRICE,
+  "broderie-initiales": OPTION_PRICE,
+  "doublure-satin": OPTION_PRICE,
+  "poche-interieure": OPTION_PRICE,
 };
 
 /** Options de personnalisation choisies par le client. */

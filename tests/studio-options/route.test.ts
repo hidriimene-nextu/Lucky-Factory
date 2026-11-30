@@ -33,11 +33,11 @@ afterEach(async () => {
 });
 
 describe("studio-options: POST /api/preview colour", () => {
-  it("200 with a valid colour, colour reflected in the prompt", async () => {
+  it("200 with a valid colour, which no longer tints the prompt", async () => {
     const res = await POST(req("powder-blue"));
     expect(res.status).toBe(200);
     const json = (await res.json()) as { prompt: string };
-    expect(json.prompt.toLowerCase()).toContain("powder blue");
+    expect(json.prompt.toLowerCase()).not.toContain("powder blue");
   });
 
   it("400 with an unknown colour", async () => {

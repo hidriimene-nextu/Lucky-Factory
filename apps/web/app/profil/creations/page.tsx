@@ -53,7 +53,7 @@ export default async function MyCreationsPage() {
                     </p>
                     <p className="text-xs text-ivoire/60">
                       {HANDLE_LABELS[c.options.anses] ?? c.options.anses}
-                      {c.options.details.length > 0 ? ` · ${c.options.details.map((d) => DETAIL_LABELS[d] ?? d).join(", ")}` : ""}
+                      {c.options.details.length > 0 ? ` · ${c.options.details.map((d) => (d === "broderie-initiales" && c.options.initiales ? `${DETAIL_LABELS[d]} (${c.options.initiales})` : (DETAIL_LABELS[d] ?? d))).join(", ")}` : ""}
                     </p>
                   </div>
                 </div>

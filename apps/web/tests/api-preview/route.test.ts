@@ -114,12 +114,18 @@ describe("POST /api/preview", () => {
   });
 
   it("gamme par défaut : standard", async () => {
-    const options = { anses: "longue", details: ["broderie-initiales"] };
+    const options = { anses: "longue", details: ["broderie-initiales"], initiales: "EM" };
     const res = await POST(makeRequest(validBody({ options })));
     expect(res.status).toBe(200);
     const json = (await res.json()) as { price: number };
     const model = await getBagModelById(DENIM_ID);
     expect(json.price).toBe(computeCustomPrice(model!, "standard", options));
+  });
+
+  it("initiales manquantes avec la broderie -> 400", async () => {
+    const options = { anses: "longue", details: ["broderie-initiales"] };
+    const res = await POST(makeRequest(validBody({ options })));
+    await expectError(res, 400);
   });
 
   it("JSON invalide -> 400", async () => {

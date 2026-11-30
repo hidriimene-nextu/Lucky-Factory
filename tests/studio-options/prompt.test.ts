@@ -18,11 +18,11 @@ const BASELINE = buildPreviewPrompt(MODEL, { anses: "courte", details: ["clous"]
 
 describe("studio-options: baseline prompt", () => {
   it("tells the model to copy the reference shape and use the garment's fabric", () => {
-    expect(BASELINE).toContain("Image 1 is the reference bag");
-    expect(BASELINE).toContain("Image 2 is the customer's garment");
+    expect(BASELINE).toContain("Image 1 is the customer's garment");
+    expect(BASELINE).toContain("Image 2 is a shape reference only");
     expect(BASELINE.toLowerCase()).toContain("crescent hobo");
     expect(BASELINE).toContain("single short shoulder strap");
-    expect(BASELINE).toContain("extra silver studs");
+    expect(BASELINE).toContain("silver micro-studs");
   });
 });
 
@@ -34,24 +34,12 @@ describe("studio-options: PREVIEW_COLORS", () => {
   });
 });
 
-describe("studio-options: buildPreviewPrompt with colour", () => {
-  for (const [color, word] of Object.entries(COLOR_WORDS)) {
-    it(`mentions "${word}" for colour ${color}`, () => {
+describe("studio-options: the old accent colour no longer changes the prompt", () => {
+  // It used to tint the whole bag (a black jacket came out navy with "denim").
+  for (const color of Object.keys(COLOR_WORDS)) {
+    it(`ignores colour ${color}`, () => {
       const opts = { anses: "courte", details: ["clous"], color } as Parameters<typeof buildPreviewPrompt>[1];
-      const prompt = buildPreviewPrompt(MODEL, opts);
-      expect(prompt).not.toBe(BASELINE);
-      expect(prompt.startsWith(BASELINE.replace(/ Plain seamless[\s\S]*$/, ""))).toBe(true);
-      expect(prompt.toLowerCase()).toContain(word);
+      expect(buildPreviewPrompt(MODEL, opts)).toBe(BASELINE);
     });
   }
-
-  it("is unchanged when no colour is given", () => {
-    expect(buildPreviewPrompt(MODEL, { anses: "courte", details: ["clous"] })).toBe(BASELINE);
-  });
-
-  it("generatePreview passes the colour through to the prompt (mock mode)", async () => {
-    const opts = { anses: "courte", details: ["clous"], color: "powder-blue" } as Parameters<typeof generatePreview>[2];
-    const res = await generatePreview("https://example.com/x.jpg", MODEL, opts, { env: {} });
-    expect(res.prompt.toLowerCase()).toContain("powder blue");
-  });
 });

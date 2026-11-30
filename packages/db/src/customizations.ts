@@ -40,7 +40,7 @@ export interface CreateCustomizationInput {
   /** Identifiant du modèle de sac choisi. */
   bagModelId: string;
   /** Options choisies par le client. */
-  options: { anses: string; details: string[] };
+  options: { anses: string; details: string[]; initiales?: string };
   /** Prix en centimes (entier strictement positif). */
   price: number;
   /** Compte du client connecté (facultatif : `null`/absent = invité). */
@@ -144,7 +144,11 @@ export async function createCustomizationRequest(
         JSON.stringify(analysis.data),
         input.previewUrl ?? null,
         input.bagModelId,
-        JSON.stringify({ anses: options.anses, details: options.details }),
+        JSON.stringify({
+          anses: options.anses,
+          details: options.details,
+          ...(options.initiales ? { initiales: options.initiales } : {}),
+        }),
         input.price,
         input.userId && /^[0-9a-f-]{36}$/i.test(input.userId) ? input.userId : null,
       ],

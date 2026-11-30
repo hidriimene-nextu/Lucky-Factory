@@ -62,7 +62,8 @@ describe("buildPreviewPrompt", () => {
     expect(q).toContain("short handle");
     expect(q).not.toContain("undefined");
   });
-  it("references the input image", () => expect(p.toLowerCase()).toContain("input image"));
+  it("names the customer's garment as the only source of material", () =>
+    expect(p).toContain("Image 1 is the customer's garment: it is the ONLY source of material and colour"));
   it("always describes the same Y2K crescent hobo silhouette", () => {
     // Every bag shares the same shape (no more model choice in the wizard),
     // so this description must always be present, whatever the options.
@@ -116,7 +117,7 @@ describe("generatePreview model selection", () => {
 });
 
 describe("generatePreview real mode input", () => {
-  it("default model gets the reference bag (shape) first, then the garment (fabric)", async () => {
+  it("default model gets the garment (fabric) first, then the reference bag (shape)", async () => {
     const run = fakeRun(() => OUT);
     await generatePreview(IMG, MODEL, OPTS, { env: REAL, run: run as never });
     expect(run).toHaveBeenCalledTimes(1);
@@ -124,7 +125,7 @@ describe("generatePreview real mode input", () => {
     expect(model).toBe("google/nano-banana");
     expect(input).toEqual({
       prompt: buildPreviewPrompt(MODEL, OPTS),
-      image_input: [REFERENCE_BAG_IMAGE, IMG],
+      image_input: [IMG, REFERENCE_BAG_IMAGE],
       aspect_ratio: "4:5",
       output_format: "png",
     });
@@ -143,7 +144,7 @@ describe("generatePreview real mode input", () => {
     expect(r.url).toBe(OUT);
     const second = run.mock.calls[1]![1] as Record<string, unknown>;
     expect(second.aspect_ratio).toBeUndefined();
-    expect(second.image_input).toEqual([REFERENCE_BAG_IMAGE, IMG]);
+    expect(second.image_input).toEqual([IMG, REFERENCE_BAG_IMAGE]);
   });
 
   it("single-image models (e.g. flux-kontext) still get the garment as input_image", async () => {
@@ -161,10 +162,35 @@ describe("generatePreview real mode input", () => {
   it("describes handles and finishes in plain English for the image model", () => {
     const p = buildPreviewPrompt(MODEL, { anses: "courte", details: ["clous", "poche-interieure", "broderie-initiales"] });
     expect(p).toContain("single short shoulder strap");
-    expect(p).toContain("extra silver studs");
+    expect(p).toContain("silver micro-studs");
     expect(p).toContain("embroidered initials");
     expect(p).not.toContain("poche-interieure");
     expect(p).not.toMatch(/Handle: courte/);
+  });
+
+  it("only draws the decorations that were chosen, and forbids the others", () => {
+    const none = buildPreviewPrompt(MODEL, { anses: "courte", details: [] });
+    expect(none).toContain("Decorations: none");
+    expect(none).toContain("no studs, no rivets, no beads, no pearls");
+    expect(none).toContain("no charms");
+    const studs = buildPreviewPrompt(MODEL, { anses: "courte", details: ["clous"] });
+    expect(studs).not.toContain("no studs");
+    expect(studs).toContain("no charms");
+  });
+
+  it("embroiders the customer's own initials", () => {
+    const p = buildPreviewPrompt(MODEL, { anses: "courte", details: ["broderie-initiales"], initiales: "EM" });
+    expect(p).toContain('the initials "EM" embroidered');
+    expect(p).not.toContain("no letters");
+  });
+
+  it("states the garment's colour and material explicitly", () => {
+    const p = buildPreviewPrompt(MODEL, {
+      anses: "courte",
+      details: [],
+      fabric: { material: "simili-cuir", colors: ["black"] },
+    });
+    expect(p).toContain("the garment's black faux leather");
   });
 });
 
