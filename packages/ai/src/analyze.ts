@@ -12,7 +12,7 @@ export type RunFn = (model: string, input: unknown, opts: { env: Env }) => Promi
  * Modèle de vision Replicate utilisé par défaut (`owner/name`).
  * Surchargeable via `REPLICATE_VISION_MODEL` ou l'option `model`.
  */
-export const DEFAULT_VISION_MODEL = "anthropic/claude-4.5-sonnet";
+export const DEFAULT_VISION_MODEL = "anthropic/claude-sonnet-5";
 
 /** Slugs des modèles de sacs Lucky Factory proposés à l'analyse. */
 const BAG_MODELS = ["lucky-denim", "lucky-hobo", "lucky-baguette", "lucky-tote"] as const;
