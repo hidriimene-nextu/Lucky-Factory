@@ -41,7 +41,7 @@ function fillShippingAddress(): void {
   fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: VALID_ADDRESS.fullName } });
   fireEvent.change(screen.getByLabelText(/^Address/i), { target: { value: VALID_ADDRESS.line1 } });
   fireEvent.change(screen.getByLabelText(/City/i), { target: { value: VALID_ADDRESS.city } });
-  fireEvent.change(screen.getByLabelText(/Postal code/i), { target: { value: VALID_ADDRESS.postalCode } });
+  fireEvent.change(screen.getByLabelText(/ZIP code/i), { target: { value: VALID_ADDRESS.postalCode } });
 }
 
 describe("order summary panel", () => {
@@ -55,7 +55,7 @@ describe("order summary panel", () => {
     expect(summary.textContent).toMatch(/2/);
 
     const subtotal = unitPrice * 2;
-    const shipping = shippingCost("FR", subtotal, "standard");
+    const shipping = shippingCost("US", subtotal, "standard");
     expect(norm(summary.textContent)).toContain(formatPrice(subtotal));
     expect(norm(summary.textContent)).toContain(formatPrice(shipping));
     expect(norm(summary.textContent)).toContain(formatPrice(subtotal + shipping));
@@ -104,23 +104,10 @@ describe("Pay button", () => {
     expect(bodyJson.shippingMethod).toBe("standard");
   });
 
-  it("sends shippingMethod 'express' once Express is selected", async () => {
+  it("offers no Express option (US standard shipping only)", async () => {
     seed([product()]);
-    fetchMock.mockResolvedValue(okResponse({ orderId: "o1", url: "/commande/o1", simulated: true }));
     await mount();
-
-    fillShippingAddress();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("radio", { name: /Express/i }));
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Pay/i }));
-    });
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    const bodyJson = JSON.parse(String(init.body));
-    expect(bodyJson.shippingMethod).toBe("express");
+    expect(screen.queryByRole("radio", { name: /Express/i })).toBeNull();
   });
 
   it("on success clears the cart and redirects to the returned url", async () => {

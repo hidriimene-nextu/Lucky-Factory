@@ -46,13 +46,13 @@ export function body(items: unknown[], extra: Record<string, unknown> = {}) {
   return {
     items,
     customer: { email: "client@example.fr", name: "Client Test" },
-    country: "FR",
+    country: "US",
     shippingAddress: {
       fullName: "Client Test",
       line1: "12 rue des Capucins",
       city: "Bordeaux",
       postalCode: "33000",
-      country: "FR",
+      country: "US",
     },
     ...extra,
   };

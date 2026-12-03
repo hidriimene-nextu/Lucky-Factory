@@ -18,18 +18,12 @@ export const DEFAULT_ADDRESS: AddressValue = {
   line1: "",
   city: "",
   postalCode: "",
-  country: "FR",
+  country: "US",
 };
 
-/** Shipping destinations supported by the shop (English labels). */
+/** Shipping destinations supported by the shop: the United States only. */
 export const SHIPPING_COUNTRIES: ReadonlyArray<{ code: string; label: string }> = [
-  { code: "FR", label: "France" },
-  { code: "BE", label: "Belgium" },
-  { code: "DE", label: "Germany" },
-  { code: "IT", label: "Italy" },
-  { code: "ES", label: "Spain" },
-  { code: "NL", label: "Netherlands" },
-  { code: "LU", label: "Luxembourg" },
+  { code: "US", label: "United States" },
 ];
 
 export interface AddressFieldsProps {
@@ -72,7 +66,7 @@ export function AddressFields({ idPrefix, value, onChange }: AddressFieldsProps)
           onChange={(e) => set("city", e.target.value)}
         />
         <Input
-          label="Postal code"
+          label="ZIP code"
           id={`${idPrefix}-postalCode`}
           name={`${idPrefix}-postalCode`}
           autoComplete="postal-code"

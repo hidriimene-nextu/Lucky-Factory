@@ -93,17 +93,17 @@ describe("useCart", () => {
     await waitFor(() => expect(stored().items).toEqual([]));
   });
 
-  it("totals (FR default): 690 shipping under $295", async () => {
+  it("totals (US default): flat 1500 shipping", async () => {
     const { result } = await mount();
     act(() => result.current.add(item({ unitPrice: 9999 })));
-    expect(result.current.totals).toEqual({ count: 1, subtotal: 9999, shipping: 690, total: 10689 });
+    expect(result.current.totals).toEqual({ count: 1, subtotal: 9999, shipping: 1500, total: 11499 });
   });
 
-  it("totals (FR default): free shipping at $295", async () => {
+  it("totals (US default): shipping is never free", async () => {
     const { result } = await mount();
     act(() => result.current.add(item({ unitPrice: 29500 })));
-    expect(result.current.totals.shipping).toBe(0);
-    expect(result.current.totals.total).toBe(29500);
+    expect(result.current.totals.shipping).toBe(1500);
+    expect(result.current.totals.total).toBe(31000);
   });
 
   it("syncs from a storage event for the same key", async () => {
@@ -117,9 +117,9 @@ describe("useCart", () => {
     expect(result.current.cart.items[0]!.quantity).toBe(4);
   });
 
-  it("country param changes shipping (DE -> 1190)", async () => {
-    const { result } = await mount("DE");
+  it("explicit US country gives the flat rate", async () => {
+    const { result } = await mount("US");
     act(() => result.current.add(item({ unitPrice: 5000 })));
-    expect(result.current.totals.shipping).toBe(1190);
+    expect(result.current.totals.shipping).toBe(1500);
   });
 });

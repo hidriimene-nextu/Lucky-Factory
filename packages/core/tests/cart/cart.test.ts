@@ -243,53 +243,53 @@ describe("setQty", () => {
 
 describe("cartTotals", () => {
   it("returns zeros for an empty cart (no shipping)", () => {
-    expect(cartTotals(emptyCart(), "FR")).toEqual({ count: 0, subtotal: 0, shipping: 0, total: 0 });
+    expect(cartTotals(emptyCart(), "US")).toEqual({ count: 0, subtotal: 0, shipping: 0, total: 0 });
   });
 
   it("count is the sum of quantities", () => {
     const c: Cart = { items: [item({ quantity: 2 }), item({ key: "product:p2", quantity: 3 })] };
-    expect(cartTotals(c, "FR").count).toBe(5);
+    expect(cartTotals(c, "US").count).toBe(5);
   });
 
   it("subtotal is sum of unitPrice * quantity", () => {
     const c: Cart = {
       items: [item({ unitPrice: 1000, quantity: 2 }), item({ key: "product:p2", unitPrice: 2500 })],
     };
-    expect(cartTotals(c, "FR").subtotal).toBe(4500);
+    expect(cartTotals(c, "US").subtotal).toBe(4500);
   });
 
   it("total is subtotal + shipping", () => {
     const c: Cart = { items: [item({ unitPrice: 3000 })] };
-    const t = cartTotals(c, "FR");
+    const t = cartTotals(c, "US");
     expect(t.total).toBe(t.subtotal + t.shipping);
   });
 
-  it("contract: FR subtotal 9000 -> shipping 690", () => {
+  it("contract: US subtotal 9000 -> shipping 1500", () => {
     const c: Cart = { items: [item({ unitPrice: 4500, quantity: 2 })] };
-    const t = cartTotals(c, "FR");
+    const t = cartTotals(c, "US");
     expect(t.subtotal).toBe(9000);
-    expect(t.shipping).toBe(shippingCost("FR", 9000));
-    expect(t.shipping).toBe(690);
-    expect(t.total).toBe(9690);
+    expect(t.shipping).toBe(shippingCost("US", 9000));
+    expect(t.shipping).toBe(1500);
+    expect(t.total).toBe(10500);
   });
 
-  it("contract: FR subtotal 29500 -> free shipping", () => {
+  it("contract: US subtotal 29500 -> still flat shipping", () => {
     const c: Cart = { items: [item({ unitPrice: 14750, quantity: 2 })] };
-    const t = cartTotals(c, "FR");
+    const t = cartTotals(c, "US");
     expect(t.subtotal).toBe(29500);
-    expect(t.shipping).toBe(shippingCost("FR", 29500));
-    expect(t.shipping).toBe(0);
+    expect(t.shipping).toBe(shippingCost("US", 29500));
+    expect(t.shipping).toBe(1500);
   });
 
-  it("uses shippingCost for other EU countries", () => {
+  it("throws for a country outside the United States", () => {
     const c: Cart = { items: [item({ unitPrice: 2000 })] };
-    expect(cartTotals(c, "DE").shipping).toBe(shippingCost("DE", 2000));
+    expect(() => cartTotals(c, "DE")).toThrow();
   });
 
   it("does not mutate the input cart", () => {
     const cart: Cart = { items: [item({ quantity: 2 })] };
     const before = deepClone(cart);
-    cartTotals(cart, "FR");
+    cartTotals(cart, "US");
     expect(cart).toEqual(before);
   });
 });

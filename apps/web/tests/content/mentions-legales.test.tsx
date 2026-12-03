@@ -57,7 +57,12 @@ describe("/mentions-legales", () => {
     expect(text).toMatch(/Lucky Factory, Inc\./);
     expect(text).toMatch(/Boston/);
   });
-  it("shows the [To be completed] placeholder", async () => {
-    expect(await renderPage(await load())).toContain("[To be completed]");
+  it("no longer refers to GDPR or the CNIL", async () => {
+    const text = await renderPage(await load());
+    expect(text).not.toMatch(/GDPR|CNIL|Informatique/);
+    expect(text).toMatch(/Massachusetts/);
+  });
+  it("has no [To be completed] placeholder left", async () => {
+    expect(await renderPage(await load())).not.toContain("[To be completed]");
   });
 });

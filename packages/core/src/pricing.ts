@@ -69,36 +69,29 @@ export function computeCustomPrice(
   return Math.min(MAX_CUSTOM_PRICE, raw);
 }
 
-/** Seuil de sous-total (en centimes) à partir duquel la livraison est offerte. */
-export const FREE_SHIPPING_THRESHOLD = 29500;
+/** Frais de livraison (en centimes) : 15 $ fixe, livraison suivie aux États-Unis. */
+export const SHIPPING_RATE = 1500;
 
-/** Tarifs de livraison (en centimes) : France et reste de l'UE. */
-export const SHIPPING_RATES = { FR: 690, EU: 1190 } as const;
-
-/** Tarifs de livraison express (en centimes) : France et reste de l'UE. Jamais offerte. */
-export const EXPRESS_RATES = { FR: 1290, EU: 1890 } as const;
-
-/** Codes ISO 3166-1 alpha-2 des 27 États membres de l'Union européenne. */
-export const EU_COUNTRIES: ReadonlySet<string> = new Set([
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
-  "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
-]);
+/** Pays livrés (ISO 3166-1 alpha-2) : États-Unis uniquement. */
+export const SHIPPED_COUNTRIES: ReadonlySet<string> = new Set(["US"]);
 
 /**
- * Calcule les frais de livraison, en centimes entiers.
+ * Calcule les frais de livraison, en centimes entiers : tarif unique de
+ * SHIPPING_RATE, quel que soit le sous-total (pas de livraison offerte).
  *
- * Le code pays est insensible à la casse. En mode standard, livraison offerte
- * dès que le sous-total atteint FREE_SHIPPING_THRESHOLD ; sinon tarif France
- * ou tarif UE. En mode express, le tarif EXPRESS_RATES s'applique toujours.
+ * Le code pays est insensible à la casse. Seule la méthode « standard » est
+ * proposée ; « express » est conservée dans le schéma pour les anciennes
+ * commandes mais n'est plus vendue.
  *
- * @throws {Error} si le pays ne fait pas partie de l'Union européenne.
+ * @throws {Error} si le pays n'est pas livré ou si la méthode n'est pas proposée.
  */
-export function shippingCost(country: string, subtotal: number, method: ShippingMethod = "standard"): number {
+export function shippingCost(country: string, _subtotal: number, method: ShippingMethod = "standard"): number {
   const code = country.trim().toUpperCase();
-  if (!EU_COUNTRIES.has(code)) {
-    throw new Error(`Livraison non disponible pour ce pays : « ${country} »`);
+  if (!SHIPPED_COUNTRIES.has(code)) {
+    throw new Error(`Livraison non disponible pour ce pays : « ${country} » (États-Unis uniquement)`);
   }
-  if (method === "express") return code === "FR" ? EXPRESS_RATES.FR : EXPRESS_RATES.EU;
-  if (subtotal >= FREE_SHIPPING_THRESHOLD) return 0;
-  return code === "FR" ? SHIPPING_RATES.FR : SHIPPING_RATES.EU;
+  if (method !== "standard") {
+    throw new Error(`Méthode de livraison non disponible : « ${method} »`);
+  }
+  return SHIPPING_RATE;
 }

@@ -28,7 +28,7 @@ export const ADDRESS = {
   line2: "Bât. B",
   city: "Bordeaux",
   postalCode: "33000",
-  country: "FR",
+  country: "US",
 };
 
 export function useMemoryDb(): void {
@@ -67,7 +67,7 @@ export function checkoutBody(extra: Record<string, unknown> = {}) {
   return {
     items: [{ kind: "product", productId: TOTE_LIN, quantity: 1 }],
     customer: { email: "client@example.fr", name: "Client Test" },
-    country: "FR",
+    country: "US",
     ...extra,
   };
 }

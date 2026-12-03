@@ -1,7 +1,7 @@
 /**
  * Screen 06 ("Payment") of the UX mockup shows a shipping method selector
  * with "Standard" and "Express" options, each displaying its price, which
- * must come from the shippingCost()/EXPRESS_RATES logic in
+ * must come from the shippingCost() logic in
  * packages/core/src/pricing.ts. Selecting a method must update both the
  * displayed shipping line and the total. Lives on the standalone
  * /panier/commande checkout page since the cart/checkout split. RED until
@@ -31,18 +31,16 @@ async function mount(): Promise<void> {
 }
 
 describe("shipping method selector", () => {
-  it("renders Standard and Express options with their euro prices for France", async () => {
+  it("renders a single Standard option at the flat US rate", async () => {
     const unitPrice = 22900;
     seed([product({ unitPrice })]);
     await mount();
 
-    const standardPrice = formatPrice(shippingCost("FR", unitPrice, "standard"));
-    const expressPrice = formatPrice(shippingCost("FR", unitPrice, "express"));
-
     expect(screen.getByText(/Standard/i)).toBeTruthy();
-    expect(screen.getByText(/Express/i)).toBeTruthy();
-    expect(bodyText()).toContain(standardPrice);
-    expect(bodyText()).toContain(expressPrice);
+    expect(screen.queryByText(/Express/i)).toBeNull();
+    expect(screen.getAllByRole("radio")).toHaveLength(1);
+    expect(bodyText()).toContain(formatPrice(shippingCost("US", unitPrice, "standard")));
+    expect(bodyText()).toContain(formatPrice(1500));
   });
 
   it("defaults to Standard shipping", async () => {
@@ -53,37 +51,12 @@ describe("shipping method selector", () => {
     expect(standardRadio.checked).toBe(true);
   });
 
-  it("switches the shipping line and the total when Express is selected", async () => {
-    const unitPrice = 22900;
+  it("adds the flat shipping to the total, even above $295", async () => {
+    const unitPrice = 30000;
     seed([product({ unitPrice })]);
     await mount();
 
-    const standardShipping = shippingCost("FR", unitPrice, "standard");
-    const expressShipping = shippingCost("FR", unitPrice, "express");
-    expect(bodyText()).toContain(formatPrice(unitPrice + standardShipping));
-
-    const expressRadio = screen.getByRole("radio", { name: /Express/i });
-    await act(async () => {
-      fireEvent.click(expressRadio);
-    });
-
-    await waitFor(() => expect(bodyText()).toContain(formatPrice(expressShipping)));
-    expect(bodyText()).toContain(formatPrice(unitPrice + expressShipping));
-  });
-
-  it("always charges the Express rate even above the free-shipping threshold", async () => {
-    const unitPrice = 30000; // above FREE_SHIPPING_THRESHOLD (29500)
-    seed([product({ unitPrice })]);
-    await mount();
-
-    const expressRadio = screen.getByRole("radio", { name: /Express/i });
-    await act(async () => {
-      fireEvent.click(expressRadio);
-    });
-
-    const expressShipping = shippingCost("FR", unitPrice, "express");
-    expect(expressShipping).toBeGreaterThan(0);
-    await waitFor(() => expect(bodyText()).toContain(formatPrice(expressShipping)));
+    expect(bodyText()).toContain(formatPrice(unitPrice + 1500));
     expect(bodyText()).not.toContain("Free");
   });
 });

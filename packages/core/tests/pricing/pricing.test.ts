@@ -3,9 +3,8 @@ import type { BagModel, FabricTier } from "@lf/core/schemas";
 import {
   computeCustomPrice,
   DETAIL_PRICES,
-  EU_COUNTRIES,
-  FREE_SHIPPING_THRESHOLD,
-  SHIPPING_RATES,
+  SHIPPED_COUNTRIES,
+  SHIPPING_RATE,
   shippingCost,
   TIER_SURCHARGE,
 } from "@lf/core/pricing";
@@ -31,9 +30,9 @@ describe("constants", () => {
     for (const price of Object.values(DETAIL_PRICES)) expect(price).toBe(1500);
   });
 
-  it("shipping constants match spec", () => {
-    expect(FREE_SHIPPING_THRESHOLD).toBe(29500);
-    expect(SHIPPING_RATES).toEqual({ FR: 690, EU: 1190 });
+  it("shipping constants match spec: flat $15, US only", () => {
+    expect(SHIPPING_RATE).toBe(1500);
+    expect([...SHIPPED_COUNTRIES]).toEqual(["US"]);
   });
 });
 
@@ -107,38 +106,20 @@ describe("computeCustomPrice", () => {
 });
 
 describe("shippingCost", () => {
-  it("FR below threshold costs 690", () => {
-    expect(shippingCost("FR", 9999)).toBe(690);
+  it("US costs a flat 1500", () => {
+    expect(shippingCost("US", 9999)).toBe(1500);
   });
 
-  it("FR at threshold is free", () => {
-    expect(shippingCost("FR", 29500)).toBe(0);
-  });
-
-  it("FR above threshold is free", () => {
-    expect(shippingCost("FR", 35000)).toBe(0);
-  });
-
-  it("DE below threshold costs 1190", () => {
-    expect(shippingCost("DE", 5000)).toBe(1190);
-  });
-
-  it("other EU country at threshold is free", () => {
-    expect(shippingCost("DE", 29500)).toBe(0);
+  it("is never free, whatever the subtotal", () => {
+    expect(shippingCost("US", 29500)).toBe(1500);
+    expect(shippingCost("US", 100000)).toBe(1500);
   });
 
   it("country code is case-insensitive", () => {
-    expect(shippingCost("fr", 5000)).toBe(690);
+    expect(shippingCost("us", 5000)).toBe(1500);
   });
 
-  it.each(["US", "GB", "CH"])("throws for non-EU country %s", (country) => {
+  it.each(["FR", "DE", "GB", "CA"])("throws for non-US country %s", (country) => {
     expect(() => shippingCost(country, 5000)).toThrow(Error);
-  });
-
-  it("EU_COUNTRIES has 27 entries including FR, DE, IT, ES", () => {
-    const list = [...EU_COUNTRIES];
-    expect(list).toHaveLength(27);
-    expect(new Set(list).size).toBe(27);
-    for (const c of ["FR", "DE", "IT", "ES"]) expect(list).toContain(c);
   });
 });

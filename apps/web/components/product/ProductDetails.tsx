@@ -63,7 +63,7 @@ export function ProductDetails({ product, model, fabric }: ProductDetailsProps) 
       </Fold>
       <Fold title="Delivery & returns">
         <ul className="list-disc space-y-1 pl-5">
-          <li>Free delivery on orders from $295.</li>
+          <li>Tracked delivery anywhere in the United States: $15.</li>
           <li>Each bag is handmade: it ships as soon as it&apos;s ready, and we e-mail you at every step.</li>
           <li>
             14 days to change your mind after delivery. See our{" "}

@@ -17,7 +17,7 @@ export interface ReassuranceBarProps {
 const DEFAULT_ITEMS: ReassuranceItem[] = [
   { label: "Premium quality", icon: "diamond" },
   { label: "Made in the USA", icon: "heart" },
-  { label: "Free shipping over $295", icon: "truck" },
+  { label: "Tracked US shipping, $15", icon: "truck" },
 ];
 
 const PATHS: Record<ReassuranceIcon, ReactNode> = {

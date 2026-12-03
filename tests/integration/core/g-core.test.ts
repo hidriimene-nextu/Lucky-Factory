@@ -93,7 +93,7 @@ describe("g-core", () => {
     const product = products[0]!;
     expect(product.stock).toBeGreaterThan(0);
 
-    const country = "FR";
+    const country = "US";
     const order = await createOrder(
       {
         items: [

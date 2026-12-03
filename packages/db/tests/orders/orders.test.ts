@@ -50,14 +50,14 @@ async function expectCode(p: Promise<unknown>, code: string) {
   expect((err as OrderError).code).toBe(code);
 }
 
-function productOrder(productId: string, quantity = 1, country = "FR") {
+function productOrder(productId: string, quantity = 1, country = "US") {
   return createOrder(
     { items: [{ kind: "product", productId, quantity }], customer, country },
     db,
   );
 }
 
-function customOrder(customizationId = C_APPROVED, country = "FR") {
+function customOrder(customizationId = C_APPROVED, country = "US") {
   return createOrder(
     { items: [{ kind: "customization", customizationId, quantity: 1 }], customer, country },
     db,
@@ -71,7 +71,7 @@ describe("createOrder", () => {
     expect(order.status).toBe("pending_payment");
     expect(order.email).toBe(customer.email);
     expect(order.customerName).toBe(customer.name);
-    expect(order.country).toBe("FR");
+    expect(order.country).toBe("US");
     expect(order.stripeSessionId).toBeNull();
   });
 
@@ -82,7 +82,7 @@ describe("createOrder", () => {
           { kind: "product", productId: P_GLACIER, quantity: 1, unitPrice: 1, price: 1, name: "Hack" } as never,
         ],
         customer,
-        country: "FR",
+        country: "US",
       },
       db,
     );
@@ -98,7 +98,7 @@ describe("createOrder", () => {
       {
         items: [{ kind: "customization", customizationId: C_APPROVED, quantity: 1, price: 5 } as never],
         customer,
-        country: "FR",
+        country: "US",
       },
       db,
     );
@@ -122,7 +122,7 @@ describe("createOrder", () => {
           { kind: "product", productId: P_HOBO_LILAS, quantity: 1 },
         ],
         customer,
-        country: "FR",
+        country: "US",
       },
       db,
     );
@@ -130,27 +130,24 @@ describe("createOrder", () => {
     expect(order.total).toBe(order.subtotal + order.shipping);
   });
 
-  it("charges FR shipping (690) below the free-shipping threshold", async () => {
+  it("charges a flat US shipping rate (1500)", async () => {
     await db.query("UPDATE products SET price = 5000 WHERE id = $1", [P_TOTE_LIN]);
-    const order = await productOrder(P_TOTE_LIN, 1, "FR");
+    const order = await productOrder(P_TOTE_LIN, 1, "US");
     expect(order.subtotal).toBe(5000);
-    expect(order.shipping).toBe(690);
-    expect(order.total).toBe(5690);
+    expect(order.shipping).toBe(1500);
+    expect(order.total).toBe(6500);
   });
 
-  it("charges EU shipping (1190) below the threshold", async () => {
-    await db.query("UPDATE products SET price = 5000 WHERE id = $1", [P_TOTE_LIN]);
-    const order = await productOrder(P_TOTE_LIN, 1, "BE");
-    expect(order.shipping).toBe(1190);
-    expect(order.total).toBe(6190);
+  it("refuses a destination outside the United States", async () => {
+    await expectCode(productOrder(P_TOTE_LIN, 1, "BE"), "invalid");
   });
 
-  it("gives free shipping at or above the threshold", async () => {
+  it("never offers free shipping, even for a large order", async () => {
     await db.query("UPDATE products SET price = 29500 WHERE id = $1", [P_GLACIER]);
-    const order = await productOrder(P_GLACIER, 1, "FR");
+    const order = await productOrder(P_GLACIER, 1, "US");
     expect(order.subtotal).toBe(29500);
-    expect(order.shipping).toBe(0);
-    expect(order.total).toBe(29500);
+    expect(order.shipping).toBe(1500);
+    expect(order.total).toBe(31000);
   });
 
   it("persists the order so getOrder returns it with items", async () => {
@@ -177,7 +174,7 @@ describe("createOrder", () => {
       {
         items: [{ kind: "product", productId: P_GLACIER, quantity: 1 }],
         customer,
-        country: "FR",
+        country: "US",
         userId: "a0000000-0000-4000-8000-000000000002",
       },
       db,
@@ -197,7 +194,7 @@ describe("createOrder errors", () => {
   });
 
   it("empty items -> invalid", async () => {
-    await expectCode(createOrder({ items: [], customer, country: "FR" }, db), "invalid");
+    await expectCode(createOrder({ items: [], customer, country: "US" }, db), "invalid");
   });
 
   it("quantity < 1 -> invalid", async () => {
@@ -239,7 +236,7 @@ describe("createOrder errors", () => {
             { kind: "product", productId: P_INDIGO, quantity: 1 },
           ],
           customer,
-          country: "FR",
+          country: "US",
         },
         db,
       ),

@@ -1,5 +1,5 @@
 /**
- * Standard / Express shipping method selector (screen 06 "Payment" of the UX
+ * Shipping method selector (US only: one tracked standard option) (screen 06 "Payment" of the UX
  * mockup). Prices always come from the real pricing logic in
  * `@lf/core/pricing` — never hardcoded.
  */
@@ -16,8 +16,7 @@ export interface ShippingMethodSelectorProps {
 }
 
 const OPTIONS: ReadonlyArray<{ method: ShippingMethod; label: string; hint: string }> = [
-  { method: "standard", label: "Standard", hint: "tracked delivery" },
-  { method: "express", label: "Express", hint: "faster carrier once shipped" },
+  { method: "standard", label: "Standard", hint: "tracked delivery in the US" },
 ];
 
 export function ShippingMethodSelector({ country, subtotal, value, onChange }: ShippingMethodSelectorProps) {
@@ -27,7 +26,7 @@ export function ShippingMethodSelector({ country, subtotal, value, onChange }: S
         Shipping method
       </legend>
       {OPTIONS.map((opt) => {
-        const price = shippingCost(country || "FR", subtotal, opt.method);
+        const price = shippingCost(country || "US", subtotal, opt.method);
         const checked = value === opt.method;
         return (
           <label

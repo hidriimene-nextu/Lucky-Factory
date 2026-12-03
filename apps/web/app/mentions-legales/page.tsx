@@ -5,8 +5,6 @@ export const metadata: Metadata = {
   description: "Legal notice for the Lucky Factory website: publisher, hosting, intellectual property and personal data.",
 };
 
-const TODO = "[To be completed]";
-
 /** "Legal notice" page: publisher, hosting, intellectual property and personal data. */
 export default function MentionsLegalesPage() {
   return (
@@ -25,24 +23,18 @@ export default function MentionsLegalesPage() {
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">
             <dt className="font-medium text-ivoire">Company name</dt>
             <dd>Lucky Factory, Inc.</dd>
-            <dt className="font-medium text-ivoire">State of incorporation</dt>
-            <dd>{TODO}</dd>
-            <dt className="font-medium text-ivoire">Registered office</dt>
-            <dd>{TODO}, Boston, Massachusetts, USA</dd>
-            <dt className="font-medium text-ivoire">EIN</dt>
-            <dd>{TODO}</dd>
+            <dt className="font-medium text-ivoire">Location</dt>
+            <dd>Boston, Massachusetts, USA</dd>
             <dt className="font-medium text-ivoire">Publication directors</dt>
-            <dd>Camille Daguin and Joséphine Saint Ygnan, co-founders</dd>
-            <dt className="font-medium text-ivoire">Contact</dt>
-            <dd>{TODO} (contact e-mail address)</dd>
+            <dd>Camille Daguin, Joséphine Saint Ygnan and Imene Hidri, co-founders</dd>
           </dl>
         </section>
 
         <section aria-labelledby="hebergement">
           <h2 id="hebergement">Hosting</h2>
           <p>
-            The site is hosted by {TODO} (company name, address and phone number of the host). Application
-            data is stored by {TODO}.
+            The site is hosted by Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA
+            (vercel.com). Application data and stored images are kept by Supabase, Inc. (supabase.com).
           </p>
         </section>
 
@@ -60,20 +52,19 @@ export default function MentionsLegalesPage() {
           <p>
             Lucky Factory processes your personal data (identity, contact details, order history, garment
             photos submitted for a customization) in order to manage your orders, the manufacture of your
-            pieces and the customer relationship. This processing is based on the performance of the sales
-            contract and, for the newsletter, on your consent.
+            pieces and the customer relationship. Newsletter e-mails are only sent if you sign up for them.
           </p>
           <p className="mt-4">
-            Garment photos are analysed by artificial intelligence tools to estimate the feasibility of your
-            bag; they are never used for any other purpose nor resold. Payment data is processed directly by
-            our provider Stripe and never passes through our servers.
+            Garment photos are analysed by artificial intelligence tools to describe the fabric and generate the
+            preview of your bag. They are never resold, and they are not used to train AI models without your
+            explicit consent. Payment data is processed directly by our provider Stripe and never passes
+            through our servers.
           </p>
           <p className="mt-4">
-            Your data is kept for the duration of the business relationship, then archived for the legally
-            required periods (10 years for accounting records). In accordance with the General Data Protection
-            Regulation (GDPR) and the French &ldquo;Informatique et Libertés&rdquo; law, you have a right of
-            access, rectification, erasure, restriction, objection and portability. To exercise it, write to
-            us at {TODO}. You may also lodge a complaint with the CNIL (www.cnil.fr).
+            Your data is kept for the duration of the business relationship, then for the periods required by
+            law (for example, for accounting records). You may ask to access, correct or delete your personal
+            data at any time. Lucky Factory processes personal data in accordance with applicable United States
+            and Massachusetts law.
           </p>
         </section>
 
@@ -81,7 +72,8 @@ export default function MentionsLegalesPage() {
           <h2 id="cookies">Cookies</h2>
           <p>
             The site only uses cookies necessary for it to function (cart, session). No advertising cookie is
-            set without your prior consent.
+            set without your prior consent. You can change your choice at any time with the &quot;Manage
+            cookies&quot; link at the bottom of every page.
           </p>
         </section>
       </div>

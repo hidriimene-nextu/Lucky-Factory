@@ -3,7 +3,7 @@
 /**
  * Checkout view — screen 06 "Payment" of the UX mockup: a vertical 2-step
  * progress indicator, a shipping address form (with an optional distinct
- * billing address), a Standard/Express shipping method selector and an
+ * billing address), the shipping method (US only, flat rate) and an
  * order summary panel with the "Pay" button (POST /api/checkout).
  *
  * This is the former (pre-split) CartView, unchanged in logic: it used to
@@ -65,7 +65,7 @@ export function CheckoutView({ accountEmail = "", accountName = "", savedAddress
     [cart.items],
   );
   const shipping =
-    cart.items.length === 0 ? 0 : shippingCost(shippingAddress.country || "FR", subtotal, shippingMethod);
+    cart.items.length === 0 ? 0 : shippingCost(shippingAddress.country || "US", subtotal, shippingMethod);
   const total = subtotal + shipping;
 
   // Cart loading (after mount, client-side only).

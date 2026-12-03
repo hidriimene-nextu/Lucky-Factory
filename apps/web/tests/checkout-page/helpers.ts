@@ -47,7 +47,7 @@ export const VALID_ADDRESS = {
   line1: "421 Commonwealth Ave",
   city: "Boston",
   postalCode: "02215",
-  country: "FR",
+  country: "US",
 };
 
 export function installBrowserMocks(): {

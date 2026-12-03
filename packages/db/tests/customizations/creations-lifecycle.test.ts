@@ -37,9 +37,9 @@ describe("creation lifecycle", () => {
 
     const order = await createOrder(
       {
-        customer: { email: "c1@test.dev", name: "C" }, country: "FR", userId: u.id,
+        customer: { email: "c1@test.dev", name: "C" }, country: "US", userId: u.id,
         items: [{ kind: "customization", customizationId: c.id, quantity: 1 }],
-        shippingAddress: { fullName: "C", line1: "1 rue", city: "Bordeaux", postalCode: "33000", country: "FR" },
+        shippingAddress: { fullName: "C", line1: "1 Main St", city: "Boston", postalCode: "02110", country: "US" },
       },
       db,
     );
@@ -59,9 +59,9 @@ describe("creation lifecycle", () => {
     const ordered = await newCreation(owner.id);
     await createOrder(
       {
-        customer: { email: "c2@test.dev", name: "O" }, country: "FR", userId: owner.id,
+        customer: { email: "c2@test.dev", name: "O" }, country: "US", userId: owner.id,
         items: [{ kind: "customization", customizationId: ordered.id, quantity: 1 }],
-        shippingAddress: { fullName: "O", line1: "1 rue", city: "Bordeaux", postalCode: "33000", country: "FR" },
+        shippingAddress: { fullName: "O", line1: "1 Main St", city: "Boston", postalCode: "02110", country: "US" },
       },
       db,
     );

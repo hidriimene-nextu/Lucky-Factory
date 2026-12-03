@@ -1,6 +1,6 @@
 /**
  * Screen 06 ("Payment") of the UX mockup shows a shipping address form
- * (Full name, Address, City, Postal code, Country) plus a "Billing address
+ * (Full name, Address, City, ZIP code, Country) plus a "Billing address
  * is the same as shipping" checkbox that reveals a second address form when
  * unchecked. Lives on the standalone /panier/commande checkout page since
  * the cart/checkout split. RED until
@@ -35,7 +35,7 @@ describe("shipping address form", () => {
     expect(screen.getByLabelText(/Full name/i)).toBeTruthy();
     expect(screen.getByLabelText(/^Address/i)).toBeTruthy();
     expect(screen.getByLabelText(/City/i)).toBeTruthy();
-    expect(screen.getByLabelText(/Postal code/i)).toBeTruthy();
+    expect(screen.getByLabelText(/ZIP code/i)).toBeTruthy();
     expect(screen.getByLabelText(/Country/i)).toBeTruthy();
   });
 
@@ -43,7 +43,7 @@ describe("shipping address form", () => {
     seed([product()]);
     await mount();
 
-    for (const label of [/Full name/i, /^Address/i, /City/i, /Postal code/i]) {
+    for (const label of [/Full name/i, /^Address/i, /City/i, /ZIP code/i]) {
       const field = screen.getByLabelText(label) as HTMLInputElement;
       expect(field.required).toBe(true);
     }
@@ -97,7 +97,7 @@ describe("shipping address form", () => {
     fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: VALID_ADDRESS.fullName } });
     fireEvent.change(screen.getByLabelText(/^Address/i), { target: { value: VALID_ADDRESS.line1 } });
     fireEvent.change(screen.getByLabelText(/City/i), { target: { value: VALID_ADDRESS.city } });
-    fireEvent.change(screen.getByLabelText(/Postal code/i), { target: { value: VALID_ADDRESS.postalCode } });
+    fireEvent.change(screen.getByLabelText(/ZIP code/i), { target: { value: VALID_ADDRESS.postalCode } });
 
     expect(screen.queryByText(/required|invalid/i)).toBeNull();
   });

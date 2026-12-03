@@ -25,7 +25,7 @@ async function pendingOrderId(): Promise<string> {
   const order = await createOrder({
     items: [{ kind: "product", productId: IN_STOCK, quantity: 1 }],
     customer: { email: "client@example.com", name: "Client Test" },
-    country: "FR",
+    country: "US",
   });
   expect(order.status).toBe("pending_payment");
   return order.id;

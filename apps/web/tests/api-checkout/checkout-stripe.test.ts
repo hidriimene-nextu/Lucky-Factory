@@ -56,6 +56,8 @@ describe("POST /api/checkout (Stripe)", () => {
         price_data: { currency: "usd", unit_amount: 18000, product_data: { name: "Lucky Tote Linen" } },
         quantity: 2,
       },
+      // Livraison toujours facturée (15 $ fixe, États-Unis).
+      { price_data: { currency: "usd", unit_amount: 1500, product_data: { name: "Shipping" } }, quantity: 1 },
     ]);
     expect(args.metadata).toEqual({ orderId });
     expect(args.customer_email).toBe("client@example.fr");

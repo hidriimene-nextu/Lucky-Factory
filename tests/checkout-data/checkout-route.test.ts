@@ -12,12 +12,9 @@ afterEach(async () => {
 });
 
 describe("POST /api/checkout shipping data", () => {
-  it("accepts an address with express method; order shipping reflects express", async () => {
+  it("refuses the express method (US standard shipping only)", async () => {
     const res = await POST(checkoutRequest(checkoutBody({ shippingAddress: ADDRESS, shippingMethod: "express" })));
-    expect(res.status).toBe(200);
-    const order: any = await getOrder((await res.json()).orderId);
-    expect(order.shippingMethod).toBe("express");
-    expect(order.shipping).toBe(1290);
+    expect(res.status).toBe(400);
   });
 
   it("defaults to standard when shippingMethod is omitted", async () => {
@@ -25,7 +22,7 @@ describe("POST /api/checkout shipping data", () => {
     expect(res.status).toBe(200);
     const order: any = await getOrder((await res.json()).orderId);
     expect(order.shippingMethod).toBe("standard");
-    expect(order.shipping).toBe(690);
+    expect(order.shipping).toBe(1500);
   });
 
   it("stores the shipping address on the created order", async () => {

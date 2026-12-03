@@ -20,7 +20,7 @@ export interface AddressDto {
 
 type Draft = Omit<AddressDto, "id" | "isDefault"> & { isDefault: boolean };
 
-const EMPTY: Draft = { label: "", fullName: "", line1: "", line2: "", city: "", postalCode: "", country: "FR", phone: "", isDefault: false };
+const EMPTY: Draft = { label: "", fullName: "", line1: "", line2: "", city: "", postalCode: "", country: "US", phone: "", isDefault: false };
 
 const countryLabel = (code: string) => SHIPPING_COUNTRIES.find((c) => c.code === code)?.label ?? code;
 
@@ -154,7 +154,7 @@ export function AddressBook({ initial, defaultName }: { initial: AddressDto[]; d
             <Field label="Full name" required autoComplete="name" value={draft.fullName} onChange={(e) => set("fullName")(e.target.value)} />
             <Field label="Address" required autoComplete="address-line1" className="md:col-span-2" value={draft.line1} onChange={(e) => set("line1")(e.target.value)} />
             <Field label="Apartment, floor… (optional)" autoComplete="address-line2" className="md:col-span-2" value={draft.line2 ?? ""} onChange={(e) => set("line2")(e.target.value)} />
-            <Field label="Postal code" required autoComplete="postal-code" value={draft.postalCode} onChange={(e) => set("postalCode")(e.target.value)} />
+            <Field label="ZIP code" required autoComplete="postal-code" value={draft.postalCode} onChange={(e) => set("postalCode")(e.target.value)} />
             <Field label="City" required autoComplete="address-level2" value={draft.city} onChange={(e) => set("city")(e.target.value)} />
             <SelectField label="Country" value={draft.country} onChange={(e) => set("country")(e.target.value)}>
               {SHIPPING_COUNTRIES.map((c) => (

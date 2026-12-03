@@ -7,7 +7,7 @@ const R = ReassuranceBar as any;
 beforeEach(stubMatchMedia);
 afterEach(cleanup);
 
-const DEFAULTS = ["Premium quality", "Made in the USA", "Free shipping over $295"];
+const DEFAULTS = ["Premium quality", "Made in the USA", "Tracked US shipping, $15"];
 
 describe("ReassuranceBar", () => {
   it.each(DEFAULTS)("shows default item '%s'", (label) => {

@@ -79,7 +79,7 @@ let instanceCounter = 0;
  * Synchronise les onglets (événement `storage`) et les instances d'un même
  * onglet (événement `lf-cart-change`).
  */
-export function useCart(country: string = "FR"): UseCartResult {
+export function useCart(country: string = "US"): UseCartResult {
   const [cart, setCart] = useState<Cart>(emptyCart);
   const [ready, setReady] = useState(false);
   // Référence vers le panier le plus récent, pour enchaîner les mutations
