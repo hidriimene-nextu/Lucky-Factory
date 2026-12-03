@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Logo } from "../brand/Logo";
 import { cx } from "../components/cx";
+import { openCookieSettings } from "../consent/cookie-consent";
 
 export interface FooterProps {
   /**
@@ -69,6 +70,11 @@ export function Footer({ onSubscribe, className }: FooterProps) {
                   </a>
                 </li>
               ))}
+              <li>
+                <button type="button" onClick={openCookieSettings} className="underline-offset-4 hover:underline">
+                  Manage cookies
+                </button>
+              </li>
             </ul>
           </nav>
         </div>

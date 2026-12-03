@@ -6,6 +6,7 @@ import "./globals.css";
 import "../../../packages/ui/src/motion/motion.css";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { CartToast } from "../components/cart/CartToast";
+import { CookieBanner } from "../components/consent/CookieBanner";
 import { getCurrentUser } from "../lib/auth";
 
 /**
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <PageTransition>{children}</PageTransition>
         </main>
         <Footer />
+        <CookieBanner />
       </body>
     </html>
   );

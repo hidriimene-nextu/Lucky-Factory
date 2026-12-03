@@ -21,6 +21,15 @@ describe("Footer", () => {
     const links = screen.getAllByRole("link", { name: label });
     expect(links.some((l) => l.getAttribute("href") === href)).toBe(true);
   });
+  it("has a 'Manage cookies' button that reopens the cookie settings", () => {
+    let opened = 0;
+    const onOpen = () => opened++;
+    window.addEventListener("lf:open-cookie-settings", onOpen);
+    render(<F />);
+    screen.getByRole("button", { name: "Manage cookies" }).click();
+    window.removeEventListener("lf:open-cookie-settings", onOpen);
+    expect(opened).toBe(1);
+  });
   it("has an email input labelled 'Your email'", () => {
     render(<F />);
     expect(screen.getByLabelText(/Your email/).getAttribute("type")).toBe("email");
